@@ -123,6 +123,18 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .fm .two{display:flex;gap:8px}.fm .two>div{flex:1}
 .fm .go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:11px;background:var(--acc);color:#04211a;font-weight:800;font-size:15px}
 .fm .go:disabled{opacity:.5}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.dlg.on{display:flex}
+.dlg .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
+.dlg h3{margin:0 0 4px}
+.dlg .who{font-size:13px;color:var(--mut);margin-bottom:8px}
+.dlg .row2{display:flex;gap:8px;margin-top:12px}
+.dlg .row2 button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:800;font-size:14px;background:var(--card2);color:var(--txt)}
+.dlg .row2 button.go{background:var(--acc);color:#04211a}
+.dlg .row2 button:disabled{opacity:.5}
+.abs.paid{background:rgba(0,168,132,.14);color:var(--acc)}
+.abs.unpaid{background:rgba(229,83,75,.16);color:var(--bad)}
+.st .pinfo{font-size:11px;color:var(--mut);margin-top:5px;line-height:1.7}
 .msgbox{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;display:none}
 .msgbox.ok{display:block;background:rgba(0,168,132,.14);color:var(--acc)}
 .msgbox.bad{display:block;background:rgba(229,83,75,.16);color:#ff9c96}
@@ -151,6 +163,19 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     <input id="pin" type="password" autocomplete="current-password" placeholder="كلمة السر" style="letter-spacing:0;font-size:17px;direction:ltr">
     <button id="pinGo" type="button">دخول</button>
     <div class="err" id="gateErr"></div>
+    <button type="button" id="forgotLink" style="background:none;border:0;color:var(--acc);font-weight:700;margin-top:12px;padding:6px;cursor:pointer;font-size:14px;width:auto">نسيت كلمة السر؟</button>
+  </section>
+
+  <section class="gate" id="resetBox" hidden>
+    <h2>استعادة كلمة السر</h2>
+    <p>خد من المالك (د. أحمد) <b>كود استعادة</b> (بيشتغل مرة واحدة ولمدة 30 دقيقة)، واكتبه هنا واختار كلمة سر جديدة خاصة بيك.</p>
+    <input id="rUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="اسم المستخدم" style="letter-spacing:0;font-size:17px;direction:ltr;margin-bottom:10px">
+    <input id="rCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="كود الاستعادة (XXXX-XXXX)" style="letter-spacing:2px;font-size:17px;direction:ltr;margin-bottom:10px">
+    <input id="rPw" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة (8 حروف على الأقل)" style="letter-spacing:0;font-size:17px;direction:ltr;margin-bottom:10px">
+    <input id="rPw2" type="password" autocomplete="new-password" placeholder="اكتبها تاني" style="letter-spacing:0;font-size:17px;direction:ltr">
+    <button id="rGo" type="button">غيّر كلمة السر</button>
+    <div class="err" id="rErr"></div>
+    <button type="button" id="rBack" style="background:none;border:0;color:var(--acc);font-weight:700;margin-top:12px;padding:6px;cursor:pointer;font-size:14px;width:auto">رجوع لتسجيل الدخول</button>
   </section>
 
   <section id="app" hidden>
@@ -163,7 +188,9 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <button type="button" data-tab="add">تسجيل طالب</button>
       <button type="button" data-tab="stats">إحصائيات</button>
       <button type="button" data-tab="grades">الدرجات</button>
+      <button type="button" data-tab="pay">الدفع</button>
       <button type="button" data-tab="stars">المتميزون</button>
+      <button type="button" data-tab="staff" id="tabStaff">المشرفين</button>
     </div>
 
     <div class="pane on" id="pane-scan">
@@ -255,6 +282,18 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <div class="msgbox" id="grMsg"></div>
     </div>
 
+    <div class="pane" id="pane-pay">
+      <div class="fm">
+        <div class="two"><div><label>الشهر</label><select id="pyMonth"></select></div>
+        <div><label>المجموعة</label><select id="pyGroup"></select></div></div>
+        <div class="hint">كل طالب مؤكد في الشهر ده. دوس "سجّل دفع" لما يدفع الشهرية، وحجزه بيتجدد لوحده للشهر اللي بعده بنفس المجموعة.</div>
+      </div>
+      <div class="chips" style="margin-top:10px" id="pyChips"><button type="button" data-f="all" class="on">الكل</button><button type="button" data-f="unpaid">مدفعش</button><button type="button" data-f="paid">دفع</button></div>
+      <div class="stats" id="pyStats"></div>
+      <div class="msgbox" id="pyMsg"></div>
+      <div id="pyList"><div class="empty">اختار الشهر.</div></div>
+    </div>
+
     <div class="pane" id="pane-stars">
       <div class="fm">
         <label>الشهر</label><select id="stMonth"></select>
@@ -263,9 +302,39 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <div id="stList"><div class="empty">اختار الشهر.</div></div>
     </div>
 
+    <div class="pane" id="pane-staff">
+      <div class="fm">
+        <div class="hint">للمالك بس. لو مشرف نسي كلمة السر: دوس "كود استعادة" قدام اسمه، وادّيله الكود (بالتليفون أو وش لوش). الكود بيشتغل مرة واحدة لمدة 30 دقيقة، والمشرف بيكتبه من شاشة الدخول (نسيت كلمة السر؟) ويختار كلمة سر جديدة. الكود بيظهر هنا مرة واحدة بس.</div>
+      </div>
+      <div id="sfList"><div class="empty">بجيب المشرفين…</div></div>
+      <div class="msgbox" id="sfMsg"></div>
+    </div>
+
     <div class="foot">نفس شيت Booking 2028 · نفس الـ Apps Script</div>
   </section>
 </main>
+
+<div class="dlg" id="dlgPay"><div class="box">
+  <h3>تسجيل دفع الشهرية</h3><div class="who" id="dpWho"></div>
+  <div class="fm" style="border:0;padding:0">
+    <div class="two"><div><label>المبلغ (جنيه)</label><input id="dpAmt" inputmode="decimal" style="direction:ltr" placeholder="0"></div>
+    <div><label>تاريخ الدفع</label><input id="dpDate" type="date"></div></div>
+    <label>طريقة الدفع</label><select id="dpMethod"><option>كاش</option><option>فودافون كاش</option><option>انستا باي</option><option>تحويل بنكي</option><option>أخرى</option></select>
+    <label>ملاحظة (اختياري)</label><input id="dpNote" maxlength="200" autocomplete="off">
+  </div>
+  <div class="msgbox" id="dpMsg"></div>
+  <div class="row2"><button type="button" id="dpCancel">إلغاء</button><button type="button" class="go" id="dpGo">سجّل الدفع</button></div>
+</div></div>
+<div class="dlg" id="dlgGrp"><div class="box">
+  <h3>تغيير المجموعة</h3><div class="who" id="dgWho"></div>
+  <div class="fm" style="border:0;padding:0">
+    <label>المجموعة الجديدة</label><select id="dgGroup"></select>
+    <div id="dgLocWrap"><label>السنتر</label><select id="dgLoc"><option>الشبانات</option><option>العلاقمة</option><option>غزالة</option><option>البلد</option></select></div>
+    <div class="hint">بيتغيّر حجز الشهر ده وأي شهور جاية للطالب. الشهور اللي فاتت بتفضل زي ما هي. الحضور والدرجات والدفع بتفضل مربوطة بالطالب.</div>
+  </div>
+  <div class="msgbox" id="dgMsg"></div>
+  <div class="row2"><button type="button" id="dgCancel">إلغاء</button><button type="button" class="go" id="dgGo">غيّر</button></div>
+</div></div>
 
 <div class="result" id="result">
   <div class="card">
@@ -308,7 +377,8 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 
   // ======== البوابة ========
   function showApp(){
-    $('gate').hidden=true;$('app').hidden=false;$('logout').hidden=false;
+    $('gate').hidden=true;$('resetBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;
+    try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor')}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
     loadToday();loadSession();
   }
@@ -323,7 +393,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     $('gateErr').textContent='';$('pinGo').disabled=true;
     post({action:'login',user:u,password:v}).then(function(j){
       $('pinGo').disabled=false;
-      if(j&&j.ok){$('pin').value='';setPin(j.token);try{sessionStorage.setItem('chem-staff-user',j.user)}catch(e){}showApp();return}
+      if(j&&j.ok){$('pin').value='';setPin(j.token);try{sessionStorage.setItem('chem-staff-user',j.user);sessionStorage.setItem('chem-staff-role',j.role||'')}catch(e){}showApp();return}
       if(j&&j.error==='locked')return gateFail(j.message||'محاولات كتير غلط. جرّب بعد شوية.');
       if(j&&j.error==='nopin')return gateFail(j.message||'لسه مفيش حسابات مشرفين.');
       gateFail((j&&j.message)||'تعذّر الدخول.');
@@ -339,12 +409,14 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   document.querySelectorAll('.tabs button').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-      ['scan','groups','online','today','pending','add','stats','grades','stars'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
+      ['scan','groups','online','today','pending','add','stats','grades','pay','stars','staff'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
       if(b.dataset.tab==='pending')loadPending();
       if(b.dataset.tab==='add')initAdd();
       if(b.dataset.tab==='stats')loadStats();
       if(b.dataset.tab==='grades')initGrades();
+      if(b.dataset.tab==='pay')initPay();
       if(b.dataset.tab==='stars')initStars();
+      if(b.dataset.tab==='staff')loadStaff(false);
       if(b.dataset.tab==='today')loadToday();
       if(b.dataset.tab==='groups')loadGroup();
       if(b.dataset.tab==='online'&&!LAST_CODE)loadSession();
@@ -540,6 +612,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
           '<button type="button" class="p" data-do="present" data-id="'+esc(x.id)+'" '+(x.state==='present'?'disabled':'')+'>حضور</button>'+
           '<button type="button" class="a" data-do="absent" data-id="'+esc(x.id)+'" '+(x.state==='absent'?'disabled':'')+'>غياب</button>'+
           (x.pp?'<button type="button" class="w" data-do="wa" data-ph="'+esc(x.pp)+'" aria-label="واتساب ولي الأمر">واتس</button>':'')+
+          '<button type="button" data-gc="'+esc(x.id)+'" data-nm="'+esc(x.name)+'" data-gp="'+esc(x.group||GR.group||'')+'">غيّر المجموعة</button>'+
         '</div></div>';
     }).join('');
   }
@@ -775,6 +848,163 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
   $('stMonth').addEventListener('change',loadStars);
+
+
+  // ======== دفع الشهرية ========
+  var PY={data:null,filter:'all'},PYD=null,GCD=null;
+  function initPay(){
+    if(!$('pyMonth').options.length){
+      monthOpts($('pyMonth'),-5,2,0);
+      $('pyGroup').innerHTML='<option value="">كل المجموعات</option>'+GROUPS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
+    }
+    loadPay();
+  }
+  function loadPay(keepMsg){
+    var box=$('pyList');box.innerHTML='<div class="empty">بجيب الطلاب…</div>';if(!keepMsg)$('pyMsg').className='msgbox';
+    post({action:'payList',pin:PIN,month:$('pyMonth').value,group:$('pyGroup').value}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
+      PY.data=j;renderPay();
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  function money(n){return String(Math.round(n*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  function renderPay(){
+    var j=PY.data;if(!j)return;var c=j.counts;
+    $('pyStats').innerHTML='<div class="stat"><b>'+c.total+'</b><small>طالب مؤكد</small></div><div class="stat ok"><b>'+c.paid+'</b><small>دفع</small></div><div class="stat bad"><b>'+c.unpaid+'</b><small>مدفعش</small></div>'+
+      (j.sum!=null?'<div class="stat"><b dir="ltr">'+money(j.sum)+'</b><small>الإجمالي</small></div>':'');
+    var rows=j.students.filter(function(x){return PY.filter==='paid'?x.paid:PY.filter==='unpaid'?!x.paid:true});
+    if(!rows.length){$('pyList').innerHTML='<div class="empty">'+(j.students.length?'مفيش حد في الفلتر ده.':'مفيش طلاب مؤكدين للشهر ده.')+(c.pending?' ('+c.pending+' طلب معلق في تاب الطلبات)':'')+'</div>';return}
+    $('pyList').innerHTML=rows.map(function(x,i){
+      var info='';
+      if(x.paid){
+        var p=x.pay,rn=p.renew==='تم'?'اتجدد حجز '+ymLabel(p.renewMonth):p.renew==='موجود'?'حجز '+ymLabel(p.renewMonth)+' كان موجود':'التجديد: '+esc(p.renew||'—');
+        info='<div class="pinfo">'+money(p.amount)+' جنيه · '+esc(p.date)+' · '+esc(p.method)+' · سجّلها '+esc(p.by)+'<br>'+rn+(p.note?'<br>'+esc(p.note):'')+'</div>';
+      }
+      return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b><span class="abs '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'دفع':'مدفعش')+'</span></div>'+
+        '<div class="l2"><span>'+esc(x.group)+'</span>'+(x.ph?'<a href="tel:'+esc(x.ph)+'">'+esc(x.ph)+'</a>':'')+(x.pp?'<a href="tel:'+esc(x.pp)+'">ولي الأمر '+esc(x.pp)+'</a>':'')+'</div>'+info+
+        '<div class="acts">'+(x.paid?(j.role==='owner'?'<button type="button" class="a" data-py="void" data-i="'+i+'">إلغاء الدفع</button>':''):'<button type="button" class="p" data-py="pay" data-i="'+i+'">سجّل دفع</button>')+
+        '<button type="button" data-py="grp" data-i="'+i+'">غيّر المجموعة</button></div></div>';
+    }).join('');
+    PY.rows=rows;
+  }
+  $('pyMonth').addEventListener('change',loadPay);$('pyGroup').addEventListener('change',loadPay);
+  $('pyChips').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;PY.filter=b.dataset.f;Array.prototype.forEach.call($('pyChips').children,function(x){x.classList.toggle('on',x===b)});renderPay()});
+  $('pyList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-py]');if(!b)return;var x=PY.rows[+b.dataset.i];if(!x)return;
+    if(b.dataset.py==='pay')openPay(x);
+    else if(b.dataset.py==='grp')openGrp(x.id,x.name,x.group,function(){loadPay(true)});
+    else if(b.dataset.py==='void')voidPay(x,b);
+  });
+  function openPay(x){
+    PYD=x;$('dpWho').textContent=x.name+' · '+x.group+' · '+ymLabel(PY.data.month);
+    $('dpAmt').value='';$('dpDate').value=isoToday();$('dpMethod').value='كاش';$('dpNote').value='';$('dpMsg').className='msgbox';$('dpGo').disabled=false;
+    $('dlgPay').classList.add('on');setTimeout(function(){$('dpAmt').focus()},50);
+  }
+  $('dpCancel').addEventListener('click',function(){$('dlgPay').classList.remove('on')});
+  $('dpGo').addEventListener('click',function(){
+    var amt=$('dpAmt').value;if(!String(amt).trim()){msg('dpMsg','bad','اكتب المبلغ.');return}
+    $('dpGo').disabled=true;
+    post({action:'payRecord',pin:PIN,id:PYD.id,amount:amt,date:$('dpDate').value,method:$('dpMethod').value,note:$('dpNote').value}).then(function(j){
+      if(j&&j.ok){
+        $('dlgPay').classList.remove('on');
+        var t='اتسجّل دفع '+money(j.amount)+' جنيه لـ '+esc(j.name)+' (شهر '+esc(j.monthLabel)+'). ';
+        if(j.renew==='تم')t+='واتجدد حجزه لشهر '+esc(j.renewMonthLabel)+' (رقم '+esc(j.renewId)+').';
+        else if(j.renew==='موجود')t+='حجزه لشهر '+esc(j.renewMonthLabel)+' كان موجود (رقم '+esc(j.renewId)+')، فمتعملش حجز جديد.';
+        else t+='تنبيه: الحجز مااتجددش ('+esc(j.renew)+'). سجّله بإيدك من تاب "تسجيل طالب" لو لازم.';
+        msg('pyMsg',j.renew==='تم'||j.renew==='موجود'?'ok':'warn',t);loadPay(true);buzz([15]);return;
+      }
+      $('dpGo').disabled=false;if(authFail(j)){$('dlgPay').classList.remove('on');return}
+      msg('dpMsg','bad',esc((j&&j.message)||'تعذّر التسجيل.'));
+    }).catch(function(){$('dpGo').disabled=false;msg('dpMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  function voidPay(x,btn){
+    if(!confirm('تلغي دفع '+x.name+' ('+money(x.pay.amount)+' جنيه)؟ لو حجز الشهر الجاي اتعمل بالدفع ده ولسه متلمسش هيتلغي.'))return;
+    var why=prompt('سبب الإلغاء (اختياري):','')||'';
+    btn.disabled=true;
+    post({action:'payVoid',pin:PIN,pid:x.pay.pid,reason:why}).then(function(j){
+      if(j&&j.ok){
+        msg('pyMsg','ok','اتلغى الدفع. '+(j.renewCancelled?'وحجز الشهر الجاي اللي اتعمل بيه اتلغى.':(j.renewKept?esc(j.renewKept):'')));loadPay(true);return;
+      }
+      btn.disabled=false;if(authFail(j))return;msg('pyMsg','bad',esc((j&&j.message)||'تعذّر الإلغاء.'));
+    }).catch(function(){btn.disabled=false;msg('pyMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  // ======== تغيير مجموعة الطالب ========
+  function dgSync(){var g=$('dgGroup').value;$('dgLocWrap').style.display=/أونلاين$/.test(g)?'none':''}
+  function openGrp(id,name,group,done){
+    GCD={id:id,done:done};$('dgWho').textContent=name+' · المجموعة الحالية: '+group;
+    $('dgGroup').innerHTML=GROUPS.filter(function(g){return g!==group}).map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
+    dgSync();$('dgMsg').className='msgbox';$('dgGo').disabled=false;$('dlgGrp').classList.add('on');
+  }
+  $('dgGroup').addEventListener('change',dgSync);
+  $('dgCancel').addEventListener('click',function(){$('dlgGrp').classList.remove('on')});
+  $('dgGo').addEventListener('click',function(){
+    $('dgGo').disabled=true;
+    post({action:'groupChange',pin:PIN,id:GCD.id,group:$('dgGroup').value,loc:$('dgLoc').value}).then(function(j){
+      if(j&&j.ok){
+        $('dlgGrp').classList.remove('on');
+        var t='اتغيّرت مجموعة '+esc(j.name)+' من '+esc(j.from)+' إلى '+esc(j.to)+' ('+j.count+' شهر: '+j.changed.map(function(x){return esc(x.monthLabel)}).join('، ')+').';
+        var done=GCD.done;if(done)done();
+        if($('pane-pay').classList.contains('on'))msg('pyMsg','ok',t);else if($('pane-groups').classList.contains('on')){var h=$('gList');var d=document.createElement('div');d.className='msgbox ok';d.textContent=t.replace(/&[a-z]+;/g,'');h.insertBefore(d,h.firstChild)}
+        return;
+      }
+      $('dgGo').disabled=false;if(authFail(j)){$('dlgGrp').classList.remove('on');return}
+      msg('dgMsg','bad',esc((j&&j.message)||'تعذّر التغيير.'));
+    }).catch(function(){$('dgGo').disabled=false;msg('dgMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('gList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-gc]');if(!b)return;
+    openGrp(b.dataset.gc,b.dataset.nm,b.dataset.gp||'',function(){loadGroup()});
+  });
+
+  // ======== نسيت كلمة السر ========
+  $('forgotLink').addEventListener('click',function(){$('gate').hidden=true;$('resetBox').hidden=false;$('rErr').textContent='';$('rUser').value=$('usr').value||'';$('rUser').focus()});
+  $('rBack').addEventListener('click',function(){$('resetBox').hidden=true;$('gate').hidden=false});
+  function doReset(){
+    var u=String($('rUser').value||'').trim(),c=String($('rCode').value||'').trim(),p1=$('rPw').value,p2=$('rPw2').value;
+    var er=$('rErr');er.style.color='';
+    if(!u||!c){er.textContent='اكتب اسم المستخدم والكود.';return}
+    if(p1.length<8){er.textContent='كلمة السر لازم تكون 8 حروف على الأقل.';return}
+    if(p1!==p2){er.textContent='كلمتين السر مش زي بعض.';return}
+    $('rGo').disabled=true;er.textContent='';
+    post({action:'resetPw',user:u,code:c,password:p1}).then(function(j){
+      $('rGo').disabled=false;
+      if(j&&j.ok){
+        $('rPw').value='';$('rPw2').value='';$('rCode').value='';
+        $('resetBox').hidden=true;$('gate').hidden=false;$('usr').value=u;$('pin').value='';
+        $('gateErr').style.color='var(--ok,#4ade80)';$('gateErr').textContent='اتغيّرت كلمة السر. سجّل دخول بالجديدة.';
+        setTimeout(function(){$('gateErr').style.color=''},8000);
+        return;
+      }
+      er.textContent=(j&&j.message)||'تعذّر التغيير.';
+    }).catch(function(){$('rGo').disabled=false;er.textContent='تعذّر الاتصال بالسيرفر.'});
+  }
+  $('rGo').addEventListener('click',doReset);
+  $('rPw2').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doReset()}});
+  // ======== المشرفين (المالك بس): كود استعادة ========
+  function loadStaff(keep){
+    var box=$('sfList');if(!keep)box.innerHTML='<div class="empty">بجيب المشرفين…</div>';if(!keep)$('sfMsg').className='msgbox';
+    post({action:'staffAdmin',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(j&&j.error==='owner'){box.innerHTML='<div class="empty">الصفحة دي للمالك بس.</div>';return}if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
+      var sup=j.staff.filter(function(x){return x.role!=='owner'});
+      if(!sup.length){box.innerHTML='<div class="empty">مفيش مشرفين تانيين. (حساب المالك بيتغيّر من Script Properties.)</div>';return}
+      box.innerHTML='<div class="fm">'+sup.map(function(x){
+        return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.user)+'</b><span class="abs">'+(x.active?(x.codePending?'كود مستني':'مفعّل'):'موقوف')+'</span></div>'+
+          (x.active?'<div class="acts"><button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button></div>':'')+'</div>';
+      }).join('')+'</div>';
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  $('sfList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-u]');if(!b)return;
+    b.disabled=true;
+    post({action:'issueReset',pin:PIN,target:b.dataset.u}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok){
+        msg('sfMsg','ok','كود الاستعادة لـ <b dir="ltr">'+esc(j.user)+'</b>:<div style="font:800 28px ui-monospace,Menlo,monospace;letter-spacing:3px;direction:ltr;text-align:center;margin:10px 0;user-select:all">'+esc(j.code)+'</div>بيشتغل مرة واحدة ولمدة '+j.minutes+' دقيقة. ادّيهوله وهو مش هيظهر تاني.');
+        loadStaff(true);return;
+      }
+      if(authFail(j))return;
+      msg('sfMsg','bad',esc((j&&j.message)||'تعذّر عمل الكود.'));
+    }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
 
   // ======== بداية ========
   if(PIN){
