@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>For Admins</title>
-<link rel="icon" href="https://surveyheartmedia.s3.ap-south-1.amazonaws.com/files/cd0c33b0594e4433d1a8ca61f11ef7/6a2e019efda9df4edf755681/sh_1781399992362.png" type="image/jpeg">
-<meta name="theme-color" content="#0b141a">
+<title>حضور د. أحمد عماد — للمشرفين</title>
+<meta name="theme-color" content="#0b141a" id="metaTheme">
+<script>try{var __t=localStorage.getItem("chem-theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الحضور">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -16,22 +21,38 @@
 :root{
   --bg:#0b141a;--card:#111d24;--card2:#202c33;--line:#2a3942;--txt:#e9edef;--mut:#8696a0;
   --acc:#00a884;--acc2:#005c4b;--bad:#e5534b;--warn:#f0a92f;--field:#1b262d;
+  --hdr:#111d24;--chip:#d8fff4;--link:#8ab4f8;--badtx:#ff9c96;--onacc:#04211a;--ovl:rgba(4,10,14,.72);
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#eef1f4;--card:#ffffff;--card2:#e7ebee;--line:#cfd6db;--txt:#111b21;--mut:#566670;
+  --acc:#008069;--acc2:#d9f5ec;--bad:#d1322a;--warn:#a05f00;--field:#f3f5f7;
+  --hdr:#ffffff;--chip:#05503f;--link:#0b57d0;--badtx:#b3261e;--onacc:#ffffff;--ovl:rgba(20,30,36,.45);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme=dark]){
+    --bg:#eef1f4;--card:#ffffff;--card2:#e7ebee;--line:#cfd6db;--txt:#111b21;--mut:#566670;
+    --acc:#008069;--acc2:#d9f5ec;--bad:#d1322a;--warn:#a05f00;--field:#f3f5f7;
+    --hdr:#ffffff;--chip:#05503f;--link:#0b57d0;--badtx:#b3261e;--onacc:#ffffff;--ovl:rgba(20,30,36,.45);
+    color-scheme:light;
+  }
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,Tahoma,sans-serif;line-height:1.6;
   display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit}
-header{background:#111d24;border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+header{background:var(--hdr);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto}
 header .ttl{flex:1;min-width:0}
 header b{display:block;font-size:16px;font-weight:800}
 header small{display:block;font-size:12px;color:var(--mut)}
-.badge{background:var(--acc2);color:#d8fff4;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.badge{background:var(--acc2);color:var(--chip);font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
 main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 26px}
 .tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;white-space:nowrap;padding-inline:13px!important;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:11px;padding:10px 4px;font-weight:700;font-size:13px}
-.tabs button.on{background:var(--acc);border-color:var(--acc);color:#04211a}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .pane{display:none}
 .pane.on{display:block}
 .gate{padding:26px 6px;text-align:center}
@@ -39,7 +60,7 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 26p
 .gate p{color:var(--mut);font-size:13px;margin-bottom:16px}
 .gate input{width:100%;max-width:320px;font-size:20px;letter-spacing:5px;text-align:center;padding:13px;border-radius:12px;
   border:1px solid var(--line);background:var(--field);color:var(--txt)}
-.gate button{width:100%;max-width:320px;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:#04211a;font-weight:800;font-size:16px}
+.gate button{width:100%;max-width:320px;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:16px}
 .err{color:var(--bad);font-size:13px;font-weight:700;margin-top:10px;min-height:18px}
 .cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 .cam video{width:100%;height:100%;object-fit:cover;display:none}
@@ -52,11 +73,11 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 26p
 @keyframes scan{0%{top:16%}100%{top:84%}}
 .row{display:flex;gap:8px;margin-top:12px}
 .row button{flex:1;border:0;border-radius:11px;padding:12px;font-weight:800;font-size:14px}
-.btn{background:var(--acc);color:#04211a}
+.btn{background:var(--acc);color:var(--onacc)}
 .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
 .manual{display:flex;gap:8px;margin-top:12px}
 .manual input{flex:1;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--txt);font-size:15px;direction:ltr;text-align:center;letter-spacing:1px}
-.manual button{border:0;border-radius:11px;padding:0 16px;background:var(--acc);color:#04211a;font-weight:800}
+.manual button{border:0;border-radius:11px;padding:0 16px;background:var(--acc);color:var(--onacc);font-weight:800}
 h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
 .item .ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
@@ -72,7 +93,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .code img{width:min(78vw,300px);height:auto;image-rendering:pixelated;background:#fff;border-radius:10px;padding:8px}
 .code .url{direction:ltr;font-size:10px;color:var(--mut);word-break:break-all;margin-top:8px}
 .hint{font-size:12px;color:var(--mut);line-height:1.9;margin-top:10px}
-.result{position:fixed;inset:0;background:rgba(4,10,14,.72);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+.result{position:fixed;inset:0;background:var(--ovl);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
 .result.on{display:flex}
 .result .card{background:var(--card);border-radius:20px;padding:24px 20px;width:100%;max-width:360px;text-align:center;border:2px solid var(--line)}
 .result.ok .card{border-color:var(--acc)}
@@ -90,7 +111,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .empty{color:var(--mut);font-size:13px;text-align:center;padding:18px}
 .gsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .gsel button{white-space:nowrap;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
-.gsel button.on{background:var(--acc);border-color:var(--acc);color:#04211a}
+.gsel button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .datenav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .datenav button{width:40px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:18px;font-weight:800}
 .datenav div{flex:1;text-align:center;font-size:13px;font-weight:700}
@@ -102,7 +123,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .stat.bad b{color:var(--bad)}
 .chips{display:flex;gap:6px;margin-bottom:10px}
 .chips button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:7px;font-size:12px;font-weight:700}
-.chips button.on{background:var(--acc2);border-color:var(--acc);color:#d8fff4}
+.chips button.on{background:var(--acc2);border-color:var(--acc);color:var(--chip)}
 .st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .st .l1{display:flex;align-items:center;gap:8px}
 .st .l1 b{flex:1;font-size:14px;font-weight:700}
@@ -110,11 +131,11 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .abs.big{background:rgba(229,83,75,.16);color:var(--bad)}
 .abs.none{background:rgba(0,168,132,.14);color:var(--acc)}
 .st .l2{font-size:11px;color:var(--mut);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.st .l2 a{color:#8ab4f8;text-decoration:none;direction:ltr;unicode-bidi:isolate}
+.st .l2 a{color:var(--link);text-decoration:none;direction:ltr;unicode-bidi:isolate}
 .st .acts{display:flex;gap:6px;margin-top:9px}
 .st .acts button{flex:1;border:0;border-radius:8px;padding:9px 4px;font-size:12px;font-weight:800;background:var(--card2);color:var(--txt)}
-.st .acts button.p{background:var(--acc);color:#04211a}
-.st .acts button.a{background:rgba(229,83,75,.18);color:#ff9c96}
+.st .acts button.p{background:var(--acc);color:var(--onacc)}
+.st .acts button.a{background:rgba(229,83,75,.18);color:var(--badtx)}
 .st .acts button.w{flex:0 0 42px}
 .st .acts button:disabled{opacity:.4}
 .fm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -122,23 +143,23 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .fm label:first-child{margin-top:0}
 .fm input,.fm select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);font-size:16px}
 .fm .two{display:flex;gap:8px}.fm .two>div{flex:1}
-.fm .go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:11px;background:var(--acc);color:#04211a;font-weight:800;font-size:15px}
+.fm .go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:11px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:15px}
 .fm .go:disabled{opacity:.5}
-.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.dlg{position:fixed;inset:0;background:var(--ovl);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .dlg.on{display:flex}
 .dlg .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
 .dlg h3{margin:0 0 4px}
 .dlg .who{font-size:13px;color:var(--mut);margin-bottom:8px}
 .dlg .row2{display:flex;gap:8px;margin-top:12px}
 .dlg .row2 button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:800;font-size:14px;background:var(--card2);color:var(--txt)}
-.dlg .row2 button.go{background:var(--acc);color:#04211a}
+.dlg .row2 button.go{background:var(--acc);color:var(--onacc)}
 .dlg .row2 button:disabled{opacity:.5}
 .abs.paid{background:rgba(0,168,132,.14);color:var(--acc)}
 .abs.unpaid{background:rgba(229,83,75,.16);color:var(--bad)}
 .st .pinfo{font-size:11px;color:var(--mut);margin-top:5px;line-height:1.7}
 .msgbox{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;display:none}
 .msgbox.ok{display:block;background:rgba(0,168,132,.14);color:var(--acc)}
-.msgbox.bad{display:block;background:rgba(229,83,75,.16);color:#ff9c96}
+.msgbox.bad{display:block;background:rgba(229,83,75,.16);color:var(--badtx)}
 .msgbox.warn{display:block;background:rgba(240,169,47,.15);color:var(--warn)}
 .msgbox code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:15px}
 .bar2{margin:6px 0;height:10px;background:var(--card2);border-radius:6px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--acc)}
@@ -153,6 +174,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 <header>
   <div class="ttl"><b>حضور د. أحمد عماد</b><small id="sub">لوحة المشرفين</small></div>
   <span class="badge" id="cnt">—</span>
+  <button type="button" id="themeBtn" title="المظهر" aria-label="المظهر" style="border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:4px 10px;font-size:16px;line-height:1.4">◐</button>
   <button type="button" id="logout" hidden style="border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700">خروج</button>
 </header>
 
@@ -192,6 +214,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <button type="button" data-tab="pay">الدفع</button>
       <button type="button" data-tab="stars">المتميزون</button>
       <button type="button" data-tab="staff" id="tabStaff">المشرفين</button>
+      <button type="button" data-tab="act">النشاط</button>
     </div>
 
     <div class="pane on" id="pane-scan">
@@ -303,10 +326,37 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <div id="stList"><div class="empty">اختار الشهر.</div></div>
     </div>
 
+    <div class="pane" id="pane-act">
+      <div class="fm">
+        <h3 style="margin:0 0 6px">النشاط والتراجع</h3>
+        <div class="hint" id="actHint">كل عملية بتتعمل (حضور، درجة، دفع، تغيير مجموعة، تأكيد حجز، تسجيل...) بتتسجّل هنا. تقدر تتراجع عنها خلال 5 ساعات. بعد كده بتفضل في السجل للقراءة بس. لو حد عمل عملية أحدث على نفس الطالب، التراجع بيتمنع لحد ما تتراجع عن الأحدث.</div>
+        <button type="button" class="btn ghost" id="actRefresh" style="margin-top:8px">تحديث</button>
+      </div>
+      <div style="height:10px"></div>
+      <div id="actList"><div class="empty">بجيب السجل…</div></div>
+      <div class="msgbox" id="actMsg"></div>
+    </div>
+
     <div class="pane" id="pane-staff">
+      <div class="fm" id="pushCard">
+        <h3 style="margin:0 0 6px">إشعار الحجز الجديد على الموبايل</h3>
+        <div class="hint" id="pushHint">لما طالب جديد يحجز من الصفحة العامة بيجيلك إشعار "حجز جديد" (من غير اسم). فعّله على كل جهاز عايز الإشعار عليه.</div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn" id="pushOn">فعّل الإشعارات على الجهاز ده</button><button type="button" class="btn ghost" id="pushTest">جرّب إشعار</button></div>
+        <div class="msgbox" id="pushMsg"></div>
+      </div>
+      <div style="height:10px"></div>
       <div class="fm">
         <div class="hint">للمالك بس. لو مشرف نسي كلمة السر: دوس "كود استعادة" قدام اسمه، وادّيله الكود (بالتليفون أو وش لوش). الكود بيشتغل مرة واحدة لمدة 30 دقيقة، والمشرف بيكتبه من شاشة الدخول (نسيت كلمة السر؟) ويختار كلمة سر جديدة. الكود بيظهر هنا مرة واحدة بس.</div>
       </div>
+      <div class="fm" id="sfAdd">
+        <h3 style="margin:0 0 6px">إضافة مشرف جديد</h3>
+        <label>اسم المستخدم (إنجليزي صغير وأرقام)</label><input id="sfUser" autocomplete="off" autocapitalize="none" spellcheck="false" style="direction:ltr" placeholder="sara">
+        <label>كلمة السر المبدئية (8 حروف على الأقل)</label><input id="sfPw" type="password" autocomplete="new-password" style="direction:ltr">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="sfShow" style="width:auto"> اعرض كلمة السر</label>
+        <button type="button" class="go" id="sfAddGo">أضف المشرف</button>
+        <div class="hint" style="margin-top:8px">ادّي المشرف اسم المستخدم وكلمة السر بنفسك (مش في شات). لو نسيها بعد كده: كود استعادة من هنا، أو غيّرها له.</div>
+      </div>
+      <div style="height:10px"></div>
       <div id="sfList"><div class="empty">بجيب المشرفين…</div></div>
       <div class="msgbox" id="sfMsg"></div>
     </div>
@@ -325,6 +375,16 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   </div>
   <div class="msgbox" id="dpMsg"></div>
   <div class="row2"><button type="button" id="dpCancel">إلغاء</button><button type="button" class="go" id="dpGo">سجّل الدفع</button></div>
+</div></div>
+<div class="dlg" id="dlgSf"><div class="box">
+  <h3>تغيير كلمة السر</h3><div class="who" id="dsWho"></div>
+  <div class="fm" style="border:0;padding:0">
+    <label>كلمة السر الجديدة (8 حروف على الأقل)</label><input id="dsPw" type="password" autocomplete="new-password" style="direction:ltr">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dsShow" style="width:auto"> اعرض كلمة السر</label>
+    <div class="hint">كل دخول قديم للمشرف ده هيتقفل، وهيدخل بالجديدة. ادّيله إياها بنفسك.</div>
+  </div>
+  <div class="msgbox" id="dsMsg"></div>
+  <div class="row2"><button type="button" id="dsCancel">إلغاء</button><button type="button" class="go" id="dsGo">غيّر</button></div>
 </div></div>
 <div class="dlg" id="dlgGrp"><div class="box">
   <h3>تغيير المجموعة</h3><div class="who" id="dgWho"></div>
@@ -410,7 +470,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   document.querySelectorAll('.tabs button').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-      ['scan','groups','online','today','pending','add','stats','grades','pay','stars','staff'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
+      ['scan','groups','online','today','pending','add','stats','grades','pay','stars','staff','act'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
       if(b.dataset.tab==='pending')loadPending();
       if(b.dataset.tab==='add')initAdd();
       if(b.dataset.tab==='stats')loadStats();
@@ -418,6 +478,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(b.dataset.tab==='pay')initPay();
       if(b.dataset.tab==='stars')initStars();
       if(b.dataset.tab==='staff')loadStaff(false);
+      if(b.dataset.tab==='act')loadAct(false);
       if(b.dataset.tab==='today')loadToday();
       if(b.dataset.tab==='groups')loadGroup();
       if(b.dataset.tab==='online'&&!LAST_CODE)loadSession();
@@ -701,6 +762,26 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   function authFail(j){if(j&&(j.error==='pin'||j.error==='nopin'||j.error==='locked')){gateFail(j.error==='locked'?'محاولات كتير غلط. جرّب بعد شوية.':'الجلسة انتهت، سجّل دخول تاني.');return true}return false}
   function msg(id,kind,html){var b=$(id);b.className='msgbox '+kind;b.innerHTML=html}
 
+
+  // ======== المظهر (داكن / فاتح / تلقائي حسب الجهاز) ========
+  // الاختيار بيتحفظ على الجهاز ده بس (localStorage). من غير اختيار = بيمشي على إعداد الموبايل.
+  var THEME_KEY='chem-theme',THEME_ICON={auto:'◐',light:'☀︎',dark:'☾'},THEME_LBL={auto:'المظهر: تلقائي (حسب الجهاز)',light:'المظهر: فاتح',dark:'المظهر: داكن'};
+  function themePref(){try{var v=localStorage.getItem(THEME_KEY);return v==='light'||v==='dark'?v:'auto'}catch(e){return 'auto'}}
+  function applyTheme(){
+    var m=themePref(),root=document.documentElement;
+    if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
+    var light=m==='light'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+    var mt=$('metaTheme');if(mt)mt.setAttribute('content',light?'#ffffff':'#0b141a');
+    var b=$('themeBtn');if(b){b.textContent=THEME_ICON[m];b.title=THEME_LBL[m];b.setAttribute('aria-label',THEME_LBL[m])}
+  }
+  $('themeBtn').addEventListener('click',function(){
+    var m=themePref(),n=m==='auto'?'light':m==='light'?'dark':'auto';
+    try{n==='auto'?localStorage.removeItem(THEME_KEY):localStorage.setItem(THEME_KEY,n)}catch(e){}
+    applyTheme();
+  });
+  try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme)}catch(e){}
+  applyTheme();
+
   // ======== الطلبات (تأكيد الحجز) ========
   var PD={month:''};
   function loadPending(){
@@ -956,6 +1037,58 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     openGrp(b.dataset.gc,b.dataset.nm,b.dataset.gp||'',function(){loadGroup()});
   });
 
+
+  // ======== إشعار الحجز الجديد (Web Push عن طريق OneSignal) ========
+  var OS_SDK='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+  function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+  function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function loadOS(){
+    return new Promise(function(res,rej){
+      if(window.OneSignalDeferred&&window.__osLoaded)return res();
+      window.OneSignalDeferred=window.OneSignalDeferred||[];
+      var sc=document.createElement('script');sc.src=OS_SDK;sc.defer=true;
+      sc.onload=function(){window.__osLoaded=true;res()};sc.onerror=function(){rej(new Error('sdk'))};
+      document.head.appendChild(sc);
+    });
+  }
+  function enablePush(){
+    var btn=$('pushOn');
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+      msg('pushMsg','bad',isIOS()?'الإشعارات على الآيفون بتشتغل من الأيقونة بس: دوس زر المشاركة (Share) > Add to Home Screen، وافتح الصفحة من الأيقونة وجرّب تاني. (محتاج iOS 16.4 أو أحدث.)':'المتصفح ده مش بيدعم الإشعارات. جرّب Chrome على الأندرويد.');return;
+    }
+    if(isIOS()&&!isStandalone()){msg('pushMsg','warn','على الآيفون لازم تفتح الصفحة من أيقونتها على الشاشة الرئيسية: Share > Add to Home Screen، وبعدين افتحها من الأيقونة وسجّل دخول وجرّب تاني.');return}
+    if(window.Notification&&Notification.permission==='denied'){msg('pushMsg','bad','الإشعارات متمنوعة للصفحة دي في إعدادات المتصفح أو الموبايل. افتح إعدادات الموقع واسمح بالإشعارات وجرّب تاني.');return}
+    btn.disabled=true;msg('pushMsg','warn','بظبط الإشعارات…');
+    post({action:'pushConfig',pin:PIN}).then(function(j){
+      if(!j||!j.ok){btn.disabled=false;if(authFail(j))return;msg('pushMsg','bad',esc((j&&j.message)||'الإشعارات للمالك بس.'));return}
+      if(!j.configured){btn.disabled=false;msg('pushMsg','bad','الإعداد ناقص في Script Properties (OS_APP_ID و OS_API_KEY). راجع الدليل قسم 17.');return}
+      var dir=location.pathname.replace(/[^\/]*$/,'');
+      return loadOS().then(function(){
+        window.OneSignalDeferred.push(function(OneSignal){
+          Promise.resolve(window.__osInit?0:OneSignal.init({appId:j.appId,serviceWorkerPath:dir.replace(/^\//,'')+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:dir},notifyButton:{enable:false}}))
+          .then(function(){window.__osInit=true})
+          .then(function(){return OneSignal.login(j.alias)})
+          .then(function(){return OneSignal.Notifications.requestPermission()})
+          .then(function(){
+            btn.disabled=false;
+            var ok=OneSignal.Notifications.permission===true;
+            if(ok)msg('pushMsg','ok','تم. الجهاز ده هيجيله إشعار لما طالب جديد يحجز. دوس "جرّب إشعار" تتأكد.');
+            else msg('pushMsg','bad','الإذن اترفض. اسمح بالإشعارات من إعدادات المتصفح أو الموبايل وجرّب تاني.');
+          }).catch(function(){btn.disabled=false;msg('pushMsg','bad','تعذّر تفعيل الإشعارات. اتأكد إن موقع OneSignal متظبط على نفس رابط الصفحة (قسم 17 في الدليل).')});
+        });
+      });
+    }).catch(function(){btn.disabled=false;msg('pushMsg','bad','تعذّر الاتصال. جرّب تاني.')});
+  }
+  $('pushOn').addEventListener('click',enablePush);
+  $('pushTest').addEventListener('click',function(){
+    var b=$('pushTest');b.disabled=true;
+    post({action:'pushTest',pin:PIN}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok)msg('pushMsg','ok','بعتنا إشعار تجريبي. لو مجاش خلال دقيقة، اتأكد إنك فعّلت الإشعارات على الجهاز ده.');
+      else{if(authFail(j))return;msg('pushMsg','bad',esc((j&&j.message)||'تعذّر الإرسال.'))}
+    }).catch(function(){b.disabled=false;msg('pushMsg','bad','تعذّر الاتصال.')});
+  });
+
   // ======== نسيت كلمة السر ========
   $('forgotLink').addEventListener('click',function(){$('gate').hidden=true;$('resetBox').hidden=false;$('rErr').textContent='';$('rUser').value=$('usr').value||'';$('rUser').focus()});
   $('rBack').addEventListener('click',function(){$('resetBox').hidden=true;$('gate').hidden=false});
@@ -971,7 +1104,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(j&&j.ok){
         $('rPw').value='';$('rPw2').value='';$('rCode').value='';
         $('resetBox').hidden=true;$('gate').hidden=false;$('usr').value=u;$('pin').value='';
-        $('gateErr').style.color='var(--ok,#4ade80)';$('gateErr').textContent='اتغيّرت كلمة السر. سجّل دخول بالجديدة.';
+        $('gateErr').style.color='var(--acc)';$('gateErr').textContent='اتغيّرت كلمة السر. سجّل دخول بالجديدة.';
         setTimeout(function(){$('gateErr').style.color=''},8000);
         return;
       }
@@ -986,15 +1119,56 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     post({action:'staffAdmin',pin:PIN}).then(function(j){
       if(!j||!j.ok){if(j&&j.error==='owner'){box.innerHTML='<div class="empty">الصفحة دي للمالك بس.</div>';return}if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
       var sup=j.staff.filter(function(x){return x.role!=='owner'});
-      if(!sup.length){box.innerHTML='<div class="empty">مفيش مشرفين تانيين. (حساب المالك بيتغيّر من Script Properties.)</div>';return}
+      if(!sup.length){box.innerHTML='<div class="empty">مفيش مشرفين تانيين لسه. أضف واحد من فوق. (حساب المالك بيتغيّر من Script Properties.)</div>';return}
       box.innerHTML='<div class="fm">'+sup.map(function(x){
-        return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.user)+'</b><span class="abs">'+(x.active?(x.codePending?'كود مستني':'مفعّل'):'موقوف')+'</span></div>'+
-          (x.active?'<div class="acts"><button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button></div>':'')+'</div>';
+        var hrs=x.removed?Math.max(1,Math.ceil((x.purgeAt-Date.now())/3600000)):0;
+        var st=x.removed?('محذوف · يتمسح نهائي بعد '+hrs+' ساعة'):(x.active?(x.codePending?'كود مستني':'مفعّل'):'موقوف');
+        return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.user)+'</b><span class="abs'+(x.active?'':' big')+'">'+st+'</span></div>'+
+          '<div class="l2"><span>'+(x.last?'آخر دخول '+esc(x.last):'لسه ما دخلش')+'</span></div>'+
+          '<div class="acts">'+(x.active?
+            '<button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button><button type="button" data-pw="'+esc(x.user)+'">غيّر كلمة السر</button><button type="button" class="a" data-off="'+esc(x.user)+'">إيقاف</button><button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>':
+            '<button type="button" class="p" data-on="'+esc(x.user)+'">'+(x.removed?'استرجاع':'تفعيل')+'</button>'+(x.removed?'':'<button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>'))+'</div></div>';
       }).join('')+'</div>';
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
+  $('sfShow').addEventListener('change',function(){$('sfPw').type=this.checked?'text':'password'});
+  $('dsShow').addEventListener('change',function(){$('dsPw').type=this.checked?'text':'password'});
+  $('sfAddGo').addEventListener('click',function(){
+    var u=String($('sfUser').value||'').trim().toLowerCase(),pw=$('sfPw').value;
+    if(!/^[a-z0-9._-]{3,30}$/.test(u)){msg('sfMsg','bad','اسم المستخدم: 3 إلى 30 حرف إنجليزي صغير أو أرقام أو . _ -');return}
+    if(pw.length<8){msg('sfMsg','bad','كلمة السر لازم تكون 8 حروف على الأقل.');return}
+    var b=$('sfAddGo');b.disabled=true;
+    post({action:'staffAdd',pin:PIN,user:u,password:pw}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok){$('sfUser').value='';$('sfPw').value='';msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+      if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّرت الإضافة.'));
+    }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  var SFT='';
   $('sfList').addEventListener('click',function(e){
-    var b=e.target.closest('button[data-u]');if(!b)return;
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.del){
+      var du=b.dataset.del;
+      if(!confirm('تحذف '+du+'؟ دخوله هيتقفل فورًا، وبعد يوم من غير استرجاع بيتمسح نهائي (سجلاته القديمة بتفضل باسمه). تقدر تتراجع من تاب "النشاط" خلال 5 ساعات.'))return;
+      b.disabled=true;
+      post({action:'staffDelete',pin:PIN,target:du}).then(function(j){
+        if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+        b.disabled=false;if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّر الحذف.'));
+      }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
+    if(b.dataset.pw){SFT=b.dataset.pw;$('dsWho').textContent='المشرف: '+SFT;$('dsPw').value='';$('dsPw').type='password';$('dsShow').checked=false;$('dsMsg').className='msgbox';$('dsGo').disabled=false;$('dlgSf').classList.add('on');setTimeout(function(){$('dsPw').focus()},50);return}
+    if(b.dataset.off||b.dataset.on){
+      var u=b.dataset.off||b.dataset.on,on=!!b.dataset.on;
+      if(!on&&!confirm('توقف '+u+'؟ هيتقفل دخوله وكل جلساته. تقدر تفعّله بعدين.'))return;
+      b.disabled=true;
+      post({action:'staffActive',pin:PIN,target:u,active:on}).then(function(j){
+        if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+        b.disabled=false;if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
+      }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
+    if(!b.dataset.u)return;
     b.disabled=true;
     post({action:'issueReset',pin:PIN,target:b.dataset.u}).then(function(j){
       b.disabled=false;
@@ -1005,6 +1179,45 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(authFail(j))return;
       msg('sfMsg','bad',esc((j&&j.message)||'تعذّر عمل الكود.'));
     }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('dsCancel').addEventListener('click',function(){$('dlgSf').classList.remove('on');$('dsPw').value=''});
+  $('dsGo').addEventListener('click',function(){
+    var pw=$('dsPw').value;if(pw.length<8){msg('dsMsg','bad','كلمة السر لازم تكون 8 حروف على الأقل.');return}
+    $('dsGo').disabled=true;
+    post({action:'staffSetPw',pin:PIN,target:SFT,password:pw}).then(function(j){
+      $('dsGo').disabled=false;
+      if(j&&j.ok){$('dlgSf').classList.remove('on');$('dsPw').value='';msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+      if(authFail(j)){$('dlgSf').classList.remove('on');return}
+      msg('dsMsg','bad',esc((j&&j.message)||'تعذّر التغيير.'));
+    }).catch(function(){$('dsGo').disabled=false;msg('dsMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+
+  // ======== النشاط والتراجع ========
+  function fmtLeft(m){return m>=60?(Math.floor(m/60)+' س '+(m%60)+' د'):(m+' د')}
+  function loadAct(keep){
+    var box=$('actList');if(!keep){box.innerHTML='<div class="empty">بجيب السجل…</div>';$('actMsg').className='msgbox'}
+    post({action:'activityList',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
+      if(!j.list.length){box.innerHTML='<div class="empty">مفيش عمليات لسه.</div>';return}
+      box.innerHTML='<div class="fm">'+j.list.map(function(x){
+        var tm=new Date(x.t).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'});
+        var tag=x.undone?'<span class="abs big">اتراجع عنه'+(x.by?' · '+esc(x.by):'')+'</span>':(x.canUndo?'<span class="abs">باقي '+fmtLeft(x.left)+'</span>':'');
+        return '<div class="st"><div class="l1"><b>'+esc(x.act)+'</b>'+tag+'</div>'+
+          '<div class="l2"><span>'+esc(x.label||'')+'</span></div>'+
+          '<div class="l2"><span>'+esc(x.actor)+' · '+esc(tm)+'</span>'+(x.why&&!x.undone?'<span>'+esc(x.why)+'</span>':'')+'</div>'+
+          (x.canUndo?'<div class="acts"><button type="button" class="a" data-act="'+esc(x.id)+'">↩ تراجع</button></div>':'')+'</div>';
+      }).join('')+'</div>';
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  $('actRefresh').addEventListener('click',function(){loadAct(true)});
+  $('actList').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||!b.dataset.act)return;
+    if(!confirm('تتراجع عن العملية دي؟ الصفوف هترجع زي ما كانت قبلها.'))return;
+    b.disabled=true;
+    post({action:'actUndo',pin:PIN,id:b.dataset.act}).then(function(j){
+      if(j&&j.ok){msg('actMsg','ok',esc(j.message));loadAct(true);return}
+      b.disabled=false;if(authFail(j))return;msg('actMsg','bad',esc((j&&j.message)||'تعذّر التراجع.'));loadAct(true);
+    }).catch(function(){b.disabled=false;msg('actMsg','bad','تعذّر الاتصال بالسيرفر.')});
   });
 
   // ======== بداية ========
