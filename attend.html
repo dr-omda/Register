@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>For Admins</title>
+<title>حضور د. أحمد عماد — للمشرفين</title>
 <meta name="theme-color" content="#0b141a" id="metaTheme">
 <script>try{var __t=localStorage.getItem("chem-theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الحضور">
-<link rel="icon" href="https://surveyheartmedia.s3.ap-south-1.amazonaws.com/files/cd0c33b0594e4433d1a8ca61f11ef7/6a2e019efda9df4edf755681/sh_1781399992362.png" type="image/jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -163,6 +162,10 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .msgbox.bad{display:block;background:rgba(229,83,75,.16);color:var(--badtx)}
 .msgbox.warn{display:block;background:rgba(240,169,47,.15);color:var(--warn)}
 .msgbox code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:15px}
+.tsw{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card2);cursor:pointer;flex:none}
+.tsw svg{display:none}
+.tsw[data-eff=light] .sun{display:block;color:#f59e0b}
+.tsw[data-eff=dark] .moon{display:block;color:#e2e8f0}
 .pie{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pie svg{width:220px;max-width:70vw;height:auto;display:block}
 .pie .ring{fill:none;stroke:var(--card2)}
@@ -185,9 +188,9 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 </head>
 <body>
 <header>
-  <div class="ttl"><b>حضور د. أحمد عماد</b><small id="sub">لوحة المشرفين</small></div>
+  <div class="ttl"><span id="hello" style="display:none;font-size:13px;font-weight:700;color:var(--acc);margin-bottom:2px"></span><b>حضور د. أحمد عماد</b><small id="sub">لوحة المشرفين</small></div>
   <span class="badge" id="cnt">—</span>
-  <button type="button" id="themeBtn" title="المظهر" aria-label="المظهر" style="border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:4px 10px;font-size:16px;line-height:1.4">◐</button>
+  <button type="button" id="themeBtn" class="tsw" title="المظهر" aria-label="المظهر"><svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></g></svg><svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>
   <button type="button" id="logout" hidden style="border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700">خروج</button>
 </header>
 
@@ -453,11 +456,13 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   function showApp(){
     $('gate').hidden=true;$('resetBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;
     try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor')}catch(e){}
+    try{var hu=sessionStorage.getItem('chem-staff-user')||'',hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
+      if(hu){he.textContent='مرحبا '+hu+' · '+hr;he.style.display='block'}else{he.style.display='none'}}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
     loadToday();loadSession();
   }
   function gateFail(msg){
-    setPin('');PIN='';$('logout').hidden=true;
+    setPin('');PIN='';$('logout').hidden=true;$('hello').style.display='none';
     $('gate').hidden=false;$('app').hidden=true;
     $('gateErr').textContent=msg||'';
   }
@@ -785,11 +790,11 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
     var light=m==='light'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
     var mt=$('metaTheme');if(mt)mt.setAttribute('content',light?'#ffffff':'#0b141a');
-    var b=$('themeBtn');if(b){b.textContent=THEME_ICON[m];b.title=THEME_LBL[m];b.setAttribute('aria-label',THEME_LBL[m])}
+    var b=$('themeBtn');if(b){b.setAttribute('data-eff',light?'light':'dark');b.title=light?'المظهر: فاتح (دوس للداكن)':'المظهر: داكن (دوس للفاتح)';b.setAttribute('aria-label',b.title)}
   }
   $('themeBtn').addEventListener('click',function(){
-    var m=themePref(),n=m==='auto'?'light':m==='light'?'dark':'auto';
-    try{n==='auto'?localStorage.removeItem(THEME_KEY):localStorage.setItem(THEME_KEY,n)}catch(e){}
+    var n=$('themeBtn').getAttribute('data-eff')==='dark'?'light':'dark';
+    try{localStorage.setItem(THEME_KEY,n)}catch(e){}
     applyTheme();
   });
   try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme)}catch(e){}
