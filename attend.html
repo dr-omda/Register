@@ -162,6 +162,18 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .msgbox.bad{display:block;background:rgba(229,83,75,.16);color:var(--badtx)}
 .msgbox.warn{display:block;background:rgba(240,169,47,.15);color:var(--warn)}
 .msgbox code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:15px}
+.pie{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pie svg{width:220px;max-width:70vw;height:auto;display:block}
+.pie .ring{fill:none;stroke:var(--card2)}
+.pie .pt{fill:var(--txt);font:800 20px system-ui,sans-serif;text-anchor:middle}
+.pie .ps{fill:var(--mut);font:600 8px system-ui,sans-serif;text-anchor:middle}
+.pie .pl{fill:#fff;font:800 7px system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:1.2px}
+.pie .lg{width:100%;display:flex;flex-direction:column;gap:6px}
+.pie .li{display:flex;align-items:center;gap:8px;font-size:14px}
+.pie .li i{width:12px;height:12px;border-radius:4px;flex:none}
+.pie .li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pie .li b{white-space:nowrap}
+.pie .li small{color:var(--mut);font-weight:600}
 .bar2{margin:6px 0;height:10px;background:var(--card2);border-radius:6px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--acc)}
 .srow{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
 .gin{width:84px!important;text-align:center;direction:ltr;padding:8px!important}
@@ -842,6 +854,23 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   $('adGo').addEventListener('click',function(){adSend(false)});
 
   // ======== الإحصائيات ========
+  var PIE_COLORS=['#00a884','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#ef4444','#14b8a6','#84cc16','#f97316','#64748b'];
+  function pieChart(items,centerSub){
+    items=items.filter(function(x){return x.value>0});
+    var tot=items.reduce(function(a,x){return a+x.value},0);
+    var R=44,C=2*Math.PI*R,off=0,svg='<svg viewBox="0 0 120 120" role="img"><circle class="ring" cx="60" cy="60" r="'+R+'" stroke-width="22"/>';
+    if(!tot)return '<div class="pie"><svg viewBox="0 0 120 120"><circle class="ring" cx="60" cy="60" r="'+R+'" stroke-width="22"/><text class="pt" x="60" y="66" style="font-size:12px">مفيش بيانات</text></svg></div>';
+    var labels='',lg='';
+    items.forEach(function(x,i){
+      var col=x.color||PIE_COLORS[i%PIE_COLORS.length],frac=x.value/tot,len=frac*C;
+      svg+='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="22" stroke-dasharray="'+(items.length===1?C:Math.max(len-0.8,0.1)).toFixed(2)+' '+C.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"/>';
+      if(frac>=0.07){var ang=(off+len/2)/C*2*Math.PI-Math.PI/2;labels+='<text class="pl" x="'+(60+R*Math.cos(ang)).toFixed(1)+'" y="'+(60+R*Math.sin(ang)+2.5).toFixed(1)+'">'+Math.round(frac*100)+'%</text>'}
+      off+=len;
+      lg+='<div class="li"><i style="background:'+col+'"></i><span>'+esc(x.label)+'</span><b>'+x.value+' <small>('+Math.round(frac*100)+'%)</small></b></div>';
+    });
+    svg+=labels+'<text class="pt" x="60" y="62">'+tot+'</text><text class="ps" x="60" y="73">'+esc(centerSub||'')+'</text></svg>';
+    return '<div class="pie">'+svg+'<div class="lg">'+lg+'</div></div>';
+  }
   function loadStats(){
     var box=$('stBody');box.innerHTML='<div class="empty">بجيب الإحصائيات…</div>';
     post({action:'stats',pin:PIN}).then(function(j){
@@ -851,17 +880,14 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         '<div class="stat"><b>'+sel.total+'</b><small>طالب</small></div>'+
         '<div class="stat ok"><b>'+sel.confirmed+'</b><small>مؤكد</small></div>'+
         '<div class="stat"><b>'+sel.pending+'</b><small>معلق</small></div></div>';
-      h+='<h3>الطلاب حسب السنة</h3><div class="fm">';
-      var mx=Math.max.apply(null,yrs.map(function(y){return (sel.years[y]||{total:0}).total}).concat([1]));
-      yrs.forEach(function(y){var t=(sel.years[y]||{total:0}).total;h+='<div class="srow"><span>'+y+'</span><b>'+t+'</b></div><div class="bar2"><i style="width:'+Math.round(t/mx*100)+'%"></i></div>'});
-      h+='</div><h3>الطلاب حسب المجموعة</h3><div class="fm">';
-      var gk=Object.keys(sel.groups);
-      if(!gk.length)h+='<div class="empty">مفيش بيانات.</div>';
-      gk.sort().forEach(function(g){h+='<div class="srow"><span>'+esc(g)+'</span><b>'+sel.groups[g]+'</b></div>'});
-      h+='</div><h3>عدد الطلاب في كل شهر</h3><div class="fm">';
-      if(!j.months.length)h+='<div class="empty">مفيش حجوزات لسه.</div>';
-      j.months.forEach(function(m){h+='<div class="srow"><span>'+esc(m.monthLabel)+'</span><b>'+m.total+' <small style="color:var(--mut);font-weight:600">(مؤكد '+m.confirmed+')</small></b></div>'});
-      h+='</div>';
+      h+='<h3>مؤكد ومعلق</h3><div class="fm">'+pieChart([{label:'مؤكد',value:sel.confirmed,color:'#00a884'},{label:'معلق',value:sel.pending,color:'#f59e0b'}],'طالب')+'</div>';
+      h+='<h3>الطلاب حسب السنة</h3><div class="fm">'+pieChart(yrs.map(function(y,i){return {label:y,value:(sel.years[y]||{total:0}).total,color:['#3b82f6','#ec4899','#8b5cf6'][i]}}),'طالب')+'</div>';
+      var gk=Object.keys(sel.groups).sort();
+      h+='<h3>الطلاب حسب المجموعة</h3><div class="fm">'+pieChart(gk.map(function(g){return {label:g,value:sel.groups[g]}}),'طالب')+'</div>';
+      var ms=j.months.slice(0,8),rest=j.months.slice(8).reduce(function(a,m){return a+m.total},0);
+      var mi=ms.map(function(m){return {label:m.monthLabel+' (مؤكد '+m.confirmed+')',value:m.total}});
+      if(rest)mi.push({label:'شهور أقدم',value:rest,color:'#64748b'});
+      h+='<h3>عدد الطلاب في كل شهر</h3><div class="fm">'+pieChart(mi,'طالب')+'</div>';
       box.innerHTML=h;
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
