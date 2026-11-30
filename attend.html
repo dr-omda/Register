@@ -3,16 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>For Admins</title>
+<title>حضور د. أحمد عماد — للمشرفين</title>
 <meta name="theme-color" content="#0b141a" id="metaTheme">
 <script>try{var __t=localStorage.getItem("chem-theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الحضور">
-<link rel="icon" href="https://surveyheartmedia.s3.ap-south-1.amazonaws.com/files/6bddfed09378cddade2091f970c741/6afe1b577c9d7f56547044ab/sh_1795038101007.jpg" type="image/png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -221,6 +220,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   <section id="app" hidden>
     <div class="tabs">
       <button type="button" data-tab="scan" class="on">مسح QR</button>
+      <button type="button" data-tab="find">بحث</button>
       <button type="button" data-tab="groups">المجموعات</button>
       <button type="button" data-tab="online">كود الأونلاين</button>
       <button type="button" data-tab="today">النهارده</button>
@@ -303,6 +303,18 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         <div class="msgbox" id="adMsg"></div>
       </div>
       <div class="hint">التسجيل هنا مؤكد على طول، ومبيتمنعش لو رقم ولي الأمر متسجل لطالب تاني (هيسألك تأكيد قبل الحفظ). مفيش صورة بطاقة.</div>
+    </div>
+
+    <div class="pane" id="pane-find">
+      <div class="fm">
+        <label>ابحث بالاسم أو رقم التليفون أو رقم الحجز</label>
+        <input id="fqIn" autocomplete="off" placeholder="مثال: أحمد، 01012، AE27-XXXXXX" enterkeyhint="search">
+        <div class="row" style="margin-top:10px"><button type="button" class="btn" id="fqGo">بحث</button><button type="button" class="btn ghost" id="fqExp" hidden>المطرودين</button></div>
+        <div class="hint" id="fqHint" style="margin-top:8px">اكتب حرفين من الاسم، أو 4 أرقام من التليفون (طالب أو ولي أمر)، أو رقم الحجز.</div>
+      </div>
+      <div style="height:10px"></div>
+      <div id="fqList"></div>
+      <div class="msgbox" id="fqMsg"></div>
     </div>
 
     <div class="pane" id="pane-stats">
@@ -456,7 +468,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   // ======== البوابة ========
   function showApp(){
     $('gate').hidden=true;$('resetBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;
-    try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor')}catch(e){}
+    try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor');$('fqExp').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner')}catch(e){}
     try{var hu=sessionStorage.getItem('chem-staff-user')||'',hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
       if(hu){he.textContent='مرحبا '+hu+' · '+hr;he.style.display='block'}else{he.style.display='none'}}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
@@ -489,7 +501,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   document.querySelectorAll('.tabs button').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-      ['scan','groups','online','today','pending','add','stats','grades','pay','stars','staff','act'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
+      ['scan','find','groups','online','today','pending','add','stats','grades','pay','stars','staff','act'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
       if(b.dataset.tab==='pending')loadPending();
       if(b.dataset.tab==='add')initAdd();
       if(b.dataset.tab==='stats')loadStats();
@@ -498,6 +510,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(b.dataset.tab==='stars')initStars();
       if(b.dataset.tab==='staff')loadStaff(false);
       if(b.dataset.tab==='act')loadAct(false);
+      if(b.dataset.tab==='find')setTimeout(function(){$('fqIn').focus()},50);
       if(b.dataset.tab==='today')loadToday();
       if(b.dataset.tab==='groups')loadGroup();
       if(b.dataset.tab==='online'&&!LAST_CODE)loadSession();
@@ -1251,6 +1264,61 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(j&&j.ok){msg('actMsg','ok',esc(j.message));loadAct(true);return}
       b.disabled=false;if(authFail(j))return;msg('actMsg','bad',esc((j&&j.message)||'تعذّر التراجع.'));loadAct(true);
     }).catch(function(){b.disabled=false;msg('actMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+
+  // ======== بحث عن الطلاب + طرد الطالب ========
+  var FQ_OWNER=false;
+  function fqCard(x){
+    var mo=(x.months||[]).map(function(m){return '<span class="abs'+(m.confirmed?'':' big')+'" style="margin-left:4px">'+esc(m.label)+(m.confirmed?'':' · معلق')+'</span>'}).join('');
+    var h='<div class="st"><div class="l1"><b>'+esc(x.name)+'</b>'+(x.expelled?'<span class="abs big">مطرود</span>':'')+'</div>'+
+      '<div class="l2"><span dir="ltr">'+esc(x.id)+'</span><span>'+esc(x.year||'')+(x.group?' · '+esc(x.group):'')+'</span></div>';
+    if(x.ph||x.pp)h+='<div class="l2"><span dir="ltr">طالب: '+esc(x.ph||'-')+'</span><span dir="ltr">ولي أمر: '+esc(x.pp||'-')+'</span></div>';
+    if(x.expelled&&x.why)h+='<div class="l2"><span>السبب: '+esc(x.why)+'</span></div>';
+    if(mo)h+='<div class="l2" style="flex-wrap:wrap">'+mo+'</div>';
+    if(FQ_OWNER)h+='<div class="acts">'+(x.expelled?'<button type="button" class="p" data-unx="'+esc(x.id)+'">إلغاء الطرد</button>':'<button type="button" class="a" data-ex="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">طرد الطالب</button>')+'</div>';
+    return h+'</div>';
+  }
+  function fqSearch(){
+    var q=$('fqIn').value.trim(),box=$('fqList');
+    if(q.length<2){msg('fqMsg','bad','اكتب حرفين على الأقل.');return}
+    $('fqMsg').className='msgbox';box.innerHTML='<div class="empty">بدوّر…</div>';
+    post({action:'studentSearch',pin:PIN,q:q}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='';msg('fqMsg','bad',esc((j&&j.message)||'تعذّر البحث.'));return}
+      FQ_OWNER=!!j.owner;
+      if(!j.list.length){box.innerHTML='<div class="empty">مفيش نتايج.</div>';return}
+      box.innerHTML=(j.total>j.list.length?'<div class="hint">أول '+j.list.length+' من '+j.total+' نتيجة. ضيّق البحث.</div>':'')+'<div class="fm">'+j.list.map(fqCard).join('')+'</div>';
+    }).catch(function(){box.innerHTML='';msg('fqMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  $('fqGo').addEventListener('click',fqSearch);
+  $('fqIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fqSearch()}});
+  $('fqExp').addEventListener('click',function(){
+    var box=$('fqList');box.innerHTML='<div class="empty">بجيب المطرودين…</div>';$('fqMsg').className='msgbox';
+    post({action:'expelList',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='';msg('fqMsg','bad',esc((j&&j.message)||'تعذّر التحميل.'));return}
+      FQ_OWNER=true;
+      if(!j.list.length){box.innerHTML='<div class="empty">مفيش مطرودين.</div>';return}
+      box.innerHTML='<div class="fm">'+j.list.map(function(x){return fqCard({id:x.id,name:x.name,expelled:true,why:x.why,months:[]})}).join('')+'</div>';
+    }).catch(function(){box.innerHTML='';msg('fqMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('fqList').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ex){
+      var why=prompt('طرد '+b.dataset.nm+'؟ اكتب السبب (اختياري). هيترفض حضوره وحجوزاته السارية هتلغي، ومش هيقدر يحجز من جديد لحد ما تلغي الطرد.');
+      if(why===null)return;
+      b.disabled=true;
+      post({action:'expelAdd',pin:PIN,id:b.dataset.ex,reason:why}).then(function(j){
+        if(j&&j.ok){msg('fqMsg','ok',esc(j.message));fqSearch();return}
+        b.disabled=false;if(authFail(j))return;msg('fqMsg','bad',esc((j&&j.message)||'تعذّر الطرد.'));
+      }).catch(function(){b.disabled=false;msg('fqMsg','bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
+    if(b.dataset.unx){
+      b.disabled=true;
+      post({action:'expelRemove',pin:PIN,id:b.dataset.unx}).then(function(j){
+        if(j&&j.ok){msg('fqMsg','ok',esc(j.message));if($('fqIn').value.trim().length>=2)fqSearch();else $('fqExp').click();return}
+        b.disabled=false;if(authFail(j))return;msg('fqMsg','bad',esc((j&&j.message)||'تعذّر الإلغاء.'));
+      }).catch(function(){b.disabled=false;msg('fqMsg','bad','تعذّر الاتصال بالسيرفر.')});
+    }
   });
 
   // ======== بداية ========
