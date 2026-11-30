@@ -163,6 +163,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <button type="button" data-tab="add">تسجيل طالب</button>
       <button type="button" data-tab="stats">إحصائيات</button>
       <button type="button" data-tab="grades">الدرجات</button>
+      <button type="button" data-tab="stars">المتميزون</button>
     </div>
 
     <div class="pane on" id="pane-scan">
@@ -254,6 +255,14 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <div class="msgbox" id="grMsg"></div>
     </div>
 
+    <div class="pane" id="pane-stars">
+      <div class="fm">
+        <label>الشهر</label><select id="stMonth"></select>
+        <div class="hint">بيظهر هنا أي طالب درجته أقل من النهائية بـ 3 درجات أو أقل (مثال: من 30 يعني 27 وطالع). كل شهر لوحده، ونفس القايمة بتتكتب في تاب "طلاب متميزون" في الشيت.</div>
+      </div>
+      <div id="stList"><div class="empty">اختار الشهر.</div></div>
+    </div>
+
     <div class="foot">نفس شيت Booking 2028 · نفس الـ Apps Script</div>
   </section>
 </main>
@@ -330,11 +339,12 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   document.querySelectorAll('.tabs button').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-      ['scan','groups','online','today','pending','add','stats','grades'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
+      ['scan','groups','online','today','pending','add','stats','grades','stars'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
       if(b.dataset.tab==='pending')loadPending();
       if(b.dataset.tab==='add')initAdd();
       if(b.dataset.tab==='stats')loadStats();
       if(b.dataset.tab==='grades')initGrades();
+      if(b.dataset.tab==='stars')initStars();
       if(b.dataset.tab==='today')loadToday();
       if(b.dataset.tab==='groups')loadGroup();
       if(b.dataset.tab==='online'&&!LAST_CODE)loadSession();
@@ -740,6 +750,31 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       msg('grMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
     }).catch(function(){b.disabled=false;b.textContent='احفظ الدرجات';msg('grMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
+
+  // ======== الطلاب المتميزون ========
+  function initStars(){
+    if(!$('stMonth').options.length){monthOpts($('stMonth'),-5,1,0)}
+    loadStars();
+  }
+  function loadStars(){
+    var box=$('stList');box.innerHTML='<div class="empty">بجيب القايمة…</div>';
+    post({action:'starList',pin:PIN,month:$('stMonth').value}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
+      if(!j.students.length){box.innerHTML='<div class="empty">مفيش متميزين في '+esc(j.monthLabel)+' لسه.</div>';return}
+      var by={},order=[];
+      j.students.forEach(function(x){var g=x.group||'غير محدد';if(!by[g]){by[g]=[];order.push(g)}by[g].push(x)});
+      var h='<h3>'+esc(j.monthLabel)+' · '+j.count+' طالب</h3>';
+      order.forEach(function(g){
+        h+='<div class="fm"><h3 style="margin-top:0">'+esc(g)+' <small style="color:var(--mut);font-weight:600">('+by[g].length+')</small></h3>'+
+          by[g].map(function(x){
+            return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b><span class="abs" dir="ltr">'+esc(x.score)+' / '+esc(x.outOf)+'</span></div>'+
+              '<div class="l2"><span>'+esc(x.exam)+'</span>'+(x.ph?'<a href="tel:'+esc(x.ph)+'" dir="ltr">'+esc(x.ph)+'</a>':'')+'</div></div>';
+          }).join('')+'</div>';
+      });
+      box.innerHTML=h;
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  $('stMonth').addEventListener('change',loadStars);
 
   // ======== بداية ========
   if(PIN){
