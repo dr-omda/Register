@@ -229,6 +229,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   <section id="app" hidden>
     <div class="tabs">
       <button type="button" data-tab="scan" class="on">مسح QR</button>
+      <button type="button" data-tab="att">حضور وغياب</button>
       <button type="button" data-tab="find">بحث</button>
       <button type="button" data-tab="roster">الطلاب</button>
       <button type="button" data-tab="groups">المجموعات</button>
@@ -270,6 +271,17 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         <div id="cgList" style="margin-top:8px"></div>
         <div class="msgbox" id="cgMsg"></div>
       </div>
+      <div style="height:10px"></div>
+      <div class="fm" id="ctrCard">
+        <h3 style="margin:0 0 6px">السناتر</h3>
+        <div class="hint">اللي بتظهر للطالب في صفحة الحجز. الحذف بيشيل السنتر من القايمة بس؛ الطلاب المسجلين فيه زي ما هما.</div>
+        <div class="row"><input id="ctrName" placeholder="اسم السنتر الجديد" autocomplete="off"><button type="button" class="btn" id="ctrAdd">أضف</button></div>
+        <div id="ctrList" style="margin-top:8px"></div>
+        <div class="msgbox" id="ctrMsg"></div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-att">
       <div class="gsel" id="gsel"></div>
       <div class="datenav">
         <button type="button" id="dPrev" aria-label="اليوم السابق">‹</button>
@@ -422,14 +434,6 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       </div>
       <div style="height:10px"></div>
       <div class="fm">
-        <h3 style="margin:0 0 6px">السناتر</h3>
-        <div class="hint">اللي بتظهر للطالب في صفحة الحجز. الحذف بيشيل السنتر من القايمة بس؛ الطلاب المسجلين فيه زي ما هما.</div>
-        <div class="row"><input id="ctrName" placeholder="اسم السنتر الجديد" autocomplete="off"><button type="button" class="btn" id="ctrAdd">أضف</button></div>
-        <div id="ctrList" style="margin-top:8px"></div>
-        <div class="msgbox" id="ctrMsg"></div>
-      </div>
-      <div style="height:10px"></div>
-      <div class="fm">
         <h3 style="margin:0 0 6px">تكرار الحضور</h3>
         <div class="hint">كل طالب بيتسجل في اليوم مرة واحدة، والنظام بيمنع التكرار وقت التسجيل. الفحص هنا بيدوّر على أي سطر مكرر قديم في شيت الحضور (من نسخة قديمة أو تعديل يدوي). الفحص مش بيغيّر حاجة. التنظيف بيشيل السطور الزيادة بس ويسيب سطر واحد لكل طالب في اليوم، وبيتسجل في تاب "النشاط" وتقدر تتراجع عنه 24 ساعة.</div>
         <div class="row" style="margin-top:10px"><button type="button" class="btn" id="dupScan">افحص التكرار</button><button type="button" class="btn ghost" id="dupClean" hidden>امسح السطور المكررة</button></div>
@@ -531,7 +535,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   // ======== البوابة ========
   function showApp(){
     $('gate').hidden=true;$('resetBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;
-    try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor');$('fqExp').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner')}catch(e){}
+    try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor');$('fqExp').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner');$('ctrCard').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner')}catch(e){}
     try{var hu=sessionStorage.getItem('chem-staff-user')||'',hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
       if(hu){he.textContent='مرحبا '+hu+' · '+hr;he.style.display='block'}else{he.style.display='none'}}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
@@ -564,19 +568,20 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   document.querySelectorAll('.tabs button').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-      ['scan','find','roster','groups','online','today','pending','add','stats','grades','pay','stars','staff','act'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
+      ['scan','att','find','roster','groups','online','today','pending','add','stats','grades','pay','stars','staff','act'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
       if(b.dataset.tab==='pending')loadPending();
       if(b.dataset.tab==='add')initAdd();
       if(b.dataset.tab==='stats')loadStats();
       if(b.dataset.tab==='grades')initGrades();
       if(b.dataset.tab==='pay')initPay();
       if(b.dataset.tab==='stars')initStars();
-      if(b.dataset.tab==='staff'){loadStaff(false);loadCtr();}
+      if(b.dataset.tab==='staff')loadStaff(false);
       if(b.dataset.tab==='act')loadAct(false);
       if(b.dataset.tab==='find')setTimeout(function(){$('fqIn').focus()},50);
       if(b.dataset.tab==='roster')rsLoad();
       if(b.dataset.tab==='today')loadToday();
-      if(b.dataset.tab==='groups'){loadGroup();loadCg();}
+      if(b.dataset.tab==='att')loadGroup();
+      if(b.dataset.tab==='groups'){loadCg();if(sessionStorage.getItem('chem-staff-role')==='owner')loadCtr();}
       if(b.dataset.tab==='online'&&!LAST_CODE)loadSession();
       if(b.dataset.tab!=='scan')stopCam();
     });
@@ -1305,7 +1310,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         $('dlgGrp').classList.remove('on');
         var t='اتغيّرت مجموعة '+esc(j.name)+' من '+esc(j.from)+' إلى '+esc(j.to)+' ('+j.count+' شهر: '+j.changed.map(function(x){return esc(x.monthLabel)}).join('، ')+').';
         var done=GCD.done;if(done)done();
-        if($('pane-pay').classList.contains('on'))msg('pyMsg','ok',t);else if($('pane-groups').classList.contains('on')){var h=$('gList');var d=document.createElement('div');d.className='msgbox ok';d.textContent=t.replace(/&[a-z]+;/g,'');h.insertBefore(d,h.firstChild)}
+        if($('pane-pay').classList.contains('on'))msg('pyMsg','ok',t);else if($('pane-att').classList.contains('on')){var h=$('gList');var d=document.createElement('div');d.className='msgbox ok';d.textContent=t.replace(/&[a-z]+;/g,'');h.insertBefore(d,h.firstChild)}
         return;
       }
       $('dgGo').disabled=false;if(authFail(j)){$('dlgGrp').classList.remove('on');return}
