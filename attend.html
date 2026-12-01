@@ -369,6 +369,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         <div class="two"><div><label>الشهر</label><select id="pyMonth"></select></div>
         <div><label>المجموعة</label><select id="pyGroup"></select></div></div>
         <div class="hint">كل طالب مؤكد في الشهر ده. دوس "سجّل دفع" لما يدفع الشهرية، وحجزه بيتجدد لوحده للشهر اللي بعده بنفس المجموعة.</div>
+        <div class="hint" id="pyWin" style="margin-top:6px"></div>
       </div>
       <div class="chips" style="margin-top:10px" id="pyChips"><button type="button" data-f="all" class="on">الكل</button><button type="button" data-f="unpaid">مدفعش</button><button type="button" data-f="paid">دفع</button></div>
       <div class="stats" id="pyStats"></div>
@@ -393,6 +394,12 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <div style="height:10px"></div>
       <div id="actList"><div class="empty">بجيب السجل…</div></div>
       <div class="msgbox" id="actMsg"></div>
+      <div class="fm" id="actPurge" hidden style="margin-top:10px">
+        <h3 style="margin:0 0 6px">مسح نشاط شهر (للمالك)</h3>
+        <div class="hint">بيمسح سطور سجل النشاط للشهر اللي تختاره بس. مبيلمسش الطلاب ولا الحضور ولا الدفع ولا الحجوزات. العمليات اللي لسه ينفع التراجع عنها (أقل من 24 ساعة) بتتساب. المسح نهائي ومفيش تراجع عنه.</div>
+        <div style="margin-top:8px"><select id="apMonth"></select><button type="button" class="btn ghost" id="apGo" style="width:100%;margin-top:8px;white-space:nowrap">امسح نشاط الشهر</button></div>
+        <div class="msgbox" id="apMsg"></div>
+      </div>
     </div>
 
     <div class="pane" id="pane-staff">
@@ -401,6 +408,33 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         <div class="hint" id="pushHint">لما طالب جديد يحجز من الصفحة العامة بيجيلك إشعار "حجز جديد" (من غير اسم). فعّله على كل جهاز عايز الإشعار عليه.</div>
         <div class="row" style="margin-top:10px"><button type="button" class="btn" id="pushOn">فعّل الإشعارات على الجهاز ده</button><button type="button" class="btn ghost" id="pushTest">جرّب إشعار</button></div>
         <div class="msgbox" id="pushMsg"></div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="fm">
+        <h3 style="margin:0 0 6px">كلمة سر المالك</h3>
+        <div class="hint">تغيير كلمة سر حسابك من هنا. لازم تكتب كلمة السر الحالية، وبعد التغيير هتسجّل دخول تاني.</div>
+        <label>كلمة السر الحالية</label><input id="opCur" type="password" autocomplete="current-password" style="direction:ltr">
+        <label>كلمة السر الجديدة (8 حروف على الأقل)</label><input id="opNew" type="password" autocomplete="new-password" style="direction:ltr">
+        <label>تأكيد الجديدة</label><input id="opNew2" type="password" autocomplete="new-password" style="direction:ltr">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="opShow" style="width:auto"> اعرض كلمات السر</label>
+        <button type="button" class="go" id="opGo">غيّر كلمة السر</button>
+        <div class="msgbox" id="opMsg"></div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="fm">
+        <h3 style="margin:0 0 6px">السناتر</h3>
+        <div class="hint">اللي بتظهر للطالب في صفحة الحجز. الحذف بيشيل السنتر من القايمة بس؛ الطلاب المسجلين فيه زي ما هما.</div>
+        <div class="row"><input id="ctrName" placeholder="اسم السنتر الجديد" autocomplete="off"><button type="button" class="btn" id="ctrAdd">أضف</button></div>
+        <div id="ctrList" style="margin-top:8px"></div>
+        <div class="msgbox" id="ctrMsg"></div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="fm">
+        <h3 style="margin:0 0 6px">تكرار الحضور</h3>
+        <div class="hint">كل طالب بيتسجل في اليوم مرة واحدة، والنظام بيمنع التكرار وقت التسجيل. الفحص هنا بيدوّر على أي سطر مكرر قديم في شيت الحضور (من نسخة قديمة أو تعديل يدوي). الفحص مش بيغيّر حاجة. التنظيف بيشيل السطور الزيادة بس ويسيب سطر واحد لكل طالب في اليوم، وبيتسجل في تاب "النشاط" وتقدر تتراجع عنه 24 ساعة.</div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn" id="dupScan">افحص التكرار</button><button type="button" class="btn ghost" id="dupClean" hidden>امسح السطور المكررة</button></div>
+        <div id="dupOut" style="margin-top:8px"></div>
+        <div class="msgbox" id="dupMsg"></div>
       </div>
       <div style="height:10px"></div>
       <div class="fm">
@@ -537,7 +571,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(b.dataset.tab==='grades')initGrades();
       if(b.dataset.tab==='pay')initPay();
       if(b.dataset.tab==='stars')initStars();
-      if(b.dataset.tab==='staff')loadStaff(false);
+      if(b.dataset.tab==='staff'){loadStaff(false);loadCtr();}
       if(b.dataset.tab==='act')loadAct(false);
       if(b.dataset.tab==='find')setTimeout(function(){$('fqIn').focus()},50);
       if(b.dataset.tab==='roster')rsLoad();
@@ -770,19 +804,54 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     TOP.f=b.dataset.tf;topRender();
   });
 
-  // ======== المجموعات الخاصة (إنشاء + إظهار/إخفاء في صفحة الحجز) ========
-  var CG_LIST=[];
+  // ======== المجموعات: المواعيد + إظهار/إخفاء + تغيير الاسم + حذف ========
+  var CG_LIST=[],SCH_MAP={};
   function loadCg(){
     post({action:'groupList',pin:PIN}).then(function(j){
       if(!j||!j.ok){if(authFail(j))return;return}
       CG_LIST=j.list||[];
-      var box=$('cgList');
-      if(!CG_LIST.length){box.innerHTML='<div class="hint">مفيش مجموعات خاصة. دوس "+ مجموعة خاصة" وهتظهر في صفحة الحجز على طول.</div>';return}
-      box.innerHTML='<div class="fm">'+CG_LIST.map(function(g){
-        return '<div class="st"><div class="l1"><b>'+esc(g.name)+'</b><span class="abs'+(g.active?'':' big')+'">'+(g.active?'ظاهرة':'مخفية')+'</span></div>'+
-        '<div class="acts"><button type="button" data-cg="'+esc(g.name)+'">'+(g.active?'إخفاء من صفحة الحجز':'إظهار في صفحة الحجز')+'</button></div></div>';
-      }).join('')+'</div>';
+      post({action:'scheduleList',pin:PIN}).then(function(sc){
+        SCH_MAP=(sc&&sc.ok&&sc.list)||{};
+        renderGrpAdmin();
+      }).catch(function(){SCH_MAP={};renderGrpAdmin()});
     }).catch(function(){});
+  }
+  function grpCard(name,opt){
+    var sc=SCH_MAP[name]||'';
+    var h='<div class="st"><div class="l1"><b>'+esc(name)+'</b>'+(opt.chip||'')+'</div>';
+    h+='<div class="l2"><span style="white-space:pre-wrap">'+(sc?esc(sc):'مفيش مواعيد')+'</span></div>';
+    h+='<div class="acts"><button type="button" data-gs="'+esc(name)+'">المواعيد</button>';
+    if(opt.custom){
+      h+='<button type="button" data-gr="'+esc(name)+'">تغيير الاسم</button>';
+      h+='<button type="button" data-gt="'+esc(name)+'">'+(opt.active?'إخفاء':'إظهار')+'</button>';
+      h+='<button type="button" class="a" data-gd="'+esc(name)+'">حذف</button>';
+    }
+    return h+'</div></div>';
+  }
+  function renderGrpAdmin(){
+    var h='<div class="fm"><h3 style="margin:0 0 4px">المجموعات الأساسية</h3>';
+    GROUPS.forEach(function(g){
+      var sc=SCH_MAP[g]||'';
+      h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)">'+
+         '<div style="flex:1;min-width:0"><b style="font-size:.86rem">'+esc(g)+'</b>'+
+         '<div style="font-size:11px;color:var(--mut);white-space:pre-wrap;margin-top:2px">'+(sc?esc(sc):'مفيش مواعيد')+'</div></div>'+
+         '<button type="button" data-gs="'+esc(g)+'" style="border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;background:var(--card2);color:var(--txt);white-space:nowrap">المواعيد</button></div>';
+    });
+    h+='</div><div class="hint" style="margin:10px 0 6px">المجموعات الخاصة:</div>';
+    if(!CG_LIST.length)h+='<div class="hint">مفيش مجموعات خاصة. دوس "+ مجموعة خاصة" وهتظهر في صفحة الحجز على طول.</div>';
+    else h+='<div class="fm">'+CG_LIST.map(function(g){
+      return grpCard(g.name,{custom:true,active:g.active,chip:'<span class="abs'+(g.active?'':' big')+'">'+(g.active?'ظاهرة':'مخفية')+'</span>'});
+    }).join('')+'</div>';
+    $('cgList').innerHTML=h;
+  }
+  function grpPost(body,btn,okMsg){
+    if(btn)btn.disabled=true;
+    post(body).then(function(j){
+      if(j&&j.ok){msg('cgMsg','ok',esc(j.message||okMsg||'تم'));loadCg();return}
+      if(btn)btn.disabled=false;
+      if(authFail(j))return;
+      msg('cgMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
+    }).catch(function(){if(btn)btn.disabled=false;msg('cgMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
   $('cgNew').addEventListener('click',function(){
     var nm=prompt('اسم المجموعة الجديدة؟ (هتظهر في صفحة الحجز بمجرد إنشائها)');
@@ -793,12 +862,29 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     }).catch(function(){msg('cgMsg','bad','تعذّر الاتصال بالسيرفر.')});
   });
   $('cgList').addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b||!b.dataset.cg)return;
-    b.disabled=true;
-    post({action:'groupToggle',pin:PIN,name:b.dataset.cg}).then(function(j){
-      if(j&&j.ok){msg('cgMsg','ok',esc(j.message));loadCg();return}
-      b.disabled=false;if(authFail(j))return;msg('cgMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
-    }).catch(function(){b.disabled=false;msg('cgMsg','bad','تعذّر الاتصال بالسيرفر.')});
+    var b=e.target.closest('button');if(!b)return;
+    var nm=b.dataset.gs||b.dataset.gr||b.dataset.gt||b.dataset.gd;
+    if(!nm)return;
+    if(b.dataset.gs){
+      var cur=SCH_MAP[nm]||'';
+      var tx=prompt('مواعيد "'+nm+'" في سطر واحد (سيبه فاضي عشان تمسحه):',cur);
+      if(tx===null)return;
+      grpPost({action:'scheduleSet',pin:PIN,group:nm,text:tx},b);
+      return;
+    }
+    if(b.dataset.gr){
+      var nn=prompt('الاسم الجديد لـ "'+nm+'":',nm);
+      if(nn===null)return;nn=String(nn).replace(/\s+/g,' ').trim();
+      if(!nn||nn===nm)return;
+      grpPost({action:'groupRename',pin:PIN,from:nm,to:nn},b);
+      return;
+    }
+    if(b.dataset.gt){grpPost({action:'groupToggle',pin:PIN,name:nm},b);return;}
+    if(b.dataset.gd){
+      if(!confirm('تحذف المجموعة "'+nm+'" من القوايم وصفحة الحجز؟\nطلابها وبياناتهم مش هتتمسح.'))return;
+      grpPost({action:'groupDel',pin:PIN,name:nm},b);
+      return;
+    }
   });
 
   function loadGroup(){
@@ -1130,8 +1216,14 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     var box=$('pyList');box.innerHTML='<div class="empty">بجيب الطلاب…</div>';if(!keepMsg)$('pyMsg').className='msgbox';
     post({action:'payList',pin:PIN,month:$('pyMonth').value,group:$('pyGroup').value}).then(function(j){
       if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
-      PY.data=j;renderPay();
+      PY.data=j;renderPay();payWinShow(j.win);
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  function payWinShow(w){
+    var el=$('pyWin');if(!el)return;
+    if(!w){el.textContent='';return}
+    el.textContent=w.message||'';
+    el.style.color=w.open?'var(--acc)':'var(--bad)';
   }
   function money(n){return String(Math.round(n*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
   function renderPay(){
@@ -1164,7 +1256,10 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   function openPay(x){
     PYD=x;$('dpWho').textContent=x.name+' · '+x.group+' · '+ymLabel(PY.data.month);
     $('dpAmt').value='';$('dpDate').value=isoToday();$('dpMethod').value='كاش';$('dpNote').value='';$('dpMsg').className='msgbox';$('dpGo').disabled=false;
-    $('dlgPay').classList.add('on');setTimeout(function(){$('dpAmt').focus()},50);
+    $('dlgPay').classList.add('on');
+    var w=PY.data&&PY.data.win;
+    if(w&&!w.open)msg('dpMsg','bad',esc(w.message));
+    setTimeout(function(){$('dpAmt').focus()},50);
   }
   $('dpCancel').addEventListener('click',function(){$('dlgPay').classList.remove('on')});
   $('dpGo').addEventListener('click',function(){
@@ -1299,6 +1394,102 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   $('rGo').addEventListener('click',doReset);
   $('rPw2').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doReset()}});
   // ======== المشرفين (المالك بس): كود استعادة ========
+  // ======== كلمة سر المالك (للمالك بس) ========
+  $('opShow').addEventListener('change',function(){
+    var t=this.checked?'text':'password';
+    ['opCur','opNew','opNew2'].forEach(function(i){$(i).type=t});
+  });
+  $('opGo').addEventListener('click',function(){
+    var cur=$('opCur').value,nw=$('opNew').value,nw2=$('opNew2').value;
+    if(!cur||!nw){msg('opMsg','bad','اكتب كلمة السر الحالية والجديدة.');return}
+    if(nw!==nw2){msg('opMsg','bad','الجديدة وتأكيدها مش زي بعض.');return}
+    if(nw.length<8){msg('opMsg','bad','كلمة السر الجديدة لازم 8 حروف على الأقل.');return}
+    var b=this;b.disabled=true;
+    post({action:'ownerPw',pin:PIN,current:cur,password:nw}).then(function(j){
+      $('opCur').value='';$('opNew').value='';$('opNew2').value='';
+      if(j&&j.ok){
+        msg('opMsg','ok',esc(j.message));
+        setTimeout(function(){try{setPin('');PIN=''}catch(e){};location.reload()},2000);
+        return;
+      }
+      b.disabled=false;if(authFail(j))return;msg('opMsg','bad',esc((j&&j.message)||'تعذّر التغيير.'));
+    }).catch(function(){b.disabled=false;msg('opMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+
+  // ======== السناتر (للمالك بس) ========
+  function loadCtr(){
+    post({action:'centerList',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;return}
+      var l=j.list||[],box=$('ctrList');
+      if(!l.length){box.innerHTML='<div class="hint">مفيش سناتر.</div>';return}
+      box.innerHTML='<div class="fm">'+l.map(function(c){
+        return '<div class="st"><div class="l1"><b>'+esc(c.name)+'</b><span class="abs'+(c.active?'':' big')+'">'+(c.active?'ظاهر':'مخفي')+'</span></div>'+
+        '<div class="acts">'+(c.active
+          ?'<button type="button" class="a" data-cdel="'+esc(c.name)+'">حذف</button>'
+          :'<button type="button" data-cre="'+esc(c.name)+'">رجّعه</button>')+'</div></div>';
+      }).join('')+'</div>';
+    }).catch(function(){});
+  }
+  function ctrPost(body,btn){
+    if(btn)btn.disabled=true;
+    post(body).then(function(j){
+      if(j&&j.ok){msg('ctrMsg','ok',esc(j.message));loadCtr();return}
+      if(btn)btn.disabled=false;
+      if(authFail(j))return;
+      msg('ctrMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
+    }).catch(function(){if(btn)btn.disabled=false;msg('ctrMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  $('ctrAdd').addEventListener('click',function(){
+    var nm=$('ctrName').value.replace(/\s+/g,' ').trim();
+    if(!nm){msg('ctrMsg','bad','اكتب اسم السنتر.');return}
+    var b=this;b.disabled=true;
+    post({action:'centerAdd',pin:PIN,name:nm}).then(function(j){
+      if(j&&j.ok){$('ctrName').value='';b.disabled=false;msg('ctrMsg','ok',esc(j.message));loadCtr();return}
+      b.disabled=false;if(authFail(j))return;msg('ctrMsg','bad',esc((j&&j.message)||'تعذّر الإضافة.'));
+    }).catch(function(){b.disabled=false;msg('ctrMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('ctrList').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.cre){ctrPost({action:'centerAdd',pin:PIN,name:b.dataset.cre},b);return;}
+    if(b.dataset.cdel){
+      if(!confirm('تشيل سنتر "'+b.dataset.cdel+'" من صفحة الحجز؟\nالطلاب المسجلين فيه زي ما هما.'))return;
+      ctrPost({action:'centerDel',pin:PIN,name:b.dataset.cdel},b);
+      return;
+    }
+  });
+
+  // ======== تكرار الحضور (للمالك بس) ========
+  function dupScan(){
+    var b=$('dupScan');b.disabled=true;$('dupMsg').className='msgbox';
+    post({action:'attDupScan',pin:PIN}).then(function(j){
+      b.disabled=false;
+      if(!j||!j.ok){$('dupOut').innerHTML='';$('dupClean').hidden=true;
+        if(authFail(j))return;msg('dupMsg','bad',esc((j&&j.message)||'تعذّر الفحص.'));return}
+      var rows=j.rows||0,extra=j.extra||0,h='';
+      h+='<div class="hint">سطور الحضور: '+rows+' · حالات فيها تكرار: '+(j.groups||0)+' · سطور زيادة: '+extra+'</div>';
+      if((j.sample||[]).length){
+        h+='<div class="fm" style="margin-top:6px">'+j.sample.map(function(x){
+          return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.id)+'</b><span class="abs big">'+x.count+' سطور</span></div><div class="l2"><span dir="ltr">'+esc(x.date)+'</span></div></div>';
+        }).join('')+'</div>';
+        if((j.groups||0)>(j.sample||[]).length)h+='<div class="hint">+ '+(j.groups-(j.sample||[]).length)+' حالة تانية.</div>';
+      }
+      if(j.multiCount)h+='<div class="hint" style="margin-top:8px">كمان فيه '+j.multiCount+' طالب عنده أكتر من حجز ساري في نفس الشهر. ده مش تكرار في الحضور، بس بيخلي الطالب يظهر مرتين في القايمة. راجعه من تاب الطلاب.</div>';
+      $('dupOut').innerHTML=h;
+      $('dupClean').hidden=!extra;
+      if(!extra)msg('dupMsg','ok','مفيش تكرار. كله تمام.');
+    }).catch(function(){b.disabled=false;msg('dupMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  $('dupScan').addEventListener('click',dupScan);
+  $('dupClean').addEventListener('click',function(){
+    if(!confirm('يشيل السطور المكررة من شيت الحضور؟\nكل طالب هيفضل ليه سطر واحد في اليوم (بنخلي "حاضر" لو موجود). السطور الزيادة بس هي اللي بتتشال، وبيتسجل في تاب النشاط وتقدر تتراجع خلال 24 ساعة.'))return;
+    var b=this;b.disabled=true;
+    post({action:'attDupClean',pin:PIN}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok){msg('dupMsg','ok',esc(j.message));dupScan();return}
+      if(authFail(j))return;msg('dupMsg','bad',esc((j&&j.message)||'تعذّر التنظيف.'));
+    }).catch(function(){b.disabled=false;msg('dupMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+
   function loadStaff(keep){
     var box=$('sfList');if(!keep)box.innerHTML='<div class="empty">بجيب المشرفين…</div>';if(!keep)$('sfMsg').className='msgbox';
     post({action:'staffAdmin',pin:PIN}).then(function(j){
@@ -1334,7 +1525,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.del){
       var du=b.dataset.del;
-      if(!confirm('تحذف '+du+'؟ دخوله هيتقفل فورًا، وبعد يوم من غير استرجاع بيتمسح نهائي (سجلاته القديمة بتفضل باسمه). تقدر تتراجع من تاب "النشاط" خلال 5 ساعات.'))return;
+      if(!confirm('تحذف '+du+'؟ دخوله هيتقفل فورًا، وبعد يوم من غير استرجاع بيتمسح نهائي (سجلاته القديمة بتفضل باسمه). تقدر تتراجع من تاب "النشاط" خلال 24 ساعة.'))return;
       b.disabled=true;
       post({action:'staffDelete',pin:PIN,target:du}).then(function(j){
         if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
@@ -1379,10 +1570,29 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 
   // ======== النشاط والتراجع ========
   function fmtLeft(m){return m>=60?(Math.floor(m/60)+' س '+(m%60)+' د'):(m+' د')}
+  function apLoad(){
+    post({action:'actMonths',pin:PIN}).then(function(j){
+      if(!j||!j.ok)return;
+      $('apMonth').innerHTML=(j.list.length?j.list.map(function(x){return '<option value="'+esc(x.month)+'">'+esc(x.label)+' ('+x.count+' عملية)</option>'}).join(''):'<option value="">مفيش نشاط</option>');
+    }).catch(function(){});
+  }
+  $('apGo').addEventListener('click',function(){
+    var m=$('apMonth').value,lb=$('apMonth').options[$('apMonth').selectedIndex];if(!m){msg('apMsg','bad','اختار الشهر.');return}
+    if(!confirm('تمسح نشاط '+(lb?lb.text:m)+' من السجل؟\nالمسح نهائي ومفيش تراجع عنه. الطلاب والحضور والدفع والحجوزات مش هتتأثر، والعمليات اللي لسه ينفع التراجع عنها هتتساب.'))return;
+    var b=this;b.disabled=true;
+    post({action:'actPurgeMonth',pin:PIN,month:m}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok){msg('apMsg','ok',esc(j.message));loadAct(true);return}
+      if(authFail(j))return;msg('apMsg','bad',esc((j&&j.message)||'تعذّر المسح.'));
+    }).catch(function(){b.disabled=false;msg('apMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
   function loadAct(keep){
     var box=$('actList');if(!keep){box.innerHTML='<div class="empty">بجيب السجل…</div>';$('actMsg').className='msgbox'}
     post({action:'activityList',pin:PIN}).then(function(j){
       if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
+      var pc=$('actPurge');if(pc){pc.hidden=!j.owner;if(j.owner)apLoad();}
+      var hint=$('actHint');
+      if(hint)hint.textContent='كل عملية بتتعمل (حضور، درجة، دفع، تغيير مجموعة، تأكيد حجز، تسجيل...) بتتسجّل هنا. تقدر تتراجع عنها خلال '+(j.hours||5)+' ساعات. بعد كده بتفضل في السجل للقراءة بس. لو حد عمل عملية أحدث على نفس الطالب، التراجع بيتمنع لحد ما تتراجع عن الأحدث.';
       if(!j.list.length){box.innerHTML='<div class="empty">مفيش عمليات لسه.</div>';return}
       box.innerHTML='<div class="fm">'+j.list.map(function(x){
         var tm=new Date(x.t).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'});
