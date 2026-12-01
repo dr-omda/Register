@@ -224,6 +224,11 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     <button id="rGo" type="button">غيّر كلمة السر</button>
     <div class="err" id="rErr"></div>
     <button type="button" id="rBack" style="background:none;border:0;color:var(--acc);font-weight:700;margin-top:12px;padding:6px;cursor:pointer;font-size:14px;width:auto">رجوع لتسجيل الدخول</button>
+    <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px">
+      <p style="margin:0 0 10px;font-size:13px;color:var(--mut);line-height:1.9">لو إنت <b>المالك</b> ونسيت كلمة السر: اكتب اسمك فوق ودوس الزرار، هيوصلك كود على إيميل حساب جوجل بتاع السكريبت (صالح 10 دقايق، مرة واحدة). اكتب الكود واختار كلمة سر جديدة.</p>
+      <button type="button" id="oReq" style="background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font-size:14px;font-weight:700;width:100%;cursor:pointer">ابعتلي كود على الإيميل</button>
+      <div class="err" id="oMsg"></div>
+    </div>
   </section>
 
   <section id="app" hidden>
@@ -1375,8 +1380,21 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   });
 
   // ======== نسيت كلمة السر ========
-  $('forgotLink').addEventListener('click',function(){$('gate').hidden=true;$('resetBox').hidden=false;$('rErr').textContent='';$('rUser').value=$('usr').value||'';$('rUser').focus()});
-  $('rBack').addEventListener('click',function(){$('resetBox').hidden=true;$('gate').hidden=false});
+  var ownerMode=false;
+  $('forgotLink').addEventListener('click',function(){ownerMode=false;$('oMsg').textContent='';$('gate').hidden=true;$('resetBox').hidden=false;$('rErr').textContent='';$('rUser').value=$('usr').value||'';$('rUser').focus()});
+  $('rBack').addEventListener('click',function(){ownerMode=false;$('resetBox').hidden=true;$('gate').hidden=false});
+  $('rUser').addEventListener('input',function(){ownerMode=false});
+  $('oReq').addEventListener('click',function(){
+    var u=String($('rUser').value||'').trim(),om=$('oMsg');
+    om.style.color='';
+    if(!u){om.textContent='اكتب اسم المستخدم الأول فوق.';return}
+    $('oReq').disabled=true;om.textContent='';
+    post({action:'ownerResetReq',user:u}).then(function(j){
+      $('oReq').disabled=false;
+      if(j&&j.ok){ownerMode=true;om.style.color='var(--acc)';om.textContent=j.message||'لو ده حساب المالك، هيوصله كود على إيميله.';$('rCode').focus()}
+      else om.textContent=(j&&j.message)||'تعذّر الإرسال.';
+    }).catch(function(){$('oReq').disabled=false;om.textContent='تعذّر الاتصال بالسيرفر.'});
+  });
   function doReset(){
     var u=String($('rUser').value||'').trim(),c=String($('rCode').value||'').trim(),p1=$('rPw').value,p2=$('rPw2').value;
     var er=$('rErr');er.style.color='';
@@ -1384,9 +1402,10 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     if(p1.length<8){er.textContent='كلمة السر لازم تكون 8 حروف على الأقل.';return}
     if(p1!==p2){er.textContent='كلمتين السر مش زي بعض.';return}
     $('rGo').disabled=true;er.textContent='';
-    post({action:'resetPw',user:u,code:c,password:p1}).then(function(j){
+    post({action:ownerMode?'ownerResetGo':'resetPw',user:u,code:c,password:p1}).then(function(j){
       $('rGo').disabled=false;
       if(j&&j.ok){
+        ownerMode=false;$('oMsg').textContent='';
         $('rPw').value='';$('rPw2').value='';$('rCode').value='';
         $('resetBox').hidden=true;$('gate').hidden=false;$('usr').value=u;$('pin').value='';
         $('gateErr').style.color='var(--acc)';$('gateErr').textContent='اتغيّرت كلمة السر. سجّل دخول بالجديدة.';
