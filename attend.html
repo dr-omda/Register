@@ -1637,6 +1637,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     if(x.pp)acts.push('<a class="p" target="_blank" rel="noopener" href="'+waLink(x.pp,x.name)+'">واتساب ولي الأمر</a>');
     if(!x.expelled)acts.push('<button type="button" data-rn="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">جدّد الشهر الجاي</button>');
     if(FQ_OWNER)acts.push(x.expelled?'<button type="button" class="p" data-unx="'+esc(x.id)+'">إلغاء الطرد</button>':'<button type="button" class="a" data-ex="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">طرد الطالب</button>');
+    if(FQ_OWNER)acts.push('<button type="button" class="a" data-dl="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">مسح نهائي</button>');
     if(acts.length)h+='<div class="acts">'+acts.join('')+'</div>';
     return h+'</div>';
   }
@@ -1669,6 +1670,23 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     if(lifted)$('fqExp').click();
   }
   function onCardBtn(b){
+    if(b.dataset.dl){
+      var did=b.dataset.dl;b.disabled=true;
+      post({action:'studentDelPreview',pin:PIN,id:did}).then(function(j){
+        b.disabled=false;
+        if(!j||!j.ok){if(authFail(j))return;cardMsg('bad',esc((j&&j.message)||'تعذّر.'));return}
+        var c=j.counts;
+        var ans=prompt('مسح نهائي للطالب "'+j.name+'" ('+j.id+') من الشيت.\nهيتمسح: '+c.bookings+' حجز، '+c.attendance+' حضور، '+c.payments+' دفع، '+c.grades+' درجة'+(c.stars?('، '+c.stars+' متميز'):'')+(c.expel?('، '+c.expel+' طرد'):'')+'.\nلو اتأكدت اكتب رقم الحجز '+j.id+' بالظبط:','');
+        if(ans===null)return;
+        if(String(ans).trim().toUpperCase()!==j.id){cardMsg('bad','الرقم مش مطابق. اتلغى المسح.');return}
+        b.disabled=true;
+        post({action:'studentDel',pin:PIN,id:j.id,confirm:ans}).then(function(r){
+          if(r&&r.ok){cardMsg('ok',esc(r.message));cardRefresh();setTimeout(function(){msg('fqMsg','ok',esc(r.message))},1200);return}
+          b.disabled=false;if(authFail(r))return;cardMsg('bad',esc((r&&r.message)||'تعذّر المسح.'));
+        }).catch(function(){b.disabled=false;cardMsg('bad','تعذّر الاتصال بالسيرفر.')});
+      }).catch(function(){b.disabled=false;cardMsg('bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
     if(b.dataset.ex){
       var why=prompt('طرد '+b.dataset.nm+'؟ اكتب السبب (اختياري). هيترفض حضوره وحجوزاته السارية هتلغي، ومش هيقدر يحجز من جديد لحد ما تلغي الطرد.');
       if(why===null)return;
