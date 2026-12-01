@@ -259,11 +259,17 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         <button type="button" id="manualGo">تسجيل</button>
       </div>
       <div class="hint">لو الكاميرا مش شغالة، اكتب رقم الحجز اللي على التذكرة وسجّل الحضور.</div>
+      <div id="offBox" hidden></div>
       <h3>آخر المسحات</h3>
       <div id="recent"><div class="empty">لسه مفيش مسحات.</div></div>
     </div>
 
     <div class="pane" id="pane-groups">
+      <div class="fm" style="margin-bottom:10px">
+        <div class="row"><button type="button" class="btn" id="cgNew">+ مجموعة خاصة</button></div>
+        <div id="cgList" style="margin-top:8px"></div>
+        <div class="msgbox" id="cgMsg"></div>
+      </div>
       <div class="gsel" id="gsel"></div>
       <div class="datenav">
         <button type="button" id="dPrev" aria-label="اليوم السابق">‹</button>
@@ -352,6 +358,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         <div class="two"><div><label>الدرجة النهائية (من كام)</label><input id="grOut" inputmode="decimal" placeholder="20" style="direction:ltr"></div>
         <div><label>التاريخ</label><input id="grDate" type="date"></div></div>
         <button type="button" class="go" id="grLoad">اعرض الطلاب</button>
+        <button type="button" class="btn ghost" id="grTop" style="margin-top:6px">أوائل الامتحان</button>
       </div>
       <div id="grList"></div>
       <div class="msgbox" id="grMsg"></div>
@@ -494,7 +501,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     try{var hu=sessionStorage.getItem('chem-staff-user')||'',hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
       if(hu){he.textContent='مرحبا '+hu+' · '+hr;he.style.display='block'}else{he.style.display='none'}}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
-    loadToday();loadSession();
+    loadToday();loadSession();offqUi();if(navigator.onLine!==false)offFlush();loadCg();
   }
   function gateFail(msg){
     setPin('');PIN='';$('logout').hidden=true;$('hello').style.display='none';
@@ -535,7 +542,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(b.dataset.tab==='find')setTimeout(function(){$('fqIn').focus()},50);
       if(b.dataset.tab==='roster')rsLoad();
       if(b.dataset.tab==='today')loadToday();
-      if(b.dataset.tab==='groups')loadGroup();
+      if(b.dataset.tab==='groups'){loadGroup();loadCg();}
       if(b.dataset.tab==='online'&&!LAST_CODE)loadSession();
       if(b.dataset.tab!=='scan')stopCam();
     });
@@ -569,6 +576,52 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     }).join('');
   }
 
+  // ======== تسجيل الحضور من غير نت (طابور على الموبايل) ========
+  var OFFQ_KEY='chem-offline-q',OFF_BUSY=false;
+  function offq(){try{return JSON.parse(localStorage.getItem(OFFQ_KEY)||'[]')}catch(e){return[]}}
+  function offqSave(q){try{localStorage.setItem(OFFQ_KEY,JSON.stringify(q))}catch(e){}offqUi()}
+  function cairoToday(){
+    try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){}
+    var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+  function offqUi(){
+    var q=offq(),b=$('offBox');
+    if(!q.length){b.hidden=true;b.className='';b.innerHTML='';return}
+    b.hidden=false;b.className='msgbox warn';
+    b.innerHTML='في '+q.length+' حضور محفوظ على الموبايل (مفيش نت). هيترفع لوحده، أو <button type="button" id="offSync" style="border:0;border-radius:8px;padding:4px 12px;font:inherit;font-weight:800;background:var(--acc);color:var(--onacc);cursor:pointer">رفع دلوقتي</button>';
+    $('offSync').addEventListener('click',offFlush);
+  }
+  function offqPush(id){
+    var q=offq();q.push({id:id,date:cairoToday()});offqSave(q);
+  }
+  function offFlush(){
+    if(OFF_BUSY)return;
+    var q=offq();if(!q.length)return;
+    OFF_BUSY=true;
+    var okN=0,bad=[],left=[];
+    (async function(){
+      for(var i=0;i<q.length;i++){
+        var it=q[i];
+        try{
+          var j=await post({action:'scan',pin:PIN,id:it.id,date:it.date});
+          if(j&&j.ok){okN++;continue}
+          if(j&&(j.error==='pin'||j.error==='nopin')){left.push(it);for(var k=i+1;k<q.length;k++)left.push(q[k]);break}
+          bad.push(esc(it.id)+' — '+esc((j&&j.message)||'مرفوض'));
+        }catch(e){left.push(it)}
+      }
+      offqSave(left);OFF_BUSY=false;
+      if(okN||bad.length){
+        $('offBox').hidden=false;
+        var h='اترفع '+okN+' حضور من المحفوظين.';
+        if(bad.length)h+='<br>مرفوض '+bad.length+':<br>'+bad.join('<br>');
+        msg('offBox',bad.length?'warn':'ok',h);
+        try{loadToday()}catch(e){}
+      }
+    })();
+  }
+  window.addEventListener('online',offFlush);
+  setInterval(function(){if(offq().length&&navigator.onLine!==false)offFlush()},60000);
+
   function handleId(id){
     id=String(id||'').toUpperCase();
     if(!ID_RE.test(id)){result('bad','رقم غير صحيح','','','الرقم لازم يكون شكله '+PREFIX+'-XXXXXX.');buzz([40,60,40]);return}
@@ -591,7 +644,11 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
         buzz([40,60,40]);beep(false);
       }
     }).catch(function(){
-      result('bad','مفيش اتصال','','','اتأكد من الإنترنت وجرّب تاني.');
+      // مفيش نت: نحفظ المسح على الموبايل ونرفعه لما النت يرجع
+      offqPush(id);
+      result('wait','اتحفظ على الموبايل','',id,'مفيش نت. الحضور هيترفع لوحده أول ما الاتصال يرجع.');
+      addRecent(true,id,'محفوظ من غير نت · '+cairoToday());
+      buzz([15]);beep(true);
     });
   }
   function handleText(text){
@@ -685,6 +742,65 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     $('gsel').innerHTML='<button type="button" data-g="" class="'+(GR.group===''?'on':'')+'">كل المجموعات</button>'+
       GROUPS.map(function(g){return '<button type="button" data-g="'+esc(g)+'" class="'+(GR.group===g?'on':'')+'">'+esc(g)+'</button>'}).join('');
   }
+  // ======== أوائل الامتحان (الكل + كل مجموعة لوحدها) ========
+  var TOP={f:'all',j:null};
+  function topRender(){
+    var j=TOP.j,box=$('grList');if(!j)return;
+    var l=j.list.filter(function(x){return TOP.f==='all'||x.group===TOP.f});
+    if(!l.length){box.innerHTML='<div class="empty">مفيش درجات مسجلة للامتحان ده.</div>';return}
+    var medal=function(r){var c=r===1?'#f3c53f':r===2?'#c9ced6':r===3?'#d99a5b':'#e8eaee';return '<span style="display:inline-block;min-width:30px;text-align:center;font-weight:800;border-radius:8px;padding:1px 6px;background:'+c+';color:#2a2f36">#'+r+'</span>'};
+    box.innerHTML='<div class="chips" style="margin:6px 0"><button type="button" data-tf="all" class="'+(TOP.f==='all'?'on':'')+'">كل المجموعات ('+j.list.length+')</button>'+
+      j.groups.map(function(g){return '<button type="button" data-tf="'+esc(g)+'" class="'+(TOP.f===g?'on':'')+'">'+esc(g)+' ('+j.list.filter(function(x){return x.group===g}).length+')</button>'}).join('')+'</div>'+
+      '<h3>أوائل '+esc(j.exam)+' · '+esc(j.monthLabel||'')+(j.outOf?' · من '+esc(String(j.outOf)):'')+'</h3>'+
+      '<div class="fm">'+l.map(function(x){
+        var pc=x.outOf?Math.round(Number(x.score)/Number(x.outOf)*100):null;
+        return '<div class="st"><div class="l1"><b>'+medal(x.rank)+' '+esc(x.name)+'</b><span class="abs">'+esc(String(x.score))+(x.outOf?' / '+esc(String(x.outOf)):'')+(pc!=null?' · '+pc+'%':'')+'</span></div>'+
+        '<div class="l2"><span dir="ltr">'+esc(x.id)+'</span><span>'+esc(x.group||'')+'</span></div></div>';
+      }).join('')+'</div>'+(j.total>j.list.length?'<div class="hint">أول '+j.list.length+' من '+j.total+'.</div>':'');
+  }
+  $('grTop').addEventListener('click',function(){
+    var box=$('grList');box.innerHTML='<div class="empty">بجيب الأوائل…</div>';$('grMsg').className='msgbox';
+    post({action:'topStudents',pin:PIN,month:$('grMonth').value,exam:$('grExam').value}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='';msg('grMsg','bad',esc((j&&j.message)||'تعذّر التحميل.'));return}
+      TOP={f:'all',j:j};topRender();
+    }).catch(function(){box.innerHTML='';msg('grMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('grList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-tf]');if(!b)return;
+    TOP.f=b.dataset.tf;topRender();
+  });
+
+  // ======== المجموعات الخاصة (إنشاء + إظهار/إخفاء في صفحة الحجز) ========
+  var CG_LIST=[];
+  function loadCg(){
+    post({action:'groupList',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;return}
+      CG_LIST=j.list||[];
+      var box=$('cgList');
+      if(!CG_LIST.length){box.innerHTML='<div class="hint">مفيش مجموعات خاصة. دوس "+ مجموعة خاصة" وهتظهر في صفحة الحجز على طول.</div>';return}
+      box.innerHTML='<div class="fm">'+CG_LIST.map(function(g){
+        return '<div class="st"><div class="l1"><b>'+esc(g.name)+'</b><span class="abs'+(g.active?'':' big')+'">'+(g.active?'ظاهرة':'مخفية')+'</span></div>'+
+        '<div class="acts"><button type="button" data-cg="'+esc(g.name)+'">'+(g.active?'إخفاء من صفحة الحجز':'إظهار في صفحة الحجز')+'</button></div></div>';
+      }).join('')+'</div>';
+    }).catch(function(){});
+  }
+  $('cgNew').addEventListener('click',function(){
+    var nm=prompt('اسم المجموعة الجديدة؟ (هتظهر في صفحة الحجز بمجرد إنشائها)');
+    if(nm===null)return;nm=nm.trim();if(!nm)return;
+    post({action:'groupCreate',pin:PIN,name:nm}).then(function(j){
+      if(j&&j.ok){msg('cgMsg','ok',esc(j.message));loadCg();return}
+      if(authFail(j))return;msg('cgMsg','bad',esc((j&&j.message)||'تعذّر الإنشاء.'));
+    }).catch(function(){msg('cgMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('cgList').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||!b.dataset.cg)return;
+    b.disabled=true;
+    post({action:'groupToggle',pin:PIN,name:b.dataset.cg}).then(function(j){
+      if(j&&j.ok){msg('cgMsg','ok',esc(j.message));loadCg();return}
+      b.disabled=false;if(authFail(j))return;msg('cgMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
+    }).catch(function(){b.disabled=false;msg('cgMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+
   function loadGroup(){
     if(!GR.date)GR.date=isoToday();
     groupChips();
@@ -1082,7 +1198,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   function dgSync(){var g=$('dgGroup').value;$('dgLocWrap').style.display=/أونلاين$/.test(g)?'none':''}
   function openGrp(id,name,group,done){
     GCD={id:id,done:done};$('dgWho').textContent=name+' · المجموعة الحالية: '+group;
-    $('dgGroup').innerHTML=GROUPS.filter(function(g){return g!==group}).map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
+    $('dgGroup').innerHTML=GROUPS.concat(CG_LIST.map(function(g){return g.name})).filter(function(g){return g!==group}).map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
     dgSync();$('dgMsg').className='msgbox';$('dgGo').disabled=false;$('dlgGrp').classList.add('on');
   }
   $('dgGroup').addEventListener('change',dgSync);
