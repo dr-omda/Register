@@ -635,12 +635,19 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   function stepLoc(){
     askChoice(['<b>أي سنتر</b>؟'],LOCS.map(function(l){return {t:l,v:l}}),function(v){S.loc=v;save();stepGrp()});
   }
+  // المجموعات الخاصة المتاحة للطالب: نفس سنته ونفس نوع حجزه (المجموعة اللي مالهاش سنة متحددة بتفضل متاحة)
+  function pubGroupsFor(){
+    var yk=(groupFor(S.year,'سنتر')||'').replace(/ سنتر$/,''),ty=(S.bk==='اونلاين')?'online':'center';
+    if(!GROUPS_ITEMS.length)return GROUPS_PUB.slice();
+    return GROUPS_ITEMS.filter(function(g){return (!g.type||g.type===ty)&&(!g.year||!yk||g.year===yk)}).map(function(g){return g.name});
+  }
   function stepGrp(){
     var dg=groupFor(S.year,S.bk),sc=SCHED[dg]||'';
     var next=function(){
-      if(!GROUPS_PUB.length){stepMonth();return}
-      askChoice(['فيه <b>مجموعات خاصة</b> متاحة دلوقتي.','عايز تحجز في واحدة منها؟ (اختياري)'],
-        GROUPS_PUB.map(function(g){return {t:g,s:SCHED[g]||'',v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
+      var av=pubGroupsFor();
+      if(!av.length){S.grp='';S.grpSet=true;save();stepMonth();return}
+      askChoice(['فيه <b>مجموعات خاصة</b> متاحة لسنتك.','عايز تحجز في واحدة منها؟ (اختياري)'],
+        av.map(function(g){return {t:g,s:SCHED[g]||'',v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
         function(v){S.grp=v;S.grpSet=true;save();stepMonth()});
     };
     if(sc)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',esc(sc).replace(/\n/g,'<br>')],next);
@@ -790,8 +797,8 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     return fetch(CFG.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
   }
   // المجموعات الخاصة الظاهرة: بتتجاب من السيرفر لوحده، من غير أي تعديل في الصفحة
-  var GROUPS_PUB=[];
-  try{post({action:'groupList'}).then(function(j){if(j&&j.ok&&j.list)GROUPS_PUB=j.list}).catch(function(){})}catch(e){}
+  var GROUPS_PUB=[],GROUPS_ITEMS=[];
+  try{post({action:'groupList'}).then(function(j){if(j&&j.ok&&j.list){GROUPS_PUB=j.list;GROUPS_ITEMS=j.items||[]}}).catch(function(){})}catch(e){}
   async function submit(){
     if(busy)return;
     busy=true;CUR='done';renderSteps();lockInput('جارٍ تأكيد الحجز...');showTyping();

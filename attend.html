@@ -1307,13 +1307,15 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     for(var i=0;i<CG_LIST.length;i++)if(CG_LIST[i].name===name&&CG_LIST[i].type)return CG_LIST[i].type;
     return name.indexOf('سنتر')>-1?'center':'online';
   }
+  function gYear(name){for(var i=0;i<CG_LIST.length;i++)if(CG_LIST[i].name===name)return CG_LIST[i].year||'';return ''}
+  function yearChip(name,custom){if(!custom)return '';var y=gYear(name);return y?'<span class="tyc">'+esc(y)+'</span>':'<span class="tyc" style="background:rgba(240,169,47,.15);color:var(--warn)">حدد السنة</span>'}
   function typeChip(name){var o=gType(name)==='online';return '<span class="tyc '+(o?'on':'')+'">'+(o?'💻 أونلاين':'🏢 سنتر')+'</span>'}
   function sessRow(x){
     return '<div class="sess"><span class="dy">'+DAYS[x.day]+'</span><span class="tm">من '+hmAr(x.start)+' إلى '+hmAr(x.end)+'</span>'+(x.loc?'<span class="lc">'+esc(x.loc)+'</span>':'')+'</div>';
   }
   function grpCard(name,opt){
     var ss=SES.groups[name]||[],own=isOwner();
-    var h='<div class="st"><div class="l1"><b>'+esc(name)+'</b>'+typeChip(name)+(opt.chip||'')+'</div>';
+    var h='<div class="st"><div class="l1"><b>'+esc(name)+'</b>'+typeChip(name)+yearChip(name,opt.custom)+(opt.chip||'')+'</div>';
     h+='<div class="gh" style="margin-top:6px"><span class="wkb">'+(ss.length?ss.length+(ss.length<=10?' حصص':' حصة')+' أسبوعيًا':'من غير حصص')+'</span></div>';
     if(ss.length)h+='<div class="sch">'+ss.map(sessRow).join('')+'</div>';
     else h+='<div class="nosess">'+(SCH_MAP[name]?'<span style="white-space:pre-wrap">'+esc(SCH_MAP[name])+'</span><br>':'')+'الحضور مفتوح في أي وقت لحد ما تحدد الحصص.</div>';
@@ -1323,6 +1325,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     });
     h+='<div class="acts">'+(own?'<button type="button" data-gs="'+esc(name)+'">'+(ss.length?'تعديل الحصص':'حدد الحصص')+'</button>':'');
     if(gType(name)==='online')h+='<button type="button" data-gq="'+esc(name)+'">كود الأونلاين وQR</button>';
+    if(opt.custom&&own)h+='<button type="button" data-gyr="'+esc(name)+'">'+(gYear(name)?'غيّر السنة':'حدد السنة')+'</button>';
     if(opt.custom&&own)h+='<button type="button" data-gy="'+esc(name)+'">'+(gType(name)==='online'?'حوّلها سنتر':'حوّلها أونلاين')+'</button>';
     if(opt.custom){
       h+='<button type="button" data-gr="'+esc(name)+'">تغيير الاسم</button>';
@@ -1455,6 +1458,22 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       msg('cgMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
     }).catch(function(){if(btn)btn.disabled=false;msg('cgMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
+  function yrOpen(name){
+    NG=null;ED=null;var cur=gYear(name);
+    $('sesBox').innerHTML='<div class="grab"></div><h3>سنة "'+esc(name)+'"</h3><div class="hint" style="margin:2px 0 8px">هتظهر في صفحة الحجز لطلبة السنة دي بس (ولنفس نوع المجموعة).</div>'+
+      '<div class="tys">'+['أولى ثانوي','تانية ثانوي','تالتة ثانوي'].map(function(y,i){return '<button type="button" data-yr="'+(i+1)+'" data-nm="'+esc(name)+'" class="'+(cur===y?'on':'')+'">'+y+'</button>'}).join('')+'</div>'+
+      '<div class="msgbox" id="yrMsg"></div><div class="act2"><button type="button" data-yr="x">إلغاء</button></div>';
+    $('sesOv').hidden=false;
+  }
+  $('sesBox').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||!b.dataset.yr)return;
+    if(b.dataset.yr==='x'){$('sesOv').hidden=true;return}
+    b.disabled=true;
+    post({action:'groupYear',pin:PIN,name:b.dataset.nm,year:+b.dataset.yr}).then(function(j){
+      if(j&&j.ok){$('sesOv').hidden=true;msg('cgMsg','ok',esc(j.message));loadCg();return}
+      b.disabled=false;if(authFail(j))return;msg('yrMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
+    }).catch(function(){b.disabled=false;msg('yrMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
   var NG=null;
   function ngDraw(){
     $('sesBox').innerHTML='<div class="grab"></div><h3>مجموعة خاصة جديدة</h3><div class="hint" style="margin:2px 0 8px">هتظهر في صفحة الحجز بمجرد إنشائها.</div>'+
@@ -1462,19 +1481,24 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       '<div class="hint" style="margin:10px 0 4px">نوع المجموعة</div>'+
       '<div class="tys"><button type="button" data-ng="ty" data-v="center" class="'+(NG.type==='center'?'on':'')+'">🏢 سنتر</button><button type="button" data-ng="ty" data-v="online" class="'+(NG.type==='online'?'on':'')+'">💻 أونلاين</button></div>'+
       '<div class="hint" style="margin:6px 0 0">'+(NG.type==='online'?'الأونلاين: ليها كود وQR خاصين بيها لكل حصة، والطالب بيسجل حضوره بنفسه.':'السنتر: الحضور بيسجله المشرف بمسح QR التذكرة.')+'</div>'+
+      '<div class="hint" style="margin:10px 0 4px">السنة الدراسية (مطلوبة)</div>'+
+      '<div class="tys">'+['أولى ثانوي','تانية ثانوي','تالتة ثانوي'].map(function(y,i){return '<button type="button" data-ng="yr" data-v="'+(i+1)+'" class="'+(NG.year===i+1?'on':'')+'">'+y+'</button>'}).join('')+'</div>'+
+      '<div class="hint" style="margin:6px 0 0">هتظهر في صفحة الحجز للطلبة اللي في السنة دي ونوع الحضور ده بس.</div>'+
       '<div class="msgbox" id="ngMsg"></div><div class="act2"><button type="button" data-ng="cancel">إلغاء</button><button type="button" class="go" data-ng="go">إنشاء</button></div>';
   }
-  $('cgNew').addEventListener('click',function(){NG={name:'',type:'center'};ED=null;ngDraw();$('sesOv').hidden=false});
+  $('cgNew').addEventListener('click',function(){NG={name:'',type:'center',year:0};ED=null;ngDraw();$('sesOv').hidden=false});
   $('sesBox').addEventListener('input',function(e){if(NG&&e.target.id==='ngName')NG.name=e.target.value});
   $('sesBox').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||!NG||!b.dataset.ng)return;var k=b.dataset.ng;
     if(k==='cancel'){$('sesOv').hidden=true;NG=null;return}
     if(k==='ty'){NG.type=b.dataset.v;ngDraw();return}
+    if(k==='yr'){NG.year=+b.dataset.v;ngDraw();return}
     if(k==='go'){
       var nm=String(NG.name||'').replace(/\s+/g,' ').trim();
       if(nm.length<2){msg('ngMsg','bad','اكتب اسم المجموعة.');return}
+      if(!NG.year){msg('ngMsg','bad','اختار السنة الدراسية للمجموعة.');return}
       b.disabled=true;
-      post({action:'groupCreate',pin:PIN,name:nm,type:NG.type}).then(function(j){
+      post({action:'groupCreate',pin:PIN,name:nm,type:NG.type,year:NG.year}).then(function(j){
         if(j&&j.ok){$('sesOv').hidden=true;NG=null;msg('cgMsg','ok',esc(j.message));loadCg();return}
         b.disabled=false;if(authFail(j))return;msg('ngMsg','bad',esc((j&&j.message)||'تعذّر الإنشاء.'));
       }).catch(function(){b.disabled=false;msg('ngMsg','bad','تعذّر الاتصال بالسيرفر.')});
@@ -1482,9 +1506,10 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   });
   $('cgList').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
-    var nm=b.dataset.gs||b.dataset.gr||b.dataset.gt||b.dataset.gd||b.dataset.gq||b.dataset.gy;
+    var nm=b.dataset.gs||b.dataset.gr||b.dataset.gt||b.dataset.gd||b.dataset.gq||b.dataset.gy||b.dataset.gyr;
     if(!nm)return;
     if(b.dataset.gq){codesOpen(nm);return}
+    if(b.dataset.gyr){yrOpen(nm);return}
     if(b.dataset.gy){var to=gType(nm)==='online'?'center':'online';if(!confirm('تحوّل "'+nm+'" '+(to==='online'?'لأونلاين (هيبقى ليها كود وQR لكل حصة)':'لسنتر (الكود والـQR هيتقفلوا ليها)')+'؟'))return;grpPost({action:'groupType',pin:PIN,name:nm,type:to},b);return}
     if(b.dataset.gs){edOpen(nm);return}
     if(b.dataset.gr){
