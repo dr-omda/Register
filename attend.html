@@ -57,6 +57,15 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 26p
 .pane{display:none}
 .pane.on{display:block}
 .gate{padding:26px 6px;text-align:center}
+
+#bioBox{position:relative;max-width:260px;margin:4px auto 0;padding:18px 16px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card,rgba(127,127,127,.08))}
+#bioBox .bioIco{font-size:34px;line-height:1}
+#bioBox .bioTtl{font-weight:800;font-size:15px;margin:6px 0 2px}
+#bioBox .hint{font-size:12px;color:var(--mut);margin-bottom:2px}
+.gate #bioBox #bioGo{max-width:none;margin-top:10px;padding:10px;font-size:14px}
+.gate #bioBox #bioX{position:absolute;top:6px;inset-inline-start:6px;width:30px;height:30px;max-width:none;margin:0;padding:0;border-radius:50%;background:none;color:var(--mut);font-size:16px;font-weight:700;cursor:pointer;border:1px solid var(--line)}
+.gate #bioBox #bioDel{background:none;color:var(--mut);font-weight:600;margin-top:6px;padding:4px;font-size:11px}
+.gate.biomain #usr,.gate.biomain #pin,.gate.biomain #pinGo,.gate.biomain #forgotLink,.gate.biomain #gateIntro{display:none}
 .gate h2{font-size:19px;margin-bottom:6px}
 .gate p{color:var(--mut);font-size:13px;margin-bottom:16px}
 .gate input{width:100%;max-width:320px;font-size:20px;letter-spacing:5px;text-align:center;padding:13px;border-radius:12px;
@@ -206,7 +215,15 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 <main>
   <section class="gate" id="gate">
     <h2>دخول المشرفين</h2>
-    <p>الصفحة دي للمشرفين بس. اكتب اسم المستخدم وكلمة السر.</p>
+    <p id="gateIntro">الصفحة دي للمشرفين بس. اكتب اسم المستخدم وكلمة السر.</p>
+    <div id="bioBox" hidden>
+      <button type="button" id="bioX" aria-label="إغلاق، ادخل بكلمة السر">✕</button>
+      <div class="bioIco">👆</div>
+      <div class="bioTtl">دخول بالبصمة</div>
+      <div id="bioWho" class="hint"></div>
+      <button id="bioGo" type="button">المس الحساس</button>
+      <button type="button" id="bioDel">إلغاء البصمة من الجهاز ده</button>
+    </div>
     <input id="usr" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="اسم المستخدم" style="letter-spacing:0;font-size:17px;direction:ltr;margin-bottom:10px">
     <input id="pin" type="password" autocomplete="current-password" placeholder="كلمة السر" style="letter-spacing:0;font-size:17px;direction:ltr">
     <button id="pinGo" type="button">دخول</button>
@@ -449,6 +466,13 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       <div class="fm">
         <div class="hint">للمالك بس. لو مشرف نسي كلمة السر: دوس "كود استعادة" قدام اسمه، وادّيله الكود (بالتليفون أو وش لوش). الكود بيشتغل مرة واحدة لمدة 30 دقيقة، والمشرف بيكتبه من شاشة الدخول (نسيت كلمة السر؟) ويختار كلمة سر جديدة. الكود بيظهر هنا مرة واحدة بس.</div>
       </div>
+      <div class="fm" id="dvCard">
+        <h3 style="margin:0 0 6px">الأجهزة المفعّلة بالبصمة</h3>
+        <div class="hint">دي أجهزة المشرفين اللي اتفعّل عليها الدخول بالبصمة (كلمة السر شغالة دايمًا). لو موبايل ضاع أو مشرف ساب الشغل: دوس "إيقاف" قدام الجهاز، ومش هيقدر يدخل بالبصمة تاني.</div>
+        <div id="dvList" style="margin-top:8px"><div class="empty">بجيب الأجهزة…</div></div>
+        <div class="msgbox" id="dvMsg"></div>
+      </div>
+      <div style="height:10px"></div>
       <div class="fm" id="sfAdd">
         <h3 style="margin:0 0 6px">إضافة مشرف جديد</h3>
         <label>اسم المستخدم (إنجليزي صغير وأرقام)</label><input id="sfUser" autocomplete="off" autocapitalize="none" spellcheck="false" style="direction:ltr" placeholder="sara">
@@ -465,6 +489,13 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     <div class="foot">نفس شيت Booking 2028 · نفس الـ Apps Script</div>
   </section>
 </main>
+
+<div class="dlg" id="dlgBio"><div class="box">
+  <h3>تفعيل الدخول بالبصمة؟</h3>
+  <p class="hint">الموبايل هيتحقق من بصمتك أو وشك، ومن بعدها هتدخل من غير ما تكتب كلمة السر على الجهاز ده. مفيش بصمة بتتخزن عندنا خالص، وكلمة السر بتفضل شغالة. ممكن المالك يوقف أي جهاز من تاب المشرفين.</p>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn" id="bioEnGo">فعّل البصمة</button><button type="button" class="btn ghost" id="bioEnNo">لاحقًا</button></div>
+  <div class="msgbox" id="bioEnMsg"></div>
+</div></div>
 
 <div class="dlg" id="dlgPay"><div class="box">
   <h3>تسجيل دفع الشهرية</h3><div class="who" id="dpWho"></div>
@@ -557,7 +588,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     $('gateErr').textContent='';$('pinGo').disabled=true;
     post({action:'login',user:u,password:v}).then(function(j){
       $('pinGo').disabled=false;
-      if(j&&j.ok){$('pin').value='';setPin(j.token);try{sessionStorage.setItem('chem-staff-user',j.user);sessionStorage.setItem('chem-staff-role',j.role||'')}catch(e){}showApp();return}
+      if(j&&j.ok){$('pin').value='';setPin(j.token);try{sessionStorage.setItem('chem-staff-user',j.user);sessionStorage.setItem('chem-staff-role',j.role||'')}catch(e){}try{sessionStorage.setItem('chem-bio-ok',j.bio===false?'0':'1')}catch(e){}showApp();maybeOfferBio();return}
       if(j&&j.error==='locked')return gateFail(j.message||'محاولات كتير غلط. جرّب بعد شوية.');
       if(j&&j.error==='nopin')return gateFail(j.message||'لسه مفيش حسابات مشرفين.');
       gateFail((j&&j.message)||'تعذّر الدخول.');
@@ -568,6 +599,114 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   $('pin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();tryPin()}});
 
   $('logout').addEventListener('click',function(){stopCam();gateFail('')});
+
+  // ======== الدخول بالبصمة (WebAuthn على الجهاز نفسه) ========
+  var BIO_KEY='chem-bio';
+  function bioSup(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext)}
+  function b64uToBuf(s){var b=s.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var bin=atob(b),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer}
+  function bufToB64u(buf){var a=new Uint8Array(buf),t='';for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function bioGet(){try{var j=JSON.parse(localStorage.getItem(BIO_KEY)||'null');return j&&j.user&&j.deviceId&&j.credId&&j.secret?j:null}catch(e){return null}}
+  function bioSet(j){try{if(j)localStorage.setItem(BIO_KEY,JSON.stringify(j));else localStorage.removeItem(BIO_KEY)}catch(e){}}
+  function bioName(){var ua=navigator.userAgent||'';return /android/i.test(ua)?'موبايل أندرويد':/iphone|ipad/i.test(ua)?'آيفون':/windows/i.test(ua)?'كمبيوتر ويندوز':/mac/i.test(ua)?'ماك':'جهاز'}
+  var bioPw=false,bioAuto=false;
+  function bioUi(){
+    var b=bioGet(),on=bioSup()&&!!b;
+    var main=on&&!bioPw;
+    $('bioBox').hidden=!main;$('gate').classList.toggle('biomain',main);
+    if(on)$('bioWho').textContent='هيدخل: '+b.user+' · '+(b.name||'الجهاز ده');
+  }
+  function maybeOfferBio(){
+    if(!bioSup())return;
+    try{if(sessionStorage.getItem('chem-bio-ok')==='0')return}catch(e){}
+    var u='';try{u=sessionStorage.getItem('chem-staff-user')||''}catch(e){}
+    var b=bioGet();
+    if(b&&b.user===u)return;   // الجهاز ده مفعّل لنفس المستخدم
+    try{
+      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(av){
+        if(av)$('dlgBio').classList.add('on');
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function bioEnable(){
+    var msg=$('bioEnMsg');msg.className='msgbox';msg.textContent='';
+    var user='';try{user=sessionStorage.getItem('chem-staff-user')||''}catch(e){}
+    if(!user||!PIN){msg.textContent='لازم تكون داخل بحسابك الأول.';return}
+    var ch=new Uint8Array(32);crypto.getRandomValues(ch);
+    var uid=new Uint8Array(16);crypto.getRandomValues(uid);
+    navigator.credentials.create({publicKey:{
+      challenge:ch,
+      rp:{name:'حضور د. أحمد عماد'},
+      user:{id:uid,name:user,displayName:user},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},
+      timeout:60000,attestation:'none'}}).then(function(cred){
+      if(!cred){msg.textContent='التفعيل اتلغى.';return}
+      var did=new Uint8Array(16);crypto.getRandomValues(did);
+      var deviceId=bufToB64u(did.buffer);
+      return post({action:'deviceRegister',token:PIN,deviceId:deviceId,name:bioName()}).then(function(j){
+        if(!j||!j.ok){msg.textContent=(j&&j.message)||'تعذّر تفعيل الجهاز على السيرفر.';return}
+        bioSet({user:user,deviceId:deviceId,credId:bufToB64u(cred.rawId),secret:j.secret,name:bioName()});
+        $('dlgBio').classList.remove('on');bioUi();
+        msg.className='msgbox ok';
+      });
+    }).catch(function(ex){
+      msg.textContent=(ex&&ex.name==='NotAllowedError')?'التفعيل اتلغى من الموبايل.':'البصمة مش متاحة على الجهاز ده حاليًا.';
+    });
+  }
+  function bioLogin(){
+    var b=bioGet();if(!b)return;
+    $('gateErr').textContent='';
+    var ch=new Uint8Array(32);crypto.getRandomValues(ch);
+    navigator.credentials.get({publicKey:{
+      challenge:ch,
+      allowCredentials:[{type:'public-key',id:b64uToBuf(b.credId),transports:['internal']}],
+      userVerification:'required',timeout:60000}}).then(function(asrt){
+      if(!asrt)return;
+      return post({action:'deviceLogin',user:b.user,deviceId:b.deviceId,secret:b.secret}).then(function(j){
+        if(j&&j.error==='bio'){bioPw=true;bioUi();$('gateErr').textContent=j.message||'البصمة موقوفة لحسابك. ادخل بكلمة السر.';return}
+        if(j&&j.ok){setPin(j.token);try{sessionStorage.setItem('chem-staff-user',j.user);sessionStorage.setItem('chem-staff-role',j.role||'')}catch(e){}showApp();return}
+        if(j&&(j.error==='creds'||j.error==='pin')){$('gateErr').textContent=(j.message||'الجهاز ده مش مفعّل.')+' ممكن تمسح البصمة من الجهاز ده وتدخل بكلمة السر.';return}
+        $('gateErr').textContent=(j&&j.message)||'تعذّر الدخول بالبصمة.';
+      });
+    }).catch(function(ex){
+      if(ex&&ex.name==='NotAllowedError')return;   // قفل نافذة البصمة
+      $('gateErr').textContent='البصمة مش متاحة دلوقتي. ادخل بكلمة السر.';
+    });
+  }
+  $('bioGo').addEventListener('click',bioLogin);
+  $('bioX').addEventListener('click',function(){bioPw=true;bioUi();$('gateErr').textContent='';try{$('usr').focus()}catch(e){}});
+  $('bioDel').addEventListener('click',function(){bioSet(null);bioUi();$('gateErr').textContent='اتمسحت البصمة من الجهاز ده. تقدر تدخل بكلمة السر.'});
+  $('bioEnGo').addEventListener('click',bioEnable);
+  $('bioEnNo').addEventListener('click',function(){$('dlgBio').classList.remove('on')});
+  bioUi();
+  setTimeout(function(){if(!bioAuto&&!bioPw&&bioSup()&&bioGet()&&!$('bioBox').hidden){bioAuto=true;bioLogin()}},400);
+
+  // ======== أجهزة البصمة (للمالك) ========
+  function loadDevices(){
+    var box=$('dvList');if(!box)return;
+    box.innerHTML='<div class="empty">بجيب الأجهزة…</div>';
+    post({action:'deviceList',pin:PIN}).then(function(j){
+      if(!j||!j.ok){box.innerHTML='<div class="empty">'+(j&&j.error==='owner'?'الأجهزة للمالك بس.':'تعذّر جلب الأجهزة.')+'</div>';return}
+      if(!j.list||!j.list.length){box.innerHTML='<div class="empty">مفيش أجهزة مفعّلة لسه.</div>';return}
+      box.innerHTML='';
+      j.list.forEach(function(dv){
+        var at=dv.at?new Date(dv.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
+        var last=dv.last?new Date(dv.last).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
+        var d=document.createElement('div');d.className='fm';d.style.margin='8px 0 0';
+        d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>'+esc(dv.name||'جهاز')+'</b> · <span style="direction:ltr">'+esc(dv.user)+'</span><div class="hint">اتفعل '+at+(last?' · آخر دخول '+last:'')+' · '+(dv.active?'مفعّل':'موقوف')+'</div></div>'+(dv.active?'<button type="button" class="btn ghost" data-rev="'+esc(dv.device)+'">إيقاف</button>':'')+'</div>';
+        box.appendChild(d);
+      });
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال.</div>'});
+  }
+  $('dvList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-rev]');if(!b)return;
+    if(!confirm('إيقاف الجهاز ده؟ مش هيقدر يدخل بالبصمة تاني (كلمة السر شغالة).'))return;
+    b.disabled=true;
+    post({action:'deviceRevoke',pin:PIN,deviceId:b.dataset.rev}).then(function(j){
+      if(j&&j.ok){loadDevices();return}
+      $('dvMsg').textContent=(j&&j.message)||'تعذّر الإيقاف.';b.disabled=false;
+    }).catch(function(){$('dvMsg').textContent='تعذّر الاتصال.';b.disabled=false});
+  });
 
   // ======== التابات ========
   document.querySelectorAll('.tabs button').forEach(function(b){
@@ -580,7 +719,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(b.dataset.tab==='grades')initGrades();
       if(b.dataset.tab==='pay')initPay();
       if(b.dataset.tab==='stars')initStars();
-      if(b.dataset.tab==='staff')loadStaff(false);
+      if(b.dataset.tab==='staff'){loadStaff(false);loadDevices()}
       if(b.dataset.tab==='act')loadAct(false);
       if(b.dataset.tab==='find')setTimeout(function(){$('fqIn').focus()},50);
       if(b.dataset.tab==='roster')rsLoad();
@@ -1522,12 +1661,14 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(!sup.length){box.innerHTML='<div class="empty">مفيش مشرفين تانيين لسه. أضف واحد من فوق. (حساب المالك بيتغيّر من Script Properties.)</div>';return}
       box.innerHTML='<div class="fm">'+sup.map(function(x){
         var hrs=x.removed?Math.max(1,Math.ceil((x.purgeAt-Date.now())/3600000)):0;
+        var bioTag=x.bio?'':' · البصمة مقفولة';
         var st=x.removed?('محذوف · يتمسح نهائي بعد '+hrs+' ساعة'):(x.active?(x.codePending?'كود مستني':'مفعّل'):'موقوف');
         return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.user)+'</b><span class="abs'+(x.active?'':' big')+'">'+st+'</span></div>'+
-          '<div class="l2"><span>'+(x.last?'آخر دخول '+esc(x.last):'لسه ما دخلش')+'</span></div>'+
+          '<div class="l2"><span>'+(x.last?'آخر دخول '+esc(x.last):'لسه ما دخلش')+esc(bioTag)+'</span></div>'+
           '<div class="acts">'+(x.active?
             '<button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button><button type="button" data-pw="'+esc(x.user)+'">غيّر كلمة السر</button><button type="button" class="a" data-off="'+esc(x.user)+'">إيقاف</button><button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>':
-            '<button type="button" class="p" data-on="'+esc(x.user)+'">'+(x.removed?'استرجاع':'تفعيل')+'</button>'+(x.removed?'':'<button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>'))+'</div></div>';
+            '<button type="button" class="p" data-on="'+esc(x.user)+'">'+(x.removed?'استرجاع':'تفعيل')+'</button>'+(x.removed?'':'<button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>'))+
+            (x.removed?'':'<button type="button" class="'+(x.bio?'a':'p')+'" data-bio="'+esc(x.user)+'" data-bioon="'+(x.bio?'0':'1')+'">'+(x.bio?'قفل البصمة':'فتح البصمة')+'</button>')+'</div></div>';
       }).join('')+'</div>';
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
@@ -1554,6 +1695,16 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       post({action:'staffDelete',pin:PIN,target:du}).then(function(j){
         if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
         b.disabled=false;if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّر الحذف.'));
+      }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
+    if(b.dataset.bio){
+      var bu=b.dataset.bio,bon=b.dataset.bioon==='1';
+      if(!bon&&!confirm('تقفل الدخول بالبصمة لـ '+bu+' على كل أجهزته؟ كلمة السر هتفضل شغالة، وتقدر تفتحها تاني.'))return;
+      b.disabled=true;
+      post({action:'staffBio',pin:PIN,target:bu,on:bon}).then(function(j){
+        if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+        b.disabled=false;if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
       }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
       return;
     }
