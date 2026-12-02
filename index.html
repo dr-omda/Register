@@ -428,7 +428,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
 
   // ======== الشهور (الحجز شهري) ========
   var AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  // تاريخ النهارده في القاهرة، مش في توقيت الجهاز
+
   function cairoNow(){
     try{
       var t=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -498,7 +498,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     if(typingEl){typingEl.remove();typingEl=null}
     $('status').textContent='متصل الآن';
   }
-  var gen=0; // كل ما الشات يتمسح، الرسائل القديمة اللي لسه بتتبعت بتتلغي
+  var gen=0; 
   function say(list,cb){
     var arr=list.slice(),my=gen;
     (function step(){
@@ -776,7 +776,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   function post(body){
     return fetch(CFG.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
   }
-  // المجموعات الخاصة الظاهرة: بتتجاب من السيرفر لوحده، من غير أي تعديل في الصفحة
+
   var GROUPS_PUB=[];
   try{post({action:'groupList'}).then(function(j){if(j&&j.ok&&j.list)GROUPS_PUB=j.list}).catch(function(){})}catch(e){}
   async function submit(){
