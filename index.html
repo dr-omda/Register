@@ -412,6 +412,8 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     TTL:6*60*60*1000
   };
   var DEMO=!CFG.API;
+  // رقم الواتساب من إعدادات المالك (لو فشل الطلب بيفضل الرقم المكتوب فوق)
+  try{if(CFG.API)fetch(CFG.API+(CFG.API.indexOf('?')>-1?'&':'?')+'action=settingsPublic').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&/^\d{8,15}$/.test(String(j.wa||'')))CFG.WA=String(j.wa)}).catch(function(){})}catch(e){}
   function $(i){return document.getElementById(i)}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
@@ -428,7 +430,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
 
   // ======== الشهور (الحجز شهري) ========
   var AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-
+  // تاريخ النهارده في القاهرة، مش في توقيت الجهاز
   function cairoNow(){
     try{
       var t=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -456,6 +458,12 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   var YEARS=[{v:'الصف الأول الثانوي',s:'علوم متكاملة'},{v:'الصف الثاني الثانوي',s:'كيمياء'},{v:'الصف الثالث الثانوي',s:'كيمياء · ثانوية عامة'}];
   var EDUS=['أزهر','عام بكالوريا','أزهر بكالوريا'];
   var LOCS=['الشبانات','العلاقمة','غزالة','البلد'];
+  var SCHED={};
+  // السناتر ومواعيد المجموعات بتتظبط من اتند، والصفحة بتقراها من السيرفر لوحدها
+  try{
+    post({action:'centerList'}).then(function(j){if(j&&j.ok&&j.list&&j.list.length)LOCS=j.list}).catch(function(){});
+    post({action:'scheduleList'}).then(function(j){if(j&&j.ok&&j.list)SCHED=j.list}).catch(function(){});
+  }catch(e){}
   var GOVS=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','الغربية','المنوفية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
   function subjectFor(year){return year===YEARS[0].v?'العلوم المتكاملة':'الكيمياء'}
   // 6 مجموعات: كل سنة مقسومة سنتر / أونلاين
@@ -498,7 +506,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     if(typingEl){typingEl.remove();typingEl=null}
     $('status').textContent='متصل الآن';
   }
-  var gen=0; 
+  var gen=0; // كل ما الشات يتمسح، الرسائل القديمة اللي لسه بتتبعت بتتلغي
   function say(list,cb){
     var arr=list.slice(),my=gen;
     (function step(){
@@ -628,10 +636,15 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     askChoice(['<b>أي سنتر</b>؟'],LOCS.map(function(l){return {t:l,v:l}}),function(v){S.loc=v;save();stepGrp()});
   }
   function stepGrp(){
-    if(!GROUPS_PUB.length){stepMonth();return}
-    askChoice(['فيه <b>مجموعات خاصة</b> متاحة دلوقتي.','عايز تحجز في واحدة منها؟ (اختياري)'],
-      GROUPS_PUB.map(function(g){return {t:g,v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
-      function(v){S.grp=v;S.grpSet=true;save();stepMonth()});
+    var dg=groupFor(S.year,S.bk),sc=SCHED[dg]||'';
+    var next=function(){
+      if(!GROUPS_PUB.length){stepMonth();return}
+      askChoice(['فيه <b>مجموعات خاصة</b> متاحة دلوقتي.','عايز تحجز في واحدة منها؟ (اختياري)'],
+        GROUPS_PUB.map(function(g){return {t:g,s:SCHED[g]||'',v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
+        function(v){S.grp=v;S.grpSet=true;save();stepMonth()});
+    };
+    if(sc)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',esc(sc).replace(/\n/g,'<br>')],next);
+    else next();
   }
   function stepMonth(){
     var opts=monthOptions();
@@ -776,7 +789,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   function post(body){
     return fetch(CFG.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
   }
-
+  // المجموعات الخاصة الظاهرة: بتتجاب من السيرفر لوحده، من غير أي تعديل في الصفحة
   var GROUPS_PUB=[];
   try{post({action:'groupList'}).then(function(j){if(j&&j.ok&&j.list)GROUPS_PUB=j.list}).catch(function(){})}catch(e){}
   async function submit(){
