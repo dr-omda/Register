@@ -359,6 +359,64 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .sheet .tm2 input.chg{border-color:var(--acc)}
 .sheet .inh{font-size:10.5px;color:var(--mut);margin-top:4px}
 </style>
+<style>
+/* ===== قائمة ☰ والشريط السفلي والحركات ===== */
+.tabs{display:none}
+.ham{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;z-index:62;flex:0 0 auto}
+.ham i{display:block;width:18px;height:2.5px;border-radius:99px;background:currentColor;transition:transform .25s,opacity .2s}
+.ham.x i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.ham.x i:nth-child(2){opacity:0}
+.ham.x i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);background:var(--card);border-inline-end:1px solid var(--line);z-index:61;padding:66px 12px 14px;overflow-y:auto;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.drawer.on{transform:none}
+.drawer h4{margin:2px 4px 10px;font-size:13px;color:var(--mut)}
+.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;background:none;color:var(--txt);font-size:14.5px;font-weight:700;padding:11px 12px;border-radius:11px;margin-bottom:2px;cursor:pointer;transition:background .15s}
+.mi .ic{width:24px;text-align:center;font-size:16px;flex:0 0 auto}
+.mi[hidden],.bnav button[hidden]{display:none}
+.ctrS{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ctrS .ch{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ctrS .ch b{font-size:15px;font-weight:800;flex:1;min-width:0}
+.ctrS .ch .cnt{font-size:11px;color:var(--mut);font-weight:700;flex:0 0 auto}
+.ctrS .gr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.ctrS .gr:first-of-type{border-top:0}
+.ctrS .gi{flex:1;min-width:0}
+.ctrS .gi b{font-size:13.5px;font-weight:700}
+.ctrS .gi small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.ctrS .gb{flex:0 0 auto;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.ctrS .gb.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.ctrS .wkb{display:inline-block;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;margin:2px 0 0 4px}
+.ctrS .wkb.all{border-style:dashed;color:var(--mut)}
+.mi.on{background:rgba(251,113,133,.16);color:var(--acc)}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(10px + env(safe-area-inset-bottom));gap:4px;z-index:50}
+.bnav[hidden]{display:none}
+.bnav button{flex:1;border:0;background:none;color:var(--mut);font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;transition:color .2s;min-width:0;cursor:pointer}
+.bnav button .ic{font-size:19px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.bnav button.on{color:var(--acc)}
+.bnav button.on .ic{transform:translateY(-2px) scale(1.15)}
+.bnav button .pill{width:18px;height:3px;border-radius:99px;background:transparent;transition:background .25s}
+.bnav button.on .pill{background:var(--acc)}
+body.hasbar main{padding-bottom:96px}
+.pane.on{animation:pin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pane.on .st,.pane.on .item{animation:popc .35s cubic-bezier(.2,.8,.2,1) backwards}
+.pane.on .st:nth-child(2),.pane.on .item:nth-child(2){animation-delay:.05s}
+.pane.on .st:nth-child(3),.pane.on .item:nth-child(3){animation-delay:.1s}
+.pane.on .st:nth-child(4),.pane.on .item:nth-child(4){animation-delay:.15s}
+.pane.on .st:nth-child(5),.pane.on .item:nth-child(5){animation-delay:.2s}
+@keyframes popc{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.mi,.bnav button,.acts button,.adds,.btn{transition:transform .12s}
+.mi:active,.bnav button:active,.acts button:active,.adds:active,.btn:active{transform:scale(.95)}
+.pick{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:7px 10px;margin-bottom:6px}
+.pick .num{width:20px;height:20px;border-radius:50%;background:var(--acc2);color:var(--chip);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pick .mv{display:flex;gap:4px}
+.pick .mv button,.pick .delb{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;width:28px;height:28px;font-size:12px;font-weight:800;cursor:pointer}
+.pick .delb{color:var(--bad)}
+.navpv{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 4px;margin-top:10px}
+.navpv span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:800;color:var(--mut);min-width:0}
+.navpv span i{font-style:normal;font-size:16px}
+</style>
 </head>
 <body>
 <header>
@@ -366,6 +424,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   <span class="badge" id="cnt">—</span>
   <button type="button" id="themeBtn" class="tsw" title="المظهر" aria-label="المظهر"><svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></g></svg><svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>
   <button type="button" id="logout" hidden style="border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700">خروج</button>
+  <button type="button" class="ham" id="ham" aria-label="القايمة" hidden><i></i><i></i><i></i></button>
 </header>
 
 <main>
@@ -447,6 +506,11 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     </div>
 
     <div class="pane" id="pane-groups">
+      <div class="fm" style="margin-bottom:10px" id="ctrSchedCard">
+        <h3 style="margin:0 0 4px">📍 المواعيد حسب السنتر</h3>
+        <div class="hint">كل سنتر تحته نفس المجموعات — عدّل مواعيد المجموعة في كل سنتر على حدة. سنتر جديد بيظهر هنا بكل المجموعات، تملا مواعيدها بس.</div>
+        <div id="ctrSched" style="margin-top:8px"></div>
+      </div>
       <div class="fm" style="margin-bottom:10px">
         <div class="row"><button type="button" class="btn" id="cgNew">+ مجموعة خاصة</button></div>
         <div id="cgList" style="margin-top:8px"></div>
@@ -667,6 +731,9 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     <div class="foot">نفس شيت Booking 2028 · نفس الـ Apps Script</div>
   </section>
 </main>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="dr" aria-label="كل الأقسام"><h4>كل الأقسام</h4></nav>
+<div class="bnav" id="bnav" hidden></div>
 
 <div id="qrOv" hidden>
       <div class="row pbar" id="qrBar"><select id="qrGroup"></select><input id="qrQ" placeholder="دوّر بالاسم أو الرقم" autocomplete="off"><button type="button" class="btn" id="qrDo">طباعة</button><button type="button" class="btn ghost" id="qrClose">إغلاق</button></div>
@@ -772,10 +839,12 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     try{var hu=sessionStorage.getItem('chem-staff-user')||'',hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
       if(hu){he.textContent='مرحبا '+hu+' · '+hr;he.style.display='block'}else{he.style.display='none'}}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+    $('ham').hidden=false;navBuild();bnavDraw();
     loadToday();loadSession();offqUi();if(navigator.onLine!==false)offFlush();loadCg();staffCfgLoad();
   }
   function gateFail(msg){
     setPin('');PIN='';$('logout').hidden=true;$('hello').style.display='none';
+    navClose();$('ham').hidden=true;$('bnav').hidden=true;document.body.classList.remove('hasbar');
     $('gate').hidden=false;$('app').hidden=true;
     $('gateErr').textContent=msg||'';
   }
@@ -922,7 +991,8 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(!j||!j.ok)return;
       CFGS=j;applyAccent();
       var sel=$('dpMethod');if(sel&&j.payMethods){var cur=sel.value;sel.innerHTML=j.payMethods.map(function(m){return '<option>'+esc(m)+'</option>'}).join('');if(j.payMethods.indexOf(cur)>-1)sel.value=cur}
-      try{var pr=j.perms||{};document.querySelector('[data-tab=add]').hidden=(pr.addstudent===false)}catch(e){}
+      try{var pr=j.perms||{};document.querySelectorAll('[data-tab=add]').forEach(function(x){x.hidden=(pr.addstudent===false)})}catch(e){}
+      bnavDraw();
     }).catch(function(){});
   }
   var CF=null;
@@ -944,6 +1014,8 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       {k:'wa_number',l:'رقم واتساب الحجز',h:'بالصيغة الدولية بدون + (مثال 201001234567). بيظهر في صفحة الحجز.',type:'text',d:'201131313257'}]},
     {t:'🏢 مواعيد السناتر في صفحة الحجز',s:'اللي الطالب يشوفه عن مكان الحصص.',f:[
       {k:'pub_show_center',l:'إظهار اسم السنتر للطلبة',h:'شغال = الطالب يشوف اليوم والمعاد والسنتر. مطفي = اليوم والمعاد بس',type:'tg',d:'1'}]},
+    {t:'📱 شريط التنقل السفلي',s:'اللي بيظهر تحت في الشاشة ليك ولكل المشرفين. باقي الأقسام دايمًا في قائمة ☰.',nav:true,f:[
+      {k:'nav_bar_on',l:'تفعيل الشريط السفلي',h:'مطفي = التنقل كله من قائمة ☰',type:'tg',d:'1'}]},
     {t:'👥 صلاحيات المشرفين',s:'اللي المشرف يقدر يعمله. المالك ليه كل حاجة دايمًا.',f:[
       {k:'perm_pay',l:'تسجيل الدفع',type:'tg',d:'1'},{k:'perm_addstudent',l:'تسجيل طالب جديد',type:'tg',d:'1'},{k:'perm_confirm',l:'تأكيد الحجوزات',type:'tg',d:'1'},
       {k:'perm_grade',l:'رصد وتعديل ومسح الدرجات',type:'tg',d:'1'},{k:'perm_group',l:'تغيير مجموعة الطالب',type:'tg',d:'1'}]},
@@ -979,8 +1051,26 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     return '<div class="fr'+(first?' first':'')+'"><div class="t">'+f.l+(hint?'<small>'+esc(hint)+'</small>':'')+'</div>'+ctl+'</div>';
   }
   function cfgDraw(){
-    $('cfgBody').innerHTML=CF_SEC.map(function(sc){return '<div class="sec"><h3>'+sc.t+'</h3><div class="sub">'+sc.s+'</div>'+sc.f.map(function(f,i){return cfgField(f,i===0)}).join('')+'</div>'}).join('')+
+    $('cfgBody').innerHTML=CF_SEC.map(function(sc){return '<div class="sec"><h3>'+sc.t+'</h3><div class="sub">'+sc.s+'</div>'+sc.f.map(function(f,i){return cfgField(f,i===0)}).join('')+(sc.nav?navEdHtml():'')+'</div>'}).join('')+
       '<div class="cfgbar"><button type="button" data-cf="reset">رجّع الافتراضي</button><button type="button" class="go" data-cf="save">حفظ الإعدادات</button></div>';
+  }
+  function navSel(){
+    var v=String((CF&&CF.v.nav_bar)||'');
+    var a=v.split(',').map(function(x){return x.trim()}).filter(function(x){return TABDEF.some(function(t){return t[0]===x})});
+    return a.length>=2?a:NAVDEF.split(',');
+  }
+  function navEdHtml(){
+    var sel=navSel();
+    var h='<div class="fr col"><div class="t">الأقسام المختارة ('+sel.length+' من 5)<small>من 2 لـ 5 أقسام. الشريط بيتبع نفس الترتيب.</small></div>';
+    sel.forEach(function(k,i){var t=tabDef(k);
+      h+='<div class="pick"><span class="num">'+(i+1)+'</span><span style="flex:1;font-weight:700;font-size:13.5px">'+t[2]+' '+t[1]+'</span><span class="mv"><button type="button" data-cf="nvmv" data-k="'+k+'" data-d="-1"'+(i===0?' disabled style="opacity:.3"':'')+'>↑</button><button type="button" data-cf="nvmv" data-k="'+k+'" data-d="1"'+(i===sel.length-1?' disabled style="opacity:.3"':'')+'>↓</button></span>'+(sel.length>2?'<button type="button" class="delb" data-cf="nvdel" data-k="'+k+'">✕</button>':'')+'</div>';
+    });
+    var rest=TABDEF.filter(function(t){return sel.indexOf(t[0])===-1});
+    if(rest.length&&sel.length<5){h+='<div class="t" style="margin:8px 0 4px;font-size:12px;color:var(--mut)">أضف من الأقسام:</div>';
+      h+='<div class="chips2">'+rest.map(function(t){return '<button type="button" data-cf="nvadd" data-k="'+t[0]+'">＋ '+t[1]+'</button>'}).join('')+'</div>';}
+    else if(sel.length>=5)h+='<div class="hint" style="margin-top:6px">وصلت للحد الأقصى (5) — شيل قسم الأول لو عايز تضيف غيره.</div>';
+    h+='<div class="navpv">'+sel.map(function(k){var t=tabDef(k);return '<span><i>'+t[2]+'</i>'+t[1]+'</span>'}).join('')+'</div>';
+    return h+'</div>';
   }
   function cfgFind(k){var r=null;CF_SEC.forEach(function(sc){sc.f.forEach(function(f){if(f.k===k)r=f})});return r}
   function cfgClamp(f,n){n=parseInt(n,10);if(isNaN(n))return null;return Math.max(f.min,Math.min(f.max,n))}
@@ -996,6 +1086,13 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     if(a==='tg'){CF.v[k]=CF.v[k]==='1'?'0':'1';cfgDraw();return}
     if(a==='ldel'){if(CF.v[k].length>1){CF.v[k].splice(+b.dataset.i,1);cfgDraw()}else msg('cfgMsg','bad','لازم تفضل طريقة دفع واحدة على الأقل (غير "أخرى").');return}
     if(a==='ladd'){var nm=(prompt('اسم طريقة الدفع الجديدة:')||'').replace(/\s+/g,' ').trim();if(!nm)return;if(nm.length>24||nm==='أخرى'||nm.indexOf('|')>-1||CF.v[k].indexOf(nm)>-1){msg('cfgMsg','bad','الاسم ده مش مناسب أو متكرر.');return}CF.v[k].push(nm);cfgDraw();return}
+    if(a==='nvadd'||a==='nvdel'||a==='nvmv'){
+      var sel=navSel(),kk=b.dataset.k;
+      if(a==='nvadd'){if(sel.length<5)sel.push(kk)}
+      else if(a==='nvdel'){if(sel.length>2)sel.splice(sel.indexOf(kk),1)}
+      else{var i0=sel.indexOf(kk),j0=i0+parseInt(b.dataset.d,10);if(j0>=0&&j0<sel.length){sel.splice(i0,1);sel.splice(j0,0,kk)}}
+      CF.v.nav_bar=sel.join(',');cfgDraw();return;
+    }
     if(a==='reset'){
       if(!confirm('ترجّع كل الإعدادات للقيم الجاهزة؟ (بتتطبق بعد الحفظ)'))return;
       CF_SEC.forEach(function(sc){sc.f.forEach(function(f){CF.v[f.k]=(f.d instanceof Array)?f.d.slice():f.d})});
@@ -1015,6 +1112,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       else if(f.type==='color'){if(v&&!/^#[0-9A-Fa-f]{6}$/.test(v))bad=f.l;vals[f.k]=v||''}
       else if(f.type==='text'){var w=String(v||'').replace(/[\s+\-]/g,'');if(w&&!/^\d{8,15}$/.test(w))bad=f.l;vals[f.k]=(w===f.d)?'':w}
     })});
+    vals.nav_bar=(navSel().join(',')===NAVDEF)?'':navSel().join(',');
     var tb=parseInt(CF.v.tb,10),ta=parseInt(CF.v.ta,10);
     if(isNaN(tb)||isNaN(ta)||tb<0||ta<0||tb>720||ta>720)bad='وقت فتح وقفل الحضور';
     if(bad){msg('cfgMsg','bad','راجع خانة: '+esc(bad)+' (القيمة برا الحد المسموح).');return}
@@ -1028,29 +1126,63 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     }).catch(function(){btn.disabled=false;msg('cfgMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
 
-  // ======== التابات ========
-  document.querySelectorAll('.tabs button').forEach(function(b){
-    b.addEventListener('click',function(){
-      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
-      ['scan','att','find','roster','groups','online','today','pending','add','stats','grades','pay','stars','staff','rep','act','cfg'].forEach(function(k){$('pane-'+k).classList.toggle('on',k===b.dataset.tab)});
-      if(b.dataset.tab==='cfg')cfgLoad();
-      if(b.dataset.tab==='pending')loadPending();
-      if(b.dataset.tab==='add')initAdd();
-      if(b.dataset.tab==='stats')loadStats();
-      if(b.dataset.tab==='grades')initGrades();
-      if(b.dataset.tab==='pay')initPay();
-      if(b.dataset.tab==='stars')initStars();
-      if(b.dataset.tab==='staff'){loadStaff(false);loadDevices()}
-      if(b.dataset.tab==='act')loadAct(false);
-      if(b.dataset.tab==='rep')repInit();
-      if(b.dataset.tab==='find')setTimeout(function(){$('fqIn').focus()},50);
-      if(b.dataset.tab==='roster')rsLoad();
-      if(b.dataset.tab==='today')loadToday();
-      if(b.dataset.tab==='att')loadGroup();
-      if(b.dataset.tab==='groups'){loadCg();if(sessionStorage.getItem('chem-staff-role')==='owner')loadCtr();}
-      if(b.dataset.tab==='online')loadSession();
-      if(b.dataset.tab!=='scan')stopCam();
+  // ======== التابات (قائمة ☰ + الشريط السفلي) ========
+  var NAVDEF='scan,att,groups,pay,pending';
+  var TABDEF=[['scan','مسح QR','📷'],['att','حضور وغياب','☑'],['find','بحث','🔍'],['roster','الطلاب','🎓'],['groups','المجموعات','🗂'],['online','كود الأونلاين','🏷'],['today','النهارده','🗓'],['pending','الطلبات','📥'],['add','تسجيل طالب','✏'],['stats','إحصائيات','📊'],['grades','الدرجات','📈'],['pay','الدفع','💰'],['stars','المتميزون','⭐'],['staff','المشرفين','👪'],['rep','تقارير','📋'],['act','النشاط','🕐'],['cfg','الإعدادات','⚙']];
+  function tabDef(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i][0]===k)return TABDEF[i];return [k,k,'•']}
+  var CURTAB='scan';
+  function navClose(){$('ham').classList.remove('x');$('dr').classList.remove('on');$('scrim').classList.remove('on')}
+  function navBuild(){
+    var dr=$('dr');
+    dr.innerHTML='<h4>كل الأقسام</h4>'+TABDEF.map(function(t){return '<button type="button" class="mi" data-tab="'+t[0]+'"><span class="ic">'+t[2]+'</span>'+t[1]+'</button>'}).join('');
+    dr.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
+    navSync();
+  }
+  function navSync(){
+    document.querySelectorAll('#dr [data-tab],#bnav [data-tab]').forEach(function(x){
+      var tb=document.querySelector('.tabs button[data-tab="'+x.dataset.tab+'"]');
+      x.hidden=tb?tb.hidden:false;
     });
+    document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x.dataset.tab===CURTAB)});
+  }
+  function bnavDraw(){
+    var bn=$('bnav');if(!bn)return;
+    var appOn=!$('app').hidden;
+    var on=!(CFGS&&CFGS.navBarOn===false);
+    var tabs=(CFGS&&CFGS.navBar instanceof Array&&CFGS.navBar.length>=2)?CFGS.navBar:NAVDEF.split(',');
+    bn.innerHTML=tabs.map(function(k){var t=tabDef(k);return '<button type="button" data-tab="'+t[0]+'"><span class="ic">'+t[2]+'</span>'+t[1]+'<span class="pill"></span></button>'}).join('');
+    bn.querySelectorAll('button').forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
+    bn.hidden=!on||!appOn;
+    document.body.classList.toggle('hasbar',!bn.hidden);
+    navSync();
+  }
+  $('ham').addEventListener('click',function(){var open=!$('dr').classList.contains('on');$('ham').classList.toggle('x',open);$('dr').classList.toggle('on',open);$('scrim').classList.toggle('on',open)});
+  $('scrim').addEventListener('click',navClose);
+  function goTab(k){
+    CURTAB=k;
+    document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x.dataset.tab===k)});
+    TABDEF.forEach(function(t){var p=$('pane-'+t[0]);if(p)p.classList.toggle('on',t[0]===k)});
+    if(k==='cfg')cfgLoad();
+    if(k==='pending')loadPending();
+    if(k==='add')initAdd();
+    if(k==='stats')loadStats();
+    if(k==='grades')initGrades();
+    if(k==='pay')initPay();
+    if(k==='stars')initStars();
+    if(k==='staff'){loadStaff(false);loadDevices()}
+    if(k==='act')loadAct(false);
+    if(k==='rep')repInit();
+    if(k==='find')setTimeout(function(){$('fqIn').focus()},50);
+    if(k==='roster')rsLoad();
+    if(k==='today')loadToday();
+    if(k==='att')loadGroup();
+    if(k==='groups'){loadCg();if(sessionStorage.getItem('chem-staff-role')==='owner')loadCtr();}
+    if(k==='online')loadSession();
+    if(k!=='scan')stopCam();
+    navClose();
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){goTab(b.dataset.tab)});
   });
 
   // ======== نتيجة المسح ========
@@ -1296,10 +1428,12 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       CG_LIST=j.list||[];
       Promise.all([
         post({action:'scheduleList',pin:PIN}).catch(function(){return null}),
-        post({action:'sessionsGet',pin:PIN}).catch(function(){return null})
+        post({action:'sessionsGet',pin:PIN}).catch(function(){return null}),
+        post({action:'centerList',pin:PIN}).catch(function(){return null})
       ]).then(function(r){
         SCH_MAP=(r[0]&&r[0].ok&&r[0].list)||{};
         if(r[1]&&r[1].ok){SES={groups:r[1].groups||{},conflicts:r[1].conflicts||[],before:r[1].before,after:r[1].after,gcfg:r[1].gcfg||{},defB:(r[1].defaults||{}).before,defA:(r[1].defaults||{}).after}}
+        if(r[2]&&r[2].ok)CTRS=(r[2].list||[]).map(function(c){return c.name||c}).filter(function(x){return x});
         renderGrpAdmin();renderTodayBar();
       });
     }).catch(function(){});
@@ -1316,8 +1450,10 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
     return '<div class="sess"><span class="dy">'+DAYS[x.day]+'</span><span class="tm">من '+hmAr(x.start)+' إلى '+hmAr(x.end)+'</span>'+(x.loc?'<span class="lc">'+esc(x.loc)+'</span>':'')+'</div>';
   }
   function grpCard(name,opt){
-    var ss=SES.groups[name]||[],own=isOwner();
-    var h='<div class="st"><div class="l1"><b>'+esc(name)+'</b>'+typeChip(name)+yearChip(name,opt.custom)+(opt.chip||'')+'</div>';
+    opt=opt||{};
+    var ss=SES.groups[name]||[],own=isOwner(),base=!!opt.base;
+    var canSess=own||!base;
+    var h='<div class="st"><div class="l1"><b>'+esc(name)+'</b>'+typeChip(name)+yearChip(name,opt.custom)+(opt.chip||'')+(base?'<span class="tyc" style="background:rgba(251,113,133,.14);color:var(--acc)">أساسية</span>':'')+(base&&!own?'<span class="tyc">قراءة بس</span>':'')+'</div>';
     h+='<div class="gh" style="margin-top:6px"><span class="wkb">'+(ss.length?ss.length+(ss.length<=10?' حصص':' حصة')+' أسبوعيًا':'من غير حصص')+'</span></div>';
     if(ss.length)h+='<div class="sch">'+ss.map(sessRow).join('')+'</div>';
     else h+='<div class="nosess">'+(SCH_MAP[name]?'<span style="white-space:pre-wrap">'+esc(SCH_MAP[name])+'</span><br>':'')+'الحضور مفتوح في أي وقت لحد ما تحدد الحصص.</div>';
@@ -1325,26 +1461,89 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       if(c.a!==name&&c.b!==name)return;
       h+='<div class="cfl"><span>⚠</span><span>تداخل مع "'+esc(c.a===name?c.b:c.a)+'" يوم '+esc(c.dayAr)+' في '+esc(c.loc)+' ('+esc(c.a===name?c.at:c.bt)+' و '+esc(c.a===name?c.bt:c.at)+').</span></div>';
     });
-    h+='<div class="acts">'+(own?'<button type="button" data-gs="'+esc(name)+'">'+(ss.length?'تعديل الحصص':'حدد الحصص')+'</button>':'');
+    h+='<div class="acts">';
+    if(canSess)h+='<button type="button" data-gs="'+esc(name)+'">'+(ss.length?'تعديل الحصص':'حدد الحصص')+'</button>';
     if(gType(name)==='online')h+='<button type="button" data-gq="'+esc(name)+'">كود الأونلاين وQR</button>';
-    if(opt.custom&&own)h+='<button type="button" data-gyr="'+esc(name)+'">'+(gYear(name)?'غيّر السنة':'حدد السنة')+'</button>';
-    if(opt.custom&&own)h+='<button type="button" data-gy="'+esc(name)+'">'+(gType(name)==='online'?'حوّلها سنتر':'حوّلها أونلاين')+'</button>';
-    if(opt.custom){
+    if(!base&&own)h+='<button type="button" data-gyr="'+esc(name)+'">'+(gYear(name)?'غيّر السنة':'حدد السنة')+'</button>';
+    if(!base&&own)h+='<button type="button" data-gy="'+esc(name)+'">'+(gType(name)==='online'?'حوّلها سنتر':'حوّلها أونلاين')+'</button>';
+    if(!base){
       h+='<button type="button" data-gr="'+esc(name)+'">تغيير الاسم</button>';
+      h+='<button type="button" data-gt="'+esc(name)+'">'+(opt.active?'إخفاء':'إظهار')+'</button>';
+      h+='<button type="button" class="a" data-gd="'+esc(name)+'">حذف</button>';
+    }else if(own){
       h+='<button type="button" data-gt="'+esc(name)+'">'+(opt.active?'إخفاء':'إظهار')+'</button>';
       h+='<button type="button" class="a" data-gd="'+esc(name)+'">حذف</button>';
     }
     return h+'</div></div>';
   }
+  var CTRS=[];
+  function allCtrs(){
+    var seen={},out=[];
+    CTRS.forEach(function(c){if(c&&!seen[c]){seen[c]=1;out.push(c)}});
+    Object.keys(SES.groups).forEach(function(g){(SES.groups[g]||[]).forEach(function(x){var l=String(x.loc||'').trim();if(l&&!seen[l]){seen[l]=1;out.push(l)}})});
+    return out;
+  }
+  function ctrGroups(onl){
+    var seen={},list=[];
+    CG_LIST.forEach(function(g){if(!seen[g.name]){seen[g.name]=1;list.push(g)}});
+    GROUPS.forEach(function(n){if(!seen[n]){seen[n]=1;list.push({name:n,active:true,kind:'base'})}});
+    return list.filter(function(g){return g.active&&(gType(g.name)==='online')===!!onl});
+  }
+  function renderCtrSched(){
+    var box=$('ctrSched');if(!box)return;
+    var own=isOwner(),ctrs=allCtrs(),grps=ctrGroups(false),onl=ctrGroups(true),h='';
+    if(!ctrs.length)h+='<div class="hint">لسه مفيش سناتر. أضف أول سنتر من كارت "السناتر" تحت'+(own?'':' (للمالك)')+' وهيظهر هنا بكل المجموعات.</div>';
+    ctrs.forEach(function(c){
+      var tot=0;
+      grps.forEach(function(g){(SES.groups[g.name]||[]).forEach(function(x){if((x.loc||'')===c)tot++})});
+      h+='<div class="ctrS"><div class="ch"><b>📍 '+esc(c)+'</b><span class="cnt">'+tot+(tot<=10?' حصص':' حصة')+'</span></div>';
+      grps.forEach(function(g){
+        var ss=(SES.groups[g.name]||[]).filter(function(x){return (x.loc||'')===c});
+        var shr=(SES.groups[g.name]||[]).filter(function(x){return !x.loc});
+        var can=own||g.kind!=='base';
+        h+='<div class="gr"><div class="gi"><b>'+esc(g.name)+' <span class="tyc">'+(g.kind==='base'?'أساسية':'خاصة')+'</span></b><small>';
+        if(ss.length)h+=ss.map(function(x){return '<span class="wkb">'+DAYS[x.day]+' '+hmAr(x.start)+' - '+hmAr(x.end)+'</span>'}).join('');
+        else h+='مفيش حصص في السنتر ده';
+        h+=shr.map(function(x){return '<span class="wkb all">'+DAYS[x.day]+' '+hmAr(x.start)+' - '+hmAr(x.end)+' · كل السناتر</span>'}).join('');
+        h+='</small></div>';
+        if(can)h+='<button type="button" class="gb'+(ss.length||shr.length?' p':'')+'" data-csg="'+esc(g.name)+'" data-csl="'+esc(c)+'">'+(ss.length||shr.length?'المواعيد':'حدد الحصص')+'</button>';
+        h+='</div>';
+      });
+      h+='</div>';
+    });
+    if(onl.length){
+      h+='<div class="ctrS"><div class="ch"><b>💻 أونلاين</b></div>';
+      onl.forEach(function(g){
+        var ss=SES.groups[g.name]||[],can=own||g.kind!=='base';
+        h+='<div class="gr"><div class="gi"><b>'+esc(g.name)+' <span class="tyc">'+(g.kind==='base'?'أساسية':'خاصة')+'</span></b><small>';
+        if(ss.length)h+=ss.map(function(x){return '<span class="wkb">'+DAYS[x.day]+' '+hmAr(x.start)+' - '+hmAr(x.end)+'</span>'}).join('');
+        else h+='مفيش حصص';
+        h+='</small></div>';
+        if(can)h+='<button type="button" class="gb'+(ss.length?' p':'')+'" data-csg="'+esc(g.name)+'" data-csl="">'+(ss.length?'المواعيد':'حدد الحصص')+'</button>';
+        h+='</div>';
+      });
+      h+='</div>';
+    }
+    if(own)h+='<button type="button" class="adds" id="ctrAddGo">+ أضف سنتر</button>';
+    box.innerHTML=h;
+  }
   function renderGrpAdmin(){
-    var h='<div class="hint" style="margin:0 0 6px">المجموعات الأساسية:</div><div class="fm">';
-    h+=GROUPS.map(function(g){return grpCard(g,{})}).join('');
+    try{renderCtrSched()}catch(e){}
+    var own=isOwner(),bases=[],specials=[],seen={};
+    CG_LIST.forEach(function(g){
+      if(seen[g.name])return;seen[g.name]=1;
+      if(g.kind==='base')bases.push(g);else specials.push(g);
+    });
+    GROUPS.forEach(function(n){if(!seen[n])bases.push({name:n,active:true,kind:'base'})});
+    var h='<div class="hint" style="margin:0 0 6px">المجموعات الأساسية'+(own?'':' (إدارتها للمالك — حصصها قراءة بس للمشرفين)')+':</div><div class="fm">';
+    h+=bases.map(function(g){return grpCard(g.name,{base:true,active:g.active,chip:g.active?'':'<span class="abs big">مخفية</span>'})}).join('');
     h+='</div><div class="hint" style="margin:10px 0 6px">المجموعات الخاصة:</div>';
-    if(!CG_LIST.length)h+='<div class="hint">مفيش مجموعات خاصة. دوس "+ مجموعة خاصة" وهتظهر في صفحة الحجز على طول.</div>';
-    else h+='<div class="fm">'+CG_LIST.map(function(g){
+    if(!specials.length)h+='<div class="hint">مفيش مجموعات خاصة. دوس "'+(own?'+ مجموعة جديدة':'+ مجموعة خاصة')+'" وهتظهر في صفحة الحجز على طول.</div>';
+    else h+='<div class="fm">'+specials.map(function(g){
       return grpCard(g.name,{custom:true,active:g.active,chip:'<span class="abs'+(g.active?'':' big')+'">'+(g.active?'ظاهرة':'مخفية')+'</span>'});
     }).join('')+'</div>';
     $('cgList').innerHTML=h;
+    try{$('cgNew').textContent=own?'+ مجموعة جديدة':'+ مجموعة خاصة'}catch(e){}
   }
   // ======== شريط حصص النهارده (تاب الحضور) ========
   function renderTodayBar(){
@@ -1392,32 +1591,40 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   // ======== محرر الحصص (للمالك) ========
   var ED=null;
   function edDraw(){
-    var h='<div class="grab"></div><h3>حصص '+esc(ED.group)+'</h3><div class="hint" style="margin:2px 0 0">الطالب بيتسجل له حضور في الحصص دي بس.</div>';
+    var sc=ED.loc||null;
+    var h='<div class="grab"></div><h3>حصص '+esc(ED.group)+(sc?' — 📍 '+esc(sc):'')+'</h3><div class="hint" style="margin:2px 0 0">'+(sc?'المواعيد دي خاصة بالسنتر ده. السناتر التانية بتتعدل من مكانها، والطالب بيشوف مواعيد سنتره بس.':'الطالب بيتسجل له حضور في الحصص دي بس.')+'</div>';
     h+='<div class="stp"><span>عدد الحصص في الأسبوع</span><span class="ctl"><button type="button" data-ed="minus">−</button><b>'+ED.rows.length+'</b><button type="button" data-ed="plus">+</button></span></div>';
     ED.rows.forEach(function(r,i){
       h+='<div class="se"><div class="top"><span>الحصة '+(i+1)+'</span><button type="button" data-ed="del" data-i="'+i+'" aria-label="حذف">✕</button></div><div class="days">'+
         DAY_ORD.map(function(d){return '<button type="button" data-ed="day" data-i="'+i+'" data-d="'+d+'" class="'+(r.day===d?'on':'')+'">'+DAYS[d]+'</button>'}).join('')+'</div>'+
         '<div class="tms"><div><label>من</label><input type="time" data-ed="st" data-i="'+i+'" value="'+esc(r.start)+'"></div>'+
         '<div><label>إلى</label><input type="time" data-ed="en" data-i="'+i+'" value="'+esc(r.end)+'"></div>'+
-        '<div><label>السنتر</label><input list="edCtr" data-ed="lc" data-i="'+i+'" value="'+esc(r.loc||'')+'" placeholder="اختياري"></div></div>'+
+        (sc?'<div><label>السنتر</label><div class="inh" style="margin-top:8px">'+(r.loc?'📍 '+esc(r.loc):'كل السناتر')+'</div></div>':'<div><label>السنتر</label><input list="edCtr" data-ed="lc" data-i="'+i+'" value="'+esc(r.loc||'')+'" placeholder="اختياري"></div>')+'</div>'+
         '<div class="tm2"><div><label>يفتح قبل (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="720" data-ed="sb" data-i="'+i+'" value="'+esc(r.before)+'" placeholder="'+edInhB()+'" class="'+(r.before!==''?'chg':'')+'"></div>'+
         '<div><label>يقفل بعد (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="720" data-ed="sa" data-i="'+i+'" value="'+esc(r.after)+'" placeholder="'+edInhA()+'" class="'+(r.after!==''?'chg':'')+'"></div></div>'+
         (r.before!==''||r.after!==''?'<div class="inh">خاص بالحصة دي: بيغلب إعداد المجموعة والعام.</div>':'')+'</div>';
     });
     h+='<datalist id="edCtr">'+(ED.ctrs||[]).map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist>';
     if(ED.rows.length<14)h+='<button type="button" class="adds" data-ed="plus">+ أضف حصة</button>';
-    h+='<div class="gov"><b>سماح المجموعة دي</b><div class="hint">سيبها فاضية عشان تاخد الإعداد العام ('+SES.before+' قبل / '+SES.after+' بعد). أي حصة ليها سماح خاص بتغلب ده.</div><div class="tm2"><div><label>يفتح قبل (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="720" data-ed="gb" value="'+esc(ED.gb)+'" placeholder="'+SES.before+' · عام" class="'+(ED.gb!==''?'chg':'')+'"></div><div><label>يقفل بعد (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="720" data-ed="ga" value="'+esc(ED.ga)+'" placeholder="'+SES.after+' · عام" class="'+(ED.ga!==''?'chg':'')+'"></div></div></div><div class="inh" style="text-align:center">الترتيب: الحصة ثم المجموعة ثم العام ثم الجاهز ('+(SES.defB==null?15:SES.defB)+'/'+(SES.defA==null?30:SES.defA)+')</div>';
+    if(sc)h+='<div class="inh" style="margin-top:8px;text-align:center">سماح الفتح والقفل على مستوى المجموعة بيتعدل من زرار "تعديل الحصص" على كارت المجموعة تحت.</div>';
+    if(!sc)h+='<div class="gov"><b>سماح المجموعة دي</b><div class="hint">سيبها فاضية عشان تاخد الإعداد العام ('+SES.before+' قبل / '+SES.after+' بعد). أي حصة ليها سماح خاص بتغلب ده.</div><div class="tm2"><div><label>يفتح قبل (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="720" data-ed="gb" value="'+esc(ED.gb)+'" placeholder="'+SES.before+' · عام" class="'+(ED.gb!==''?'chg':'')+'"></div><div><label>يقفل بعد (دقيقة)</label><input type="number" inputmode="numeric" min="0" max="720" data-ed="ga" value="'+esc(ED.ga)+'" placeholder="'+SES.after+' · عام" class="'+(ED.ga!==''?'chg':'')+'"></div></div></div><div class="inh" style="text-align:center">الترتيب: الحصة ثم المجموعة ثم العام ثم الجاهز ('+(SES.defB==null?15:SES.defB)+'/'+(SES.defA==null?30:SES.defA)+')</div>';
     h+='<div class="msgbox" id="edMsg"></div><div class="act2"><button type="button" data-ed="cancel">إلغاء</button><button type="button" class="go" data-ed="save">حفظ</button></div>';
     $('sesBox').innerHTML=h;
   }
   function edInhB(){return ED&&ED.gb!==''?(ED.gb+' · مجموعة'):(SES.before+' · عام')}
   function edInhA(){return ED&&ED.ga!==''?(ED.ga+' · مجموعة'):(SES.after+' · عام')}
-  function edOpen(name){
-    NG=null;ED={group:name,rows:(SES.groups[name]||[]).map(function(x){return {day:x.day,start:x.start,end:x.end,loc:x.loc||'',before:x.before==null?'':x.before,after:x.after==null?'':x.after,eb:x.eb,ea:x.ea}}),ctrs:[],gb:((SES.gcfg||{})[name]||{}).before==null?'':SES.gcfg[name].before,ga:((SES.gcfg||{})[name]||{}).after==null?'':SES.gcfg[name].after};
+  function edOpen(name,scope){
+    NG=null;var sc=scope||null;
+    ED={group:name,loc:sc,rows:(SES.groups[name]||[]).filter(function(x){return !sc||(!x.loc||x.loc===sc)}).map(function(x){return {day:x.day,start:x.start,end:x.end,loc:x.loc||'',before:x.before==null?'':x.before,after:x.after==null?'':x.after,eb:x.eb,ea:x.ea}}),ctrs:[],gb:((SES.gcfg||{})[name]||{}).before==null?'':SES.gcfg[name].before,ga:((SES.gcfg||{})[name]||{}).after==null?'':SES.gcfg[name].after};
     edDraw();$('sesOv').hidden=false;
     post({action:'centerList',pin:PIN}).then(function(j){if(j&&j.ok&&ED){ED.ctrs=(j.list||[]).map(function(c){return c.name});var dl=document.getElementById('edCtr');if(dl)dl.innerHTML=ED.ctrs.map(function(c){return '<option value="'+esc(c)+'">'}).join('')}}).catch(function(){});
   }
   $('sesOv').addEventListener('click',function(e){if(e.target===this){this.hidden=true;ED=null;NG=null}});
+  $('ctrSched').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='ctrAddGo'){var c=$('ctrCard');if(c&&!c.hidden){c.scrollIntoView({behavior:'smooth'});try{$('ctrName').focus()}catch(x){}}return}
+    if(b.dataset.csg!==undefined){edOpen(b.dataset.csg,b.dataset.csl||null)}
+  });
   $('sesBox').addEventListener('input',function(e){
     var t=e.target,k=t.dataset.ed;if(!ED||!k)return;
     if(k==='gb'){ED.gb=t.value.trim();t.classList.toggle('chg',t.value!=='');return}
@@ -1430,7 +1637,7 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   $('sesBox').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||!ED)return;var k=b.dataset.ed;if(!k)return;
     if(k==='cancel'){$('sesOv').hidden=true;ED=null;return}
-    if(k==='plus'){if(ED.rows.length<14){var l=ED.rows[ED.rows.length-1];ED.rows.push({day:l?l.day:6,start:l?l.start:'17:00',end:l?l.end:'18:30',loc:l?l.loc:'',before:'',after:''})}edDraw();return}
+    if(k==='plus'){if(ED.rows.length<14){var l=ED.rows[ED.rows.length-1];ED.rows.push({day:l?l.day:6,start:l?l.start:'17:00',end:l?l.end:'18:30',loc:ED.loc||(l?l.loc:''),before:'',after:''})}edDraw();return}
     if(k==='minus'){ED.rows.pop();edDraw();return}
     if(k==='del'){ED.rows.splice(+b.dataset.i,1);edDraw();return}
     if(k==='day'){ED.rows[+b.dataset.i].day=+b.dataset.d;edDraw();return}
@@ -1438,9 +1645,10 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       for(var i=0;i<ED.rows.length;i++){var r=ED.rows[i];
         if(!r.start||!r.end){msg('edMsg','bad','الحصة '+(i+1)+': اكتب وقت البداية والنهاية.');return}
         if(toM(r.end)<=toM(r.start)){msg('edMsg','bad','الحصة '+(i+1)+': وقت النهاية لازم يكون بعد البداية.');return}}
-      if(!ED.rows.length&&!confirm('مفيش حصص: الحضور هيبقى مفتوح في أي وقت للمجموعة دي. تكمل؟'))return;
+      var sc=ED.loc||null;
+      if(!ED.rows.length&&!confirm(sc?('مفيش حصص: الحضور هيبقى مفتوح في أي وقت للمجموعة دي في '+sc+'. تكمل؟'):'مفيش حصص: الحضور هيبقى مفتوح في أي وقت للمجموعة دي. تكمل؟'))return;
       b.disabled=true;
-      post({action:'sessionsSet',pin:PIN,group:ED.group,sessions:ED.rows.map(function(r){return {day:r.day,start:r.start,end:r.end,loc:r.loc,before:r.before,after:r.after}}),gSet:true,gBefore:ED.gb,gAfter:ED.ga}).then(function(j){
+      post({action:sc?'sessionsSetCenter':'sessionsSet',pin:PIN,group:ED.group,loc:sc||'',sessions:ED.rows.map(function(r){return {day:r.day,start:r.start,end:r.end,loc:r.loc,before:r.before,after:r.after}}),gSet:!sc,gBefore:ED.gb,gAfter:ED.ga}).then(function(j){
         if(j&&j.ok){
           $('sesOv').hidden=true;ED=null;
           var m=esc(j.message||'تم');
@@ -1478,7 +1686,11 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
   });
   var NG=null;
   function ngDraw(){
-    $('sesBox').innerHTML='<div class="grab"></div><h3>مجموعة خاصة جديدة</h3><div class="hint" style="margin:2px 0 8px">هتظهر في صفحة الحجز بمجرد إنشائها.</div>'+
+    var own=isOwner();
+    $('sesBox').innerHTML='<div class="grab"></div><h3>مجموعة '+(NG.kind==='base'?'أساسية':'خاصة')+' جديدة</h3><div class="hint" style="margin:2px 0 8px">هتظهر في صفحة الحجز بمجرد إنشائها.</div>'+
+      (own?'<div class="hint" style="margin:0 0 4px">فئة المجموعة</div>'+
+      '<div class="tys"><button type="button" data-ng="kd" data-v="special" class="'+(NG.kind!=='base'?'on':'')+'">خاصة</button><button type="button" data-ng="kd" data-v="base" class="'+(NG.kind==='base'?'on':'')+'">أساسية</button></div>'+
+      '<div class="hint" style="margin:6px 0 0">'+(NG.kind==='base'?'الأساسية: انت بس اللي تعدّلها أو تحذفها، وحذفها ممنوع لو فيها طلاب أو حصص.':'الخاصة: أي مشرف يقدر يعدّلها أو يحذفها.')+'</div>':'<div class="hint" style="margin:0 0 6px">المجموعات الأساسية للمالك بس — دي هتتعمل كمجموعة خاصة.</div>')+
       '<div class="fm" style="margin:0"><label>اسم المجموعة</label><input id="ngName" autocomplete="off" value="'+esc(NG.name)+'"></div>'+
       '<div class="hint" style="margin:10px 0 4px">نوع المجموعة</div>'+
       '<div class="tys"><button type="button" data-ng="ty" data-v="center" class="'+(NG.type==='center'?'on':'')+'">🏢 سنتر</button><button type="button" data-ng="ty" data-v="online" class="'+(NG.type==='online'?'on':'')+'">💻 أونلاين</button></div>'+
@@ -1488,19 +1700,20 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
       '<div class="hint" style="margin:6px 0 0">هتظهر في صفحة الحجز للطلبة اللي في السنة دي ونوع الحضور ده بس.</div>'+
       '<div class="msgbox" id="ngMsg"></div><div class="act2"><button type="button" data-ng="cancel">إلغاء</button><button type="button" class="go" data-ng="go">إنشاء</button></div>';
   }
-  $('cgNew').addEventListener('click',function(){NG={name:'',type:'center',year:0};ED=null;ngDraw();$('sesOv').hidden=false});
+  $('cgNew').addEventListener('click',function(){NG={name:'',type:'center',year:0,kind:'special'};ED=null;ngDraw();$('sesOv').hidden=false});
   $('sesBox').addEventListener('input',function(e){if(NG&&e.target.id==='ngName')NG.name=e.target.value});
   $('sesBox').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||!NG||!b.dataset.ng)return;var k=b.dataset.ng;
     if(k==='cancel'){$('sesOv').hidden=true;NG=null;return}
     if(k==='ty'){NG.type=b.dataset.v;ngDraw();return}
+    if(k==='kd'){NG.kind=b.dataset.v;ngDraw();return}
     if(k==='yr'){NG.year=+b.dataset.v;ngDraw();return}
     if(k==='go'){
       var nm=String(NG.name||'').replace(/\s+/g,' ').trim();
       if(nm.length<2){msg('ngMsg','bad','اكتب اسم المجموعة.');return}
       if(!NG.year){msg('ngMsg','bad','اختار السنة الدراسية للمجموعة.');return}
       b.disabled=true;
-      post({action:'groupCreate',pin:PIN,name:nm,type:NG.type,year:NG.year}).then(function(j){
+      post({action:'groupCreate',pin:PIN,name:nm,type:NG.type,year:NG.year,kind:NG.kind}).then(function(j){
         if(j&&j.ok){$('sesOv').hidden=true;NG=null;msg('cgMsg','ok',esc(j.message));loadCg();return}
         b.disabled=false;if(authFail(j))return;msg('ngMsg','bad',esc((j&&j.message)||'تعذّر الإنشاء.'));
       }).catch(function(){b.disabled=false;msg('ngMsg','bad','تعذّر الاتصال بالسيرفر.')});

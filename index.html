@@ -638,20 +638,27 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     askChoice(['<b>أي سنتر</b>؟'],LOCS.map(function(l){return {t:l,v:l}}),function(v){S.loc=v;save();stepGrp()});
   }
   // المجموعات الخاصة المتاحة للطالب: نفس سنته ونفس نوع حجزه (المجموعة اللي مالهاش سنة متحددة بتفضل متاحة)
+  function isStdNm(n){return /^(أولى|تانية|تالتة) ثانوي (سنتر|أونلاين)$/.test(n)}
   function pubGroupsFor(){
     var yk=(groupFor(S.year,'سنتر')||'').replace(/ سنتر$/,''),ty=(S.bk==='اونلاين')?'online':'center';
-    if(!GROUPS_ITEMS.length)return GROUPS_PUB.slice();
-    return GROUPS_ITEMS.filter(function(g){return (!g.type||g.type===ty)&&(!g.year||!yk||g.year===yk)}).map(function(g){return g.name});
+    if(!GROUPS_ITEMS.length)return GROUPS_PUB.filter(function(n){return !isStdNm(n)});
+    return GROUPS_ITEMS.filter(function(g){return !isStdNm(g.name)&&(!g.type||g.type===ty)&&(!g.year||!yk||g.year===yk)}).map(function(g){return g.name});
+  }
+  function locN(x){return String(x||'').replace(/^سنتر\s*/,'').trim()}
+  // حصص سنتر الطالب بس (الحصة اللي من غير سنتر معناها "كل السناتر")
+  function sessForMe(g){
+    var it=(SCHED_ITEMS[g]||[]).slice();
+    if(S.bk!=='اونلاين'&&S.loc)it=it.filter(function(s){return !s.loc||locN(s.loc)===locN(S.loc)});
+    it.sort(function(a,b){return (DAY_ORD_.indexOf(a.day)-DAY_ORD_.indexOf(b.day))||((a.start||'')<(b.start||'')?-1:1)});
+    return it;
   }
   function sessLine(g){
-    var it=(SCHED_ITEMS[g]||[]).slice();
+    var it=sessForMe(g);
     if(!it.length)return (SCHED[g]||'').replace(/\s*\n\s*/g,' · ');
-    it.sort(function(a,b){return (DAY_ORD_.indexOf(a.day)-DAY_ORD_.indexOf(b.day))||((a.start||'')<(b.start||'')?-1:1)});
     return it.map(function(s){return DAY_AR_[s.day]+' '+hmArC(s.start)+(s.loc?' ('+s.loc+')':'')}).join(' · ');
   }
   function schedBlocks(g){
-    var it=(SCHED_ITEMS[g]||[]).slice();if(!it.length)return '';
-    it.sort(function(a,b){return (DAY_ORD_.indexOf(a.day)-DAY_ORD_.indexOf(b.day))||((a.start||'')<(b.start||'')?-1:1)});
+    var it=sessForMe(g);if(!it.length)return '';
     var byL={},ord=[];it.forEach(function(s){var k=s.loc||'';if(!byL[k]){byL[k]=[];ord.push(k)}byL[k].push(s)});
     return ord.map(function(k){
       var lines=byL[k].map(function(s){return esc(DAY_AR_[s.day])+' '+hmArC(s.start)+' - '+hmArC(s.end)});
@@ -667,8 +674,9 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
         av.map(function(g){return {t:g,s:sessLine(g),v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
         function(v){S.grp=v;S.grpSet=true;save();stepMonth()});
     };
-    if(blocks)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',blocks],next);
-    else if(sc)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',esc(sc).replace(/\n/g,'<br>')],next);
+    var hd='<b>مواعيد مجموعتك'+(S.bk==='سنتر'&&S.loc?' في سنتر '+esc(S.loc):'')+'</b> ('+esc(dg)+'):';
+    if(blocks)say([hd,blocks],next);
+    else if(sc)say([hd,esc(sc).replace(/\n/g,'<br>')],next);
     else next();
   }
   function stepMonth(){
