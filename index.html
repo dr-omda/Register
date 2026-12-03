@@ -458,11 +458,13 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   var YEARS=[{v:'الصف الأول الثانوي',s:'علوم متكاملة'},{v:'الصف الثاني الثانوي',s:'كيمياء'},{v:'الصف الثالث الثانوي',s:'كيمياء · ثانوية عامة'}];
   var EDUS=['أزهر','عام بكالوريا','أزهر بكالوريا'];
   var LOCS=['الشبانات','العلاقمة','غزالة','البلد'];
-  var SCHED={};
+  var SCHED={},SCHED_ITEMS={};
+  var DAY_ORD_=[6,0,1,2,3,4,5],DAY_AR_=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  function hmArC(s){var p=String(s||'').split(':'),h=+p[0],m=p[1]||'00',ap=h>=12?'م':'ص';h=h%12;if(h===0)h=12;return h+':'+m+' '+ap}
   // السناتر ومواعيد المجموعات بتتظبط من اتند، والصفحة بتقراها من السيرفر لوحدها
   try{
     post({action:'centerList'}).then(function(j){if(j&&j.ok&&j.list&&j.list.length)LOCS=j.list}).catch(function(){});
-    post({action:'scheduleList'}).then(function(j){if(j&&j.ok&&j.list)SCHED=j.list}).catch(function(){});
+    post({action:'scheduleList'}).then(function(j){if(j&&j.ok&&j.list){SCHED=j.list;SCHED_ITEMS=j.items||{}}}).catch(function(){});
   }catch(e){}
   var GOVS=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','الغربية','المنوفية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
   function subjectFor(year){return year===YEARS[0].v?'العلوم المتكاملة':'الكيمياء'}
@@ -641,16 +643,32 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
     if(!GROUPS_ITEMS.length)return GROUPS_PUB.slice();
     return GROUPS_ITEMS.filter(function(g){return (!g.type||g.type===ty)&&(!g.year||!yk||g.year===yk)}).map(function(g){return g.name});
   }
+  function sessLine(g){
+    var it=(SCHED_ITEMS[g]||[]).slice();
+    if(!it.length)return (SCHED[g]||'').replace(/\s*\n\s*/g,' · ');
+    it.sort(function(a,b){return (DAY_ORD_.indexOf(a.day)-DAY_ORD_.indexOf(b.day))||((a.start||'')<(b.start||'')?-1:1)});
+    return it.map(function(s){return DAY_AR_[s.day]+' '+hmArC(s.start)+(s.loc?' ('+s.loc+')':'')}).join(' · ');
+  }
+  function schedBlocks(g){
+    var it=(SCHED_ITEMS[g]||[]).slice();if(!it.length)return '';
+    it.sort(function(a,b){return (DAY_ORD_.indexOf(a.day)-DAY_ORD_.indexOf(b.day))||((a.start||'')<(b.start||'')?-1:1)});
+    var byL={},ord=[];it.forEach(function(s){var k=s.loc||'';if(!byL[k]){byL[k]=[];ord.push(k)}byL[k].push(s)});
+    return ord.map(function(k){
+      var lines=byL[k].map(function(s){return esc(DAY_AR_[s.day])+' '+hmArC(s.start)+' - '+hmArC(s.end)});
+      return k?('<b>🏢 سنتر '+esc(k)+'</b><br>'+lines.join('<br>')):lines.join('<br>');
+    }).join('<br><br>');
+  }
   function stepGrp(){
-    var dg=groupFor(S.year,S.bk),sc=SCHED[dg]||'';
+    var dg=groupFor(S.year,S.bk),blocks=schedBlocks(dg),sc=SCHED[dg]||'';
     var next=function(){
       var av=pubGroupsFor();
       if(!av.length){S.grp='';S.grpSet=true;save();stepMonth();return}
       askChoice(['فيه <b>مجموعات خاصة</b> متاحة لسنتك.','عايز تحجز في واحدة منها؟ (اختياري)'],
-        av.map(function(g){return {t:g,s:SCHED[g]||'',v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
+        av.map(function(g){return {t:g,s:sessLine(g),v:g}}).concat([{t:'كمّل عادي',s:'من غير مجموعة خاصة',v:''}]),
         function(v){S.grp=v;S.grpSet=true;save();stepMonth()});
     };
-    if(sc)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',esc(sc).replace(/\n/g,'<br>')],next);
+    if(blocks)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',blocks],next);
+    else if(sc)say(['<b>مواعيد مجموعتك</b> ('+esc(dg)+'):',esc(sc).replace(/\n/g,'<br>')],next);
     else next();
   }
   function stepMonth(){
