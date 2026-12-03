@@ -125,6 +125,22 @@ html.dark .wa-chat{background-image:radial-gradient(circle at 22% 28%,rgba(255,2
 html.dark .tk-state.pend{background:rgba(180,83,9,.18);color:#fbbf24;border-color:rgba(251,191,36,.3)}
 html.dark .tk-state.ok{background:rgba(0,168,132,.18);color:#4ade80;border-color:rgba(74,222,128,.3)}
 
+/* ======== التذكرة: المواعيد وكود الحضور ======== */
+.tk-sess{background:rgba(0,168,132,.08);border:1px solid rgba(0,168,132,.3);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.tk-sess .t{font-size:.78rem;font-weight:800;color:var(--acc);margin-bottom:3px}
+.tk-sess .l{font-size:.9rem;font-weight:700;line-height:1.9}
+.bk-sess{margin:10px 0 0;padding:8px 12px;border:1px solid rgba(4,35,53,.14);border-radius:12px;background:#fffdf8}
+.bk-sess .t{font-size:.78rem;font-weight:800;color:var(--navy);margin-bottom:3px}
+.bk-sess .l{font-size:.88rem;font-weight:700;color:#0b2231;line-height:1.9}
+.bk-ath{display:block;font-size:9px;color:#a9c3cf;font-weight:600;margin-top:5px;line-height:1.5}
+.bk-lg .bk-sess{margin:14px 26px 0;padding:16px 22px;border-radius:18px}
+.bk-lg .bk-sess .t{font-size:16px}
+.bk-lg .bk-sess .l{font-size:17px}
+.bk-lg .bk-ath{font-size:14px;margin-top:8px}
+.p-sess{margin-top:22px;border:1.5px solid #e2e8f0;border-radius:18px;padding:16px 22px;background:#fbfdff}
+.p-sess small{display:block;font-size:14px;color:#5d6b82;font-weight:700;margin-bottom:6px}
+.p-sess .pl{font-size:17px;font-weight:700;color:#0b2231;line-height:2}
+
 /* ============ شريط الكتابة ============ */
 .wa-bar{flex:none;position:relative;display:flex;align-items:flex-end;gap:7px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar)}
 .wa-bar .round{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
@@ -342,6 +358,24 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
 #intro .skip{color:#0b2545;border-color:rgba(11,37,69,.6)}
 #intro .sub{color:#0b2545}
 #intro .ring,#intro .pic{border-color:#0b2545}
+
+/* ======== تحسينات الشكل (c14) ======== */
+.opts button{transition:transform .12s,box-shadow .15s,background .15s,border-color .15s}
+.opts button:active{transform:scale(.965)}
+.opts button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.b{transition:box-shadow .2s}
+.day{letter-spacing:.3px}
+.hero-t{font-size:clamp(1.35rem,6.4vw,1.65rem)}
+.tk-head{background:linear-gradient(135deg,rgba(61,220,151,.22),rgba(61,220,151,.08))}
+html.dark .tk-head{background:linear-gradient(135deg,rgba(61,220,151,.16),rgba(61,220,151,.05))}
+.tk-id code{letter-spacing:2.5px}
+.sum .r b{line-height:1.5}
+.wa-send{transition:transform .12s,box-shadow .15s;box-shadow:0 4px 12px -6px rgba(11,37,69,.55)}
+.wa-send:active{transform:scale(.9)}
+.wa-chat::-webkit-scrollbar{width:5px}
+.wa-chat::-webkit-scrollbar-thumb{background:rgba(11,37,69,.18);border-radius:99px}
+html.dark .wa-chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14)}
+button{cursor:pointer}
 </style>
 </head>
 <body>
@@ -457,13 +491,13 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   // ======== القوائم ========
   var YEARS=[{v:'الصف الأول الثانوي',s:'علوم متكاملة'},{v:'الصف الثاني الثانوي',s:'كيمياء'},{v:'الصف الثالث الثانوي',s:'كيمياء · ثانوية عامة'}];
   var EDUS=['أزهر','عام بكالوريا','أزهر بكالوريا'];
-  var LOCS=['الشبانات','العلاقمة','غزالة','البلد'];
+  var LOCS=['الشبانات','العلاقمة','غزالة','البلد'],CTR_ITEMS=[];
   var SCHED={},SCHED_ITEMS={};
   var DAY_ORD_=[6,0,1,2,3,4,5],DAY_AR_=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   function hmArC(s){var p=String(s||'').split(':'),h=+p[0],m=p[1]||'00',ap=h>=12?'م':'ص';h=h%12;if(h===0)h=12;return h+':'+m+' '+ap}
   // السناتر ومواعيد المجموعات بتتظبط من اتند، والصفحة بتقراها من السيرفر لوحدها
   try{
-    post({action:'centerList'}).then(function(j){if(j&&j.ok&&j.list&&j.list.length)LOCS=j.list}).catch(function(){});
+    post({action:'centerList'}).then(function(j){if(j&&j.ok){if(j.list&&j.list.length)LOCS=j.list;if(j.items)CTR_ITEMS=j.items}}).catch(function(){});
     post({action:'scheduleList'}).then(function(j){if(j&&j.ok&&j.list){SCHED=j.list;SCHED_ITEMS=j.items||{}}}).catch(function(){});
   }catch(e){}
   var GOVS=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','الغربية','المنوفية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
@@ -641,10 +675,26 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   function isStdNm(n){return /^(أولى|تانية|تالتة) ثانوي (سنتر|أونلاين)$/.test(n)}
   function pubGroupsFor(){
     var yk=(groupFor(S.year,'سنتر')||'').replace(/ سنتر$/,''),ty=(S.bk==='اونلاين')?'online':'center';
-    if(!GROUPS_ITEMS.length)return GROUPS_PUB.filter(function(n){return !isStdNm(n)});
-    return GROUPS_ITEMS.filter(function(g){return !isStdNm(g.name)&&(!g.type||g.type===ty)&&(!g.year||!yk||g.year===yk)}).map(function(g){return g.name});
+    var cg=(S.bk!=='اونلاين'&&S.loc)?ctrGroupsOf(S.loc):null;
+    var okCg=function(n){return !cg||cg.indexOf(n)>-1};
+    if(!GROUPS_ITEMS.length)return GROUPS_PUB.filter(function(n){return !isStdNm(n)&&okCg(n)});
+    return GROUPS_ITEMS.filter(function(g){return !isStdNm(g.name)&&(!g.type||g.type===ty)&&(!g.year||!yk||g.year===yk)&&okCg(g.name)}).map(function(g){return g.name});
   }
   function locN(x){return String(x||'').replace(/^سنتر\s*/,'').trim()}
+  // المجموعات المتاحة في سنتر (المالك بيتحكم فيها من اتند) — null يعني مفيش قايمة وصلت لسه
+  function ctrGroupsOf(loc){for(var i=0;i<CTR_ITEMS.length;i++){if(locN(CTR_ITEMS[i].name)===locN(loc))return CTR_ITEMS[i].groups||null}return null}
+  // حصص مجموعة حجز معين في سنتره (للتذكرة وصفحة التحقق)
+  function sessForRec(r){
+    var g=r.group||groupFor(r.year,(r.online?'اونلاين':'سنتر'));
+    var it=(SCHED_ITEMS[g]||[]).slice();
+    if(!r.online&&r.loc)it=it.filter(function(x){return !x.loc||locN(x.loc)===locN(r.loc)});
+    it.sort(function(a,b){return (DAY_ORD_.indexOf(a.day)-DAY_ORD_.indexOf(b.day))||((a.start||'')<(b.start||'')?-1:1)});
+    return it;
+  }
+  function sessHtmlFor(r){
+    var it=sessForRec(r);if(!it.length)return '';
+    return it.map(function(x){return esc(DAY_AR_[x.day])+' '+hmArC(x.start)+' - '+hmArC(x.end)}).join('<br>');
+  }
   // حصص سنتر الطالب بس (الحصة اللي من غير سنتر معناها "كل السناتر")
   function sessForMe(g){
     var it=(SCHED_ITEMS[g]||[]).slice();
@@ -667,6 +717,11 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   }
   function stepGrp(){
     var dg=groupFor(S.year,S.bk),blocks=schedBlocks(dg),sc=SCHED[dg]||'';
+    var cg=(S.bk!=='اونلاين'&&S.loc)?ctrGroupsOf(S.loc):null;
+    if(cg&&dg&&cg.indexOf(dg)<0){
+      say(['للأسف مجموعتك (<b>'+esc(dg)+'</b>) <b>مش متاحة في سنتر '+esc(S.loc)+'</b> دلوقتي.','تقدر تختار سنتر تاني أو تحجز أونلاين.'],function(){stepBk()});
+      return;
+    }
     var next=function(){
       var av=pubGroupsFor();
       if(!av.length){S.grp='';S.grpSet=true;save();stepMonth();return}
@@ -851,7 +906,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
       }
       return;
     }
-    rec={id:out.id,status:out.status,at:out.at,name:base.name,sub:base.sub,year:base.year,edu:base.edu,group:base.group,month:base.month,monthLabel:base.monthLabel,online:S.bk==='اونلاين',loc:base.loc};
+    rec={id:out.id,status:out.status,at:out.at,name:base.name,sub:base.sub,year:base.year,edu:base.edu,group:base.group,month:base.month,monthLabel:base.monthLabel,online:S.bk==='اونلاين',loc:base.loc,ph:base.ph,pp:base.pp,gov:base.gov};
     try{localStorage.setItem('chem-last-ticket',JSON.stringify(rec))}catch(e){}
     clearDraft();buzz([20,40,20]);
     ticket();
@@ -868,7 +923,10 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
   function bkRow(lab,val){return '<div class="bk-row"><span class="bk-lab">'+lab+'</span><span class="bk-val">'+esc(val||'-')+'</span></div>'}
   function bkCard(j,lg){
     var qr=qrUrl(j.id);
-    var grp=j.group||groupFor(j.year,(j.bk==='سنتر'?'سنتر':'اونلاين'));
+    var onl=(j.online!==undefined)?!!j.online:(j.bk!=='سنتر');
+    var loc=j.loc||'';
+    var grp=j.group||groupFor(j.year,(onl?'اونلاين':'سنتر'));
+    var sess=sessHtmlFor({group:grp,year:j.year,online:onl,loc:loc});
     return '<div class="bk'+(lg?' bk-lg':'')+'">'+
       '<div class="bk-top">'+
         '<div class="bk-head">'+
@@ -882,10 +940,15 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
         bkRow('اسم الطالب',j.name)+
         bkRow('اسم المجموعة',grp)+
         bkRow('اسم الشهر',j.monthLabel||monthLabel(j.month))+
+        bkRow('نوع الحجز',onl?'أونلاين':('سنتر - '+loc))+
+        (j.ph?bkRow('رقم الطالب',j.ph):'')+
+        (j.pp?bkRow('رقم ولي الأمر',j.pp):'')+
+        (j.gov?bkRow('المحافظة',j.gov):'')+
       '</div>'+
+      (sess?'<div class="bk-sess"><div class="t">📅 مواعيد الحصص'+(onl?'':' في سنتر '+esc(loc))+'</div><div class="l">'+sess+'</div></div>':'')+
       '<div class="bk-foot">'+
-        '<div class="bk-id"><small>رقم الحجز</small><code>'+esc(j.id)+'</code><span class="bk-ok">مؤكد ✓</span></div>'+
-        '<div class="bk-qr"><img src="'+qr+'" alt="QR رقم الحجز"></div>'+
+        '<div class="bk-id"><small>رقم الحجز · كود تسجيل الحضور</small><code>'+esc(j.id)+'</code><span class="bk-ok">مؤكد ✓</span><span class="bk-ath">المشرف يمسح الـ QR أو يكتب الرقم عند دخول الحصة</span></div>'+
+        '<div class="bk-qr"><img src="'+qr+'" alt="QR كود الحضور"></div>'+
       '</div>'+
     '</div>';
   }
@@ -921,12 +984,14 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
       });
       return;
     }
-    var rows=[['الاسم',r.name],['المادة',r.sub],['السنة الدراسية',r.year],['نوع التعليم',r.edu],['المجموعة',r.group||groupFor(r.year,r.online?'اونلاين':'سنتر')],['نوع الحجز',r.online?'أونلاين':'سنتر - '+r.loc]];
+    var rows=[['الاسم',r.name],['المادة',r.sub],['السنة الدراسية',r.year],['نوع التعليم',r.edu],['المجموعة',r.group||groupFor(r.year,r.online?'اونلاين':'سنتر')],['نوع الحجز',r.online?'أونلاين':'سنتر - '+r.loc],['رقم الطالب',r.ph],['رقم ولي الأمر',r.pp],['المحافظة',r.gov]].filter(function(x){return x[1]});
+    var sess=sessHtmlFor(r);
     var lead=demo?'دي <b>تذكرة تجريبية</b> لأن السيرفر مش متوصل.':(pend?'حجزك <b>اتسجل</b>، بس لسه <b>مش مؤكد</b>.':'تم تأكيد حجزك.');
     say([lead],function(){
       rowIn('<div class="tk-head"><span>'+(pend?'إيصال طلب حجز':'تذكرة حجز')+'</span><b>'+esc(r.monthLabel)+'</b></div>'+
         '<div class="tk-id"><small>رقم '+(pend?'الطلب':'الحجز')+'</small><code>'+esc(r.id)+'</code></div>'+
         '<div class="tk-state '+(pend?'pend':demo?'demo':'ok')+'">'+(pend?'في انتظار التأكيد على واتساب':demo?'نسخة تجريبية':'مؤكد')+'</div>'+
+        (sess?'<div class="tk-sess"><div class="t">📅 مواعيد حصصك'+(r.online?'':' في سنتر '+esc(r.loc))+'</div><div class="l">'+sess+'</div></div>':'')+
         (qr&&!pend?'<div class="tk-qr"><img src="'+qr+'" alt="QR للتحقق"></div>':'')+
         '<div class="sum">'+rows.map(function(x){return '<div class="r"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>'+
         '<div class="tk-note">'+(pend?'التذكرة دي مش صالحة للدخول قبل ما نأكد الحجز على واتساب.':(r.online?'هيوصلك رابط الحصة على واتساب قبل الموعد.':'اعرض التذكرة عند دخول الحصة في السنتر.'))+'</div>');
@@ -967,12 +1032,13 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
       return;
     }
     $('pdfStage').classList.remove('bkstage');
-    var isC=!r.online,demo=r.status==='demo',pend=r.status==='pending',url=verifyUrl(r.id),qr=qrUrl(r.id);
+    var isC=!r.online,demo=r.status==='demo',pend=r.status==='pending',url=verifyUrl(r.id),qr=qrUrl(r.id),sessP=sessHtmlFor(r);
     $('pdfStage').innerHTML=
       '<div class="p-head"><div><div class="b1">د. أحمد عماد</div><div class="b2">كيمياء وعلوم متكاملة · دفعة 2027</div></div><div class="t">'+(pend?'إيصال طلب حجز':isC?'تذكرة دخول الحصة':'تأكيد حجز أونلاين')+'<small>'+(pend?'Booking Request Receipt':isC?'Class Entry Ticket':'Online Booking Confirmation')+'</small></div></div>'+
       '<div class="p-body"><div class="p-id"><div><small>رقم '+(pend?'الطلب':'الحجز')+'</small><code>'+esc(r.id)+'</code></div>'+(qr&&!pend?'<img src="'+qr+'" alt="">':'')+'</div>'+
       '<div class="p-month"><small>شهر الحجز</small><b>'+esc(r.monthLabel||monthLabel(r.month))+'</b><em>الحجز شهري: التذكرة صالحة لحضور شهر واحد فقط</em></div>'+
-      '<div class="p-grid"><div class="full"><small>اسم الطالب</small><b>'+esc(r.name)+'</b></div><div><small>المادة</small><b>'+esc(r.sub)+'</b></div><div><small>السنة الدراسية</small><b>'+esc(r.year)+'</b></div><div><small>نوع التعليم</small><b>'+esc(r.edu)+'</b></div><div><small>المجموعة</small><b>'+esc(r.group||groupFor(r.year,r.online?'اونلاين':'سنتر'))+'</b></div><div><small>نوع الحجز</small><b>'+(isC?'سنتر - '+esc(r.loc):'أونلاين')+'</b></div></div>'+
+      '<div class="p-grid"><div class="full"><small>اسم الطالب</small><b>'+esc(r.name)+'</b></div><div><small>المادة</small><b>'+esc(r.sub)+'</b></div><div><small>السنة الدراسية</small><b>'+esc(r.year)+'</b></div><div><small>نوع التعليم</small><b>'+esc(r.edu)+'</b></div><div><small>المجموعة</small><b>'+esc(r.group||groupFor(r.year,r.online?'اونلاين':'سنتر'))+'</b></div><div><small>نوع الحجز</small><b>'+(isC?'سنتر - '+esc(r.loc):'أونلاين')+'</b></div>'+(r.ph?'<div><small>رقم الطالب</small><b dir="ltr">'+esc(r.ph)+'</b></div>':'')+(r.pp?'<div><small>رقم ولي الأمر</small><b dir="ltr">'+esc(r.pp)+'</b></div>':'')+(r.gov?'<div><small>المحافظة</small><b>'+esc(r.gov)+'</b></div>':'')+'</div>'+
+      (sessP?'<div class="p-sess"><small>📅 مواعيد الحصص'+(isC?' في سنتر '+esc(r.loc):'')+'</small><div class="pl">'+sessP+'</div></div>':'')+
       '<div class="p-st"><div class="stamp'+(demo?' demo2':pend?' pend':'')+'">'+(demo?'نسخة تجريبية':pend?'في انتظار التأكيد':'حجز مؤكد ✓')+'</div><span>تاريخ الإصدار: '+fmtDate(r.at)+'</span></div>'+
       '<ul class="p-notes">'+(pend?'<li>التذكرة غير صالحة للدخول قبل تأكيد الحجز على واتساب.</li>':isC?'<li>أظهر هذه التذكرة (مطبوعة أو على الموبايل) عند دخول الحصة.</li>':'<li>سيتم إرسال رابط الحصة على واتساب قبل الموعد.</li>')+'<li>التذكرة صالحة لشهر '+esc(r.monthLabel||monthLabel(r.month))+' فقط.</li>'+(pend?'<li>بعد التأكيد على واتساب هتقدر تتحقق من الحجز برقمه.':'<li>للتحقق: امسح رمز QR أو أدخل رقم الحجز في صفحة التحقق.</li>')+'<li>التذكرة شخصية ولا يجوز تداولها.</li></ul></div>'+
       '<div class="p-foot"><span>'+(pend?'إيصال طلب حجز - مش تذكرة دخول':'تذكرة إلكترونية صادرة من نظام الحجز')+'</span><span>'+esc(url)+'</span></div>';
@@ -1009,7 +1075,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
       hideTyping();
       if(!j.ok||!j.found){rowIn('× مفيش حجز بالرقم ده. راجع الرقم وجرّب تاني.');return}
       var st=j.status||'pending',pend=st!=='confirmed';
-      var rows=[['الاسم',j.name],['المادة',j.sub],['السنة الدراسية',j.year],['نوع التعليم',j.edu],['المجموعة',j.group||groupFor(j.year,j.bk==='سنتر'?'سنتر':'اونلاين')],['نوع الحجز',j.bk==='سنتر'?'سنتر - '+j.loc:'أونلاين'],['تاريخ الطلب',fmtDate(j.at)]];
+      var rows=[['الاسم',j.name],['المادة',j.sub],['السنة الدراسية',j.year],['نوع التعليم',j.edu],['المجموعة',j.group||groupFor(j.year,j.bk==='سنتر'?'سنتر':'اونلاين')],['نوع الحجز',j.bk==='سنتر'?'سنتر - '+j.loc:'أونلاين'],['رقم الطالب',j.ph],['رقم ولي الأمر',j.pp],['المحافظة',j.gov],['تاريخ الطلب',fmtDate(j.at)]].filter(function(x){return x[1]});
       if(!pend){
         rowIn(bkCard(j,false));
       }else{
@@ -1023,7 +1089,7 @@ html.dark #steps .back{border-color:var(--yel);color:var(--yel)}
         rowIn('الطلب ده لسه <b>مش مؤكد</b>. التأكيد بيحصل على واتساب من الإدارة، وبعدها بس تبقى التذكرة صالحة للدخول.');
         addOpts([{t:'تحديث الحالة',v:'re'},{t:'حجز جديد',v:'new'}],function(v){ if(v==='re')runVerify(id); else resetAll(); });
       }else{
-        rec={id:id,status:'confirmed',at:j.at,name:j.name,sub:j.sub,year:j.year,edu:j.edu,group:j.group||'',month:j.month,monthLabel:j.monthLabel||monthLabel(j.month),online:j.bk!=='سنتر',loc:j.loc};
+        rec={id:id,status:'confirmed',at:j.at,name:j.name,sub:j.sub,year:j.year,edu:j.edu,group:j.group||'',month:j.month,monthLabel:j.monthLabel||monthLabel(j.month),online:j.bk!=='سنتر',loc:j.loc,ph:j.ph||'',pp:j.pp||'',gov:j.gov||''};
         try{localStorage.setItem('chem-last-ticket',JSON.stringify(rec))}catch(e){}
         addOpts([{t:'تحميل التذكرة PDF',v:'pdf'},{t:j.bk==='سنتر'?'تسجيل حضور (للمشرف)':'تسجيل حضور الحصة',v:'ci'},{t:'حجز جديد',v:'new'}],function(v){
           if(v==='pdf')download(false);
