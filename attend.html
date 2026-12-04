@@ -231,6 +231,14 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .fm .two{display:flex;gap:8px}.fm .two>div{flex:1}
 .fm .go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:11px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:15px}
 .fm .go:disabled{opacity:.5}
+.prm{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.prr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.prr:last-of-type{border-bottom:0}
+.prl{font-size:12.5px;font-weight:700}
+.prg{display:block;font-size:10.5px;font-weight:700;color:var(--warn)}
+.prc{display:flex;gap:4px;flex:0 0 auto}
+.pc{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.pc.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .dlg{position:fixed;inset:0;background:var(--ovl);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .dlg.on{display:flex}
 .dlg .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
@@ -655,7 +663,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       <div style="height:10px"></div>
       <div class="fm" id="ctrCard">
         <h3 style="margin:0 0 6px">السناتر</h3>
-        <div class="hint">اللي بتظهر للطالب في صفحة الحجز. الحذف بيشيل السنتر من القايمة بس؛ الطلاب المسجلين فيه زي ما هما.</div>
+        <div class="hint">اللي بتظهر للطالب في صفحة الحجز. الإخفاء بيشيل السنتر من صفحة الحجز بس ويقدر يرجع تاني، والحذف النهائي بيمسحه من القايمة خالص. الطلاب المسجلين فيه زي ما هما في الحالتين.</div>
         <div class="row"><input id="ctrName" placeholder="اسم السنتر الجديد" autocomplete="off"><button type="button" class="btn" id="ctrAdd">أضف</button></div>
         <div id="ctrList" style="margin-top:8px"></div>
         <div class="msgbox" id="ctrMsg"></div>
@@ -1119,6 +1127,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
 
   // ======== الإعدادات (المالك) + القيم اللي الصفحة بتقراها ========
   var CFGS={absBig:3,absRisk:2,starGap:3,payMethods:['كاش','فودافون كاش','انستا باي','تحويل بنكي','أخرى'],perms:{}};
+  var PERMS={};
+  function canDo(k){return PERMS[k]!==false}
   function lum_(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (0.2126*r+0.7152*g+0.0722*b)/255}
   function accVars_(c){return '--acc:'+c+';--link:'+c+';--onacc:'+(lum_(c)>0.6?'#111b21':'#ffffff')+';'}
   function applyAccent(){
@@ -1129,12 +1139,34 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(D)t+=':root[data-theme=dark]{'+accVars_(D)+'}';
     el.textContent=t;
   }
+  function rgba_(h,a){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return 'rgba('+r+','+g+','+b+','+a+')'}
+  function headCss_(H){
+    var fg=lum_(H)>0.55?'#111b21':'#ffffff';
+    return 'body.in header{background:'+H+'!important;color:'+fg+'!important}'+
+      'body.in .ttl b{color:'+fg+'!important}'+
+      'body.in .ttl small{color:'+rgba_(fg,0.72)+'!important}'+
+      'body.in #hello{color:'+rgba_(fg,0.85)+'!important}'+
+      'body.in .badge{background:'+fg+'!important;color:'+H+'!important}'+
+      'body.in header .tsw,body.in .ham{background:'+rgba_(fg,0.14)+'!important;color:'+fg+'!important}';
+  }
+  function applyHead(){
+    var el=document.getElementById('headStyle');if(!el){el=document.createElement('style');el.id='headStyle';document.head.appendChild(el)}
+    var L=/^#[0-9A-Fa-f]{6}$/.test(CFGS.headLight||'')?CFGS.headLight:'',D=/^#[0-9A-Fa-f]{6}$/.test(CFGS.headDark||'')?CFGS.headDark:'',t='';
+    if(D)t+=':root[data-theme=dark]{x}'.replace('x','')+headCss_(D);
+    if(D)t='@media (prefers-color-scheme: dark){:root:not([data-theme=light]){'+headCss_(D)+'}}:root[data-theme=dark]{'+headCss_(D)+'}';
+    if(L)t+='@media (prefers-color-scheme: light){:root:not([data-theme=dark]){'+headCss_(L)+'}}:root[data-theme=light]{'+headCss_(L)+'}';
+    el.textContent=t;
+  }
   function staffCfgLoad(){
     post({action:'settingsStaff',pin:PIN}).then(function(j){
       if(!j||!j.ok)return;
       CFGS=j;applyAccent();
       var sel=$('dpMethod');if(sel&&j.payMethods){var cur=sel.value;sel.innerHTML=j.payMethods.map(function(m){return '<option>'+esc(m)+'</option>'}).join('');if(j.payMethods.indexOf(cur)>-1)sel.value=cur}
-      try{var pr=j.perms||{};document.querySelectorAll('[data-tab=add]').forEach(function(x){x.hidden=(pr.addstudent===false)})}catch(e){}
+      try{var pr=j.perms||{};PERMS=pr;
+        var tabPerm={add:'addstudent',pay:'pay',scan:'attendance',grades:'grade',online:'codes'};
+        Object.keys(tabPerm).forEach(function(t){document.querySelectorAll('[data-tab='+t+']').forEach(function(x){x.hidden=(pr[tabPerm[t]]===false)})});
+      }catch(e){}
+      try{applyHead()}catch(e){}
       bnavDraw();
     }).catch(function(){});
   }
@@ -1159,11 +1191,14 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       {k:'pub_show_center',l:'إظهار اسم السنتر للطلبة',h:'شغال = الطالب يشوف اليوم والمعاد والسنتر. مطفي = اليوم والمعاد بس',type:'tg',d:'1'}]},
     {t:'📱 شريط التنقل السفلي',s:'اللي بيظهر تحت في الشاشة ليك ولكل المشرفين. باقي الأقسام دايمًا في قائمة ☰.',nav:true,f:[
       {k:'nav_bar_on',l:'تفعيل الشريط السفلي',h:'مطفي = التنقل كله من قائمة ☰',type:'tg',d:'1'}]},
-    {t:'👥 صلاحيات المشرفين',s:'اللي المشرف يقدر يعمله. المالك ليه كل حاجة دايمًا.',f:[
+    {t:'👥 صلاحيات المشرفين (الوضع العام)',s:'دي المفاتيح العامة لكل المشرفين. للتحكم في مشرف لوحده: تاب المشرفين > الصلاحيات (اختياره بيكسب على العام). المالك ليه كل حاجة دايمًا.',f:[
       {k:'perm_pay',l:'تسجيل الدفع',type:'tg',d:'1'},{k:'perm_addstudent',l:'تسجيل طالب جديد',type:'tg',d:'1'},{k:'perm_confirm',l:'تأكيد الحجوزات',type:'tg',d:'1'},
-      {k:'perm_grade',l:'رصد وتعديل ومسح الدرجات',type:'tg',d:'1'},{k:'perm_group',l:'تغيير مجموعة الطالب',type:'tg',d:'1'}]},
-    {t:'🎨 الألوان',s:'لون التمييز في صفحة الحضور. سيبه فاضي للون الجاهز.',f:[
-      {k:'accent_light',l:'اللون في الوضع الفاتح',type:'color',d:'#be123c'},{k:'accent_dark',l:'اللون في الوضع الغامق',type:'color',d:'#fb7185'}]},
+      {k:'perm_grade',l:'رصد وتعديل ومسح الدرجات',type:'tg',d:'1'},{k:'perm_group',l:'المجاميع الخاصة ونقل الطلاب',type:'tg',d:'1'},
+      {k:'perm_attendance',l:'تسجيل الحضور والمسح',type:'tg',d:'1'},{k:'perm_codes',l:'كود الحصة والأونلاين',type:'tg',d:'1'},{k:'perm_sessions',l:'حصص ومواعيد المجاميع',type:'tg',d:'1'},
+      {k:'perm_notes',l:'ملاحظات الطلاب',type:'tg',d:'1'},{k:'perm_renew',l:'تجديد الشهر الجاي',type:'tg',d:'1'},{k:'perm_undo',l:'التراجع عن العمليات',type:'tg',d:'1'}]},
+    {t:'🎨 الألوان',s:'لون التمييز والشريط العلوي. سيب الخانة فاضية للون الجاهز. لون النص على الشريط بيتحدد تلقائي عشان يفضل واضح.',f:[
+      {k:'accent_light',l:'اللون في الوضع الفاتح',type:'color',d:'#be123c'},{k:'accent_dark',l:'اللون في الوضع الغامق',type:'color',d:'#fb7185'},
+      {k:'head_light',l:'الشريط العلوي في الفاتح',type:'color',d:'#075e54'},{k:'head_dark',l:'الشريط العلوي في الغامق',type:'color',d:'#075e54'}]},
     {t:'🛡 الأمان (حدود بس)',s:'مفيش كلمات سر هنا. الحدود دي ليها حد أدنى وأقصى عشان متقفلش على نفسك.',f:[
       {k:'session_hours',l:'مدة الجلسة',h:'بعدها لازم تسجيل دخول تاني (بيتطبق على الدخول الجديد)',u:'ساعة',min:1,max:72,d:12},
       {k:'max_fails',l:'محاولات الدخول الغلط قبل القفل',h:'',u:'محاولة',min:3,max:10,d:5},
@@ -1239,7 +1274,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(a==='reset'){
       if(!confirm('ترجّع كل الإعدادات للقيم الجاهزة؟ (بتتطبق بعد الحفظ)'))return;
       CF_SEC.forEach(function(sc){sc.f.forEach(function(f){CF.v[f.k]=(f.d instanceof Array)?f.d.slice():f.d})});
-      CF.v.accent_light='';CF.v.accent_dark='';cfgDraw();msg('cfgMsg','warn','اتحطت القيم الجاهزة. دوس "حفظ الإعدادات" عشان تتثبّت.');return}
+      CF.v.accent_light='';CF.v.accent_dark='';CF.v.head_light='';CF.v.head_dark='';cfgDraw();msg('cfgMsg','warn','اتحطت القيم الجاهزة. دوس "حفظ الإعدادات" عشان تتثبّت.');return}
     if(a==='save')cfgSave(b);
   });
   function cfgSave(btn){
@@ -1598,7 +1633,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   function grpCard(name,opt){
     opt=opt||{};
     var ss=SES.groups[name]||[],own=isOwner(),base=!!opt.base;
-    var canSess=own||!base;
+    var canSess=(own||!base)&&canDo('sessions');
     var h='<div class="st"><div class="l1"><b>'+esc(name)+'</b>'+typeChip(name)+yearChip(name,opt.custom)+(opt.chip||'')+(base?'<span class="tyc" style="background:rgba(251,113,133,.14);color:var(--acc)">أساسية</span>':'')+(base&&!own?'<span class="tyc">قراءة بس</span>':'')+'</div>';
     h+='<div class="gh" style="margin-top:6px"><span class="wkb">'+(ss.length?ss.length+(ss.length<=10?' حصص':' حصة')+' أسبوعيًا':'من غير حصص')+'</span></div>';
     if(ss.length)h+='<div class="sch">'+ss.map(sessRow).join('')+'</div>';
@@ -1609,10 +1644,10 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     });
     h+='<div class="acts">';
     if(canSess)h+='<button type="button" data-gs="'+esc(name)+'">'+(ss.length?'تعديل الحصص':'حدد الحصص')+'</button>';
-    if(gType(name)==='online')h+='<button type="button" data-gq="'+esc(name)+'">كود الأونلاين وQR</button>';
+    if(gType(name)==='online'&&canDo('codes'))h+='<button type="button" data-gq="'+esc(name)+'">كود الأونلاين وQR</button>';
     if(!base&&own)h+='<button type="button" data-gyr="'+esc(name)+'">'+(gYear(name)?'غيّر السنة':'حدد السنة')+'</button>';
     if(!base&&own)h+='<button type="button" data-gy="'+esc(name)+'">'+(gType(name)==='online'?'حوّلها سنتر':'حوّلها أونلاين')+'</button>';
-    if(!base){
+    if(!base&&canDo('group')){
       h+='<button type="button" data-gr="'+esc(name)+'">تغيير الاسم</button>';
       h+='<button type="button" data-gt="'+esc(name)+'">'+(opt.active?'إخفاء':'إظهار')+'</button>';
       h+='<button type="button" class="a" data-gd="'+esc(name)+'">حذف</button>';
@@ -1746,7 +1781,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       return grpCard(g.name,{custom:true,active:g.active,chip:'<span class="abs'+(g.active?'':' big')+'">'+(g.active?'ظاهرة':'مخفية')+'</span>'});
     }).join('')+'</div>';
     $('cgList').innerHTML=h;
-    try{$('cgNew').textContent=own?'+ مجموعة جديدة':'+ مجموعة خاصة'}catch(e){}
+    try{$('cgNew').textContent=own?'+ مجموعة جديدة':'+ مجموعة خاصة';$('cgNew').style.display=canDo('group')?'':'none'}catch(e){}
   }
   // ======== شريط حصص النهارده (تاب الحضور) ========
   function renderTodayBar(){
@@ -2033,10 +2068,11 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         (x.ph?'<a href="tel:'+esc(x.ph)+'">الطالب '+esc(x.ph)+'</a>':'')+
         (x.pp?'<a href="tel:'+esc(x.pp)+'">ولي الأمر '+esc(x.pp)+'</a>':'')+'</div>'+
         '<div class="acts">'+
+          (canDo('attendance')?
           '<button type="button" class="p" data-do="present" data-id="'+esc(x.id)+'" '+(x.state==='present'?'disabled':'')+'>حضور</button>'+
-          '<button type="button" class="a" data-do="absent" data-id="'+esc(x.id)+'" '+(x.state==='absent'?'disabled':'')+'>غياب</button>'+
+          '<button type="button" class="a" data-do="absent" data-id="'+esc(x.id)+'" '+(x.state==='absent'?'disabled':'')+'>غياب</button>':'')+
           (x.pp?'<button type="button" class="w" data-do="wa" data-ph="'+esc(x.pp)+'" aria-label="واتساب ولي الأمر">واتس</button>':'')+
-          '<button type="button" data-gc="'+esc(x.id)+'" data-nm="'+esc(x.name)+'" data-gp="'+esc(x.group||GR.group||'')+'">غيّر المجموعة</button>'+
+          (canDo('group')?'<button type="button" data-gc="'+esc(x.id)+'" data-nm="'+esc(x.name)+'" data-gp="'+esc(x.group||GR.group||'')+'">غيّر المجموعة</button>':'')+
         '</div></div>';
     }).join('');
   }
@@ -2194,7 +2230,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       box.innerHTML=j.pending.map(function(x){
         return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b><span class="abs">'+esc(x.id)+'</span></div>'+
           '<div class="l2"><span>'+esc(x.group||'')+(x.loc?' · '+esc(x.loc):'')+'</span>'+(x.ph?'<a href="tel:'+esc(x.ph)+'">'+esc(x.ph)+'</a>':'')+'</div>'+
-          '<div class="acts"><button type="button" class="p" data-id="'+esc(x.id)+'">تأكيد الحجز</button></div></div>';
+          (canDo('confirm')?'<div class="acts"><button type="button" class="p" data-id="'+esc(x.id)+'">تأكيد الحجز</button></div>':'')+'</div>';
       }).join('');
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
@@ -2382,8 +2418,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       }
       return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b><span class="abs '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'دفع':'مدفعش')+'</span></div>'+
         '<div class="l2"><span>'+esc(x.group)+'</span>'+(x.ph?'<a href="tel:'+esc(x.ph)+'">'+esc(x.ph)+'</a>':'')+(x.pp?'<a href="tel:'+esc(x.pp)+'">ولي الأمر '+esc(x.pp)+'</a>':'')+'</div>'+info+
-        '<div class="acts">'+(x.paid?(j.role==='owner'?'<button type="button" class="a" data-py="void" data-i="'+i+'">إلغاء الدفع</button>':''):'<button type="button" class="p" data-py="pay" data-i="'+i+'">سجّل دفع</button>')+
-        '<button type="button" data-py="grp" data-i="'+i+'">غيّر المجموعة</button></div></div>';
+        '<div class="acts">'+(x.paid?(j.role==='owner'?'<button type="button" class="a" data-py="void" data-i="'+i+'">إلغاء الدفع</button>':''):(canDo('pay')?'<button type="button" class="p" data-py="pay" data-i="'+i+'">سجّل دفع</button>':''))+
+        (canDo('group')?'<button type="button" data-py="grp" data-i="'+i+'">غيّر المجموعة</button>':'')+'</div></div>';
     }).join('');
     PY.rows=rows;
   }
@@ -2581,8 +2617,9 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       box.innerHTML='<div class="fm">'+l.map(function(c){
         return '<div class="st"><div class="l1"><b>'+esc(c.name)+'</b><span class="abs'+(c.active?'':' big')+'">'+(c.active?'ظاهر':'مخفي')+'</span></div>'+
         '<div class="acts">'+(c.active
-          ?'<button type="button" class="a" data-cdel="'+esc(c.name)+'">حذف</button>'
-          :'<button type="button" data-cre="'+esc(c.name)+'">رجّعه</button>')+'</div></div>';
+          ?'<button type="button" data-chide="'+esc(c.name)+'">إخفاء</button>'
+          :'<button type="button" data-cre="'+esc(c.name)+'">رجّعه</button>')+
+        '<button type="button" class="a" data-cwipe="'+esc(c.name)+'">حذف نهائي</button></div></div>';
       }).join('')+'</div>';
     }).catch(function(){});
   }
@@ -2607,11 +2644,19 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   $('ctrList').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.cre){ctrPost({action:'centerAdd',pin:PIN,name:b.dataset.cre},b);return;}
-    if(b.dataset.cdel){
-      if(!confirm('تشيل سنتر "'+b.dataset.cdel+'" من صفحة الحجز؟\nالطلاب المسجلين فيه زي ما هما.'))return;
-      ctrPost({action:'centerDel',pin:PIN,name:b.dataset.cdel},b);
-      return;
+    if(b.dataset.chide!==undefined){
+      var sph=document.createElement('span');sph.className='delC';
+      sph.innerHTML='يختفي من صفحة الحجز؟ الطلاب زي ما هما وبيقدر يرجع.<span><button type="button" class="dy" data-chy="'+esc(b.dataset.chide)+'">إخفاء</button><button type="button" class="dn" data-cwn="1">لأ</button></span>';
+      b.parentElement.appendChild(sph);b.remove();return;
     }
+    if(b.dataset.chy!==undefined){ctrPost({action:'centerDel',pin:PIN,name:b.dataset.chy},b);return;}
+    if(b.dataset.cwipe!==undefined){
+      var spw=document.createElement('span');spw.className='delC';
+      spw.innerHTML='حذف نهائي: بيمسح السنتر من القايمة خالص وربطه بالمجاميع. لو فيه حصص أو حجوزات الشهر ده/الجاي هيرفض ويقولك. الحجوزات والحضور القديمة بتفضل محفوظة.<span><button type="button" class="dy" data-cwy="'+esc(b.dataset.cwipe)+'">امسح نهائي</button><button type="button" class="dn" data-cwn="1">لأ</button></span>';
+      b.parentElement.appendChild(spw);b.remove();return;
+    }
+    if(b.dataset.cwy!==undefined){ctrPost({action:'centerWipe',pin:PIN,name:b.dataset.cwy},b);return;}
+    if(b.dataset.cwn!==undefined){loadCtr();return;}
   });
 
   // ======== تكرار الحضور (للمالك بس) ========
@@ -2646,10 +2691,24 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     }).catch(function(){b.disabled=false;msg('dupMsg','bad','تعذّر الاتصال بالسيرفر.')});
   });
 
+  var SFJ=null,SPM_OPEN='';
+  function permPanel(x){
+    var ks=(SFJ&&SFJ.permKeys)||{},gl=(SFJ&&SFJ.permGlobal)||{},ov=x.perms||{};
+    var h='<div class="prm">';
+    Object.keys(ks).forEach(function(k){
+      var v=ov[k],st=(v==='0'||v===0)?'0':((v==='1'||v===1)?'1':'');
+      h+='<div class="prr"><span class="prl">'+esc(ks[k])+(st===''&&!gl[k]?'<span class="prg">العام: مقفول</span>':'')+'</span><span class="prc">'+
+        [['','تلقائي'],['1','مسموح'],['0','ممنوع']].map(function(o){
+          return '<button type="button" class="pc'+(st===o[0]?' on':'')+'" data-spv="'+esc(x.user)+'|'+k+'|'+o[0]+'">'+o[1]+'</button>';
+        }).join('')+'</span></div>';
+    });
+    return h+'<div class="hint" style="margin:6px 0 0">تلقائي = يتبع مفتاح "صلاحيات المشرفين" العام في الإعدادات. اختيار مسموح/ممنوع هنا بيكسب على العام للمشرف ده بس.</div></div>';
+  }
   function loadStaff(keep){
     var box=$('sfList');if(!keep)box.innerHTML='<div class="empty">بجيب المشرفين…</div>';if(!keep)$('sfMsg').className='msgbox';
     post({action:'staffAdmin',pin:PIN}).then(function(j){
       if(!j||!j.ok){if(j&&j.error==='owner'){box.innerHTML='<div class="empty">الصفحة دي للمالك بس.</div>';return}if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
+      SFJ=j;
       var sup=j.staff.filter(function(x){return x.role!=='owner'});
       if(!sup.length){box.innerHTML='<div class="empty">مفيش مشرفين تانيين لسه. أضف واحد من فوق. (حساب المالك بيتغيّر من Script Properties.)</div>';return}
       box.innerHTML='<div class="fm">'+sup.map(function(x){
@@ -2659,9 +2718,10 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.user)+'</b><span class="abs'+(x.active?'':' big')+'">'+st+'</span></div>'+
           '<div class="l2"><span>'+(x.last?'آخر دخول '+esc(x.last):'لسه ما دخلش')+esc(bioTag)+'</span></div>'+
           '<div class="acts">'+(x.active?
-            '<button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button><button type="button" data-pw="'+esc(x.user)+'">غيّر كلمة السر</button><button type="button" class="a" data-off="'+esc(x.user)+'">إيقاف</button><button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>':
+            '<button type="button" data-spm="'+esc(x.user)+'">الصلاحيات</button><button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button><button type="button" data-pw="'+esc(x.user)+'">غيّر كلمة السر</button><button type="button" class="a" data-off="'+esc(x.user)+'">إيقاف</button><button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>':
             '<button type="button" class="p" data-on="'+esc(x.user)+'">'+(x.removed?'استرجاع':'تفعيل')+'</button>'+(x.removed?'':'<button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>'))+
-            (x.removed?'':'<button type="button" class="'+(x.bio?'a':'p')+'" data-bio="'+esc(x.user)+'" data-bioon="'+(x.bio?'0':'1')+'">'+(x.bio?'قفل البصمة':'فتح البصمة')+'</button>')+'</div></div>';
+            (x.removed?'':'<button type="button" class="'+(x.bio?'a':'p')+'" data-bio="'+esc(x.user)+'" data-bioon="'+(x.bio?'0':'1')+'">'+(x.bio?'قفل البصمة':'فتح البصمة')+'</button>')+'</div>'+
+            (SPM_OPEN===x.user?permPanel(x):'')+'</div>';
       }).join('')+'</div>';
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
@@ -2681,6 +2741,16 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   var SFT='';
   $('sfList').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.spm){SPM_OPEN=(SPM_OPEN===b.dataset.spm)?'':b.dataset.spm;loadStaff(true);return}
+    if(b.dataset.spv){
+      var pp=b.dataset.spv.split('|'),pu=pp[0],pk=pp[1],pv=pp[2];
+      b.disabled=true;
+      post({action:'staffPerms',pin:PIN,target:pu,perm:pk,value:pv}).then(function(j){
+        if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+        b.disabled=false;if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
+      }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
     if(b.dataset.del){
       var du=b.dataset.del;
       if(!confirm('تحذف '+du+'؟ دخوله هيتقفل فورًا، وبعد يوم من غير استرجاع بيتمسح نهائي (سجلاته القديمة بتفضل باسمه). تقدر تتراجع من تاب "النشاط" خلال 24 ساعة.'))return;
@@ -2768,7 +2838,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         return '<div class="st" data-fa="'+esc(x.actor)+'" data-fd="'+esc(new Date(x.t).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}))+'"><div class="l1"><b>'+esc(x.act)+'</b>'+tag+'</div>'+
           '<div class="l2"><span>'+esc(x.label||'')+'</span></div>'+
           '<div class="l2"><span>'+esc(x.actor)+' · '+esc(tm)+'</span>'+(x.why&&!x.undone?'<span>'+esc(x.why)+'</span>':'')+'</div>'+
-          (x.canUndo?'<div class="acts"><button type="button" class="a" data-act="'+esc(x.id)+'">↩ تراجع</button></div>':'')+'</div>';
+          (x.canUndo&&canDo('undo')?'<div class="acts"><button type="button" class="a" data-act="'+esc(x.id)+'">↩ تراجع</button></div>':'')+'</div>';
       }).join('')+'</div>';
       actFiltInit(j.list);
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
@@ -2801,7 +2871,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     acts.push('<button type="button" class="p" data-sf="'+esc(x.id)+'">ملف الطالب</button>');
     acts.push('<button type="button" data-qr="'+esc(x.id)+'" data-nm="'+esc(x.name)+'" data-g="'+esc(x.group||'')+'">QR</button>');
     if(x.pp)acts.push('<a class="p" target="_blank" rel="noopener" href="'+waLink(x.pp,x.name)+'">واتساب ولي الأمر</a>');
-    if(!x.expelled)acts.push('<button type="button" data-rn="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">جدّد الشهر الجاي</button>');
+    if(!x.expelled&&canDo('renew'))acts.push('<button type="button" data-rn="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">جدّد الشهر الجاي</button>');
     if(FQ_OWNER)acts.push(x.expelled?'<button type="button" class="p" data-unx="'+esc(x.id)+'">إلغاء الطرد</button>':'<button type="button" class="a" data-ex="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">طرد الطالب</button>');
     if(FQ_OWNER)acts.push('<button type="button" class="a" data-dl="'+esc(x.id)+'" data-nm="'+esc(x.name)+'">مسح نهائي</button>');
     if(acts.length)h+='<div class="acts">'+acts.join('')+'</div>';
@@ -3122,7 +3192,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       h+='<div class="sfs"><h4>الدرجات</h4>'+rows(f.grades,function(g){return '<span>'+esc(g.exam)+'</span><span><b>'+esc(g.score)+'</b> / '+esc(g.outOf)+' <span style="color:var(--mut)">'+esc(g.date||'')+'</span></span>'},'مفيش درجات')+'</div>';
       h+='<div class="sfs"><h4>آخر حصص (الأحدث الأول)</h4><div style="display:flex;flex-wrap:wrap;gap:5px">'+(f.att.length?f.att.map(function(a){return '<span class="abs'+(a.abs?' big':' none')+'">'+esc(a.date.slice(5))+(a.abs?' غياب':'')+'</span>'}).join(''):'<span class="hint">مفيش</span>')+'</div></div>';
       h+='<div class="sfs"><h4>ملاحظات</h4><div id="sfNotes">'+rows(f.notes,function(n){return '<span>'+esc(n.text)+'</span><span style="color:var(--mut);white-space:nowrap">'+esc(n.by)+' · '+esc(new Date(n.at).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}))+'</span>'},'مفيش ملاحظات')+'</div>'+
-        '<div class="noprint" style="margin-top:8px"><textarea id="sfNoteTx" maxlength="500" placeholder="اكتب ملاحظة (حالة خاصة، وعد بالدفع، ...)"></textarea><button type="button" class="btn" id="sfNoteGo" style="margin-top:6px">أضف الملاحظة</button><div class="msgbox" id="sfMsg2"></div></div></div>';
+        (canDo('notes')?'<div class="noprint" style="margin-top:8px"><textarea id="sfNoteTx" maxlength="500" placeholder="اكتب ملاحظة (حالة خاصة، وعد بالدفع، ...)"></textarea><button type="button" class="btn" id="sfNoteGo" style="margin-top:6px">أضف الملاحظة</button><div class="msgbox" id="sfMsg2"></div></div>':'')+'</div>';
       $('sfTtl').textContent='ملف الطالب';$('sfBody').innerHTML=h;
       $('sfQr').addEventListener('click',function(){$('sfOv').hidden=true;qrOne({id:f.id,name:f.name,group:f.group})});
       $('sfNoteGo').addEventListener('click',function(){
