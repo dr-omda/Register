@@ -559,6 +559,34 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
 .outSh .rb{display:flex;gap:10px}
 .outSh .oy{flex:1;background:var(--bad);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:14px;cursor:pointer}
 .outSh .oc{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;font-weight:700;color:var(--txt);cursor:pointer}
+
+  /* ==== الامتحانات (شاشة إدارة) ==== */
+  .exHead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .exHead b{font-size:15px;font-weight:800}
+  .exHead .back{border:0;background:var(--card2);color:var(--txt);border-radius:9px;padding:7px 10px;font:inherit;font-weight:800;cursor:pointer}
+  .steps3{display:flex;gap:6px;margin:0 0 10px}
+  .steps3 div{flex:1;text-align:center;border:1px solid var(--line);border-radius:9px;padding:6px 0;font-weight:800;font-size:12px;color:var(--mut)}
+  .steps3 div.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+  .steps3 div.dn{color:var(--mut);border-style:dashed}
+  .chx{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .chx button{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:7px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .chx button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+  .exq{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin:0 0 8px;background:var(--card)}
+  .exq .qh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);font-weight:800;margin-bottom:4px}
+  .exq .qt{font-weight:700;font-size:13px;line-height:1.7}
+  .exq .qo{margin-top:6px;font-size:12px;color:var(--mut);line-height:1.8}
+  .exopt{display:flex;align-items:center;gap:8px;margin:6px 0}
+  .exopt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;cursor:pointer;color:transparent}
+  .exopt .rd.on{border-color:#16a34a;background:#16a34a;color:#fff}
+  .exopt .ltr{width:16px;text-align:center;font-weight:800;color:var(--mut)}
+  .exopt input{flex:1;min-width:0}
+  .exActs{display:flex;flex-wrap:wrap;gap:6px}
+  .exActs button{flex:0 0 auto;min-width:76px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-weight:800;font-size:12px;background:var(--card2);color:var(--txt);cursor:pointer}
+  .exActs button.a{color:var(--bad)}
+  .exActs button.p{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+  #pane-exams .go{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:800;font-size:14px;background:var(--acc);color:var(--onacc);cursor:pointer}
+  #pane-exams .btn{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-weight:800;font-size:13px;background:var(--card2);color:var(--txt);cursor:pointer}
+  #pane-exams input,#pane-exams textarea,#pane-exams select{font-family:inherit}
 </style>
 </head>
 <body>
@@ -619,6 +647,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       <button type="button" data-tab="add">تسجيل طالب</button>
       <button type="button" data-tab="stats">إحصائيات</button>
       <button type="button" data-tab="grades">الدرجات</button>
+      <button type="button" data-tab="exams">الامتحانات</button>
       <button type="button" data-tab="pay">الدفع</button>
       <button type="button" data-tab="stars">المتميزون</button>
       <button type="button" data-tab="staff" id="tabStaff">المشرفين</button>
@@ -761,6 +790,11 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       <div class="msgbox" id="grMsg"></div>
     </div>
 
+    <div class="pane" id="pane-exams">
+      <div id="exWrap"><div class="empty">بجيب الامتحانات…</div></div>
+      <div class="msgbox" id="exMsg"></div>
+    </div>
+
     <div class="pane" id="pane-pay">
       <div class="fm">
         <div class="two"><div><label>الشهر</label><select id="pyMonth"></select></div>
@@ -777,7 +811,13 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     <div class="pane" id="pane-stars">
       <div class="fm">
         <label>الشهر</label><select id="stMonth"></select>
-        <div class="hint">بيظهر هنا أي طالب درجته أقل من النهائية بـ 3 درجات أو أقل (مثال: من 30 يعني 27 وطالع). كل شهر لوحده، ونفس القايمة بتتكتب في تاب "طلاب متميزون" في الشيت.</div>
+        <div class="hint">أعلى طلاب في كل امتحان، ومع كل طالب نسبته المئوية. العدد اللي بيتحسب متميز في كل امتحان انت اللي بتحدده.</div>
+        <div id="stTopBox" hidden>
+          <label>عدد المتميزين في كل امتحان</label>
+          <div class="row"><input id="stTopN" inputmode="numeric" style="direction:ltr"><button type="button" class="btn" id="stTopGo" style="width:auto;white-space:nowrap">حفظ العدد</button></div>
+        </div>
+        <button type="button" class="btn ghost" id="stRebuild" style="margin-top:8px" hidden>احسب المتميزين من الدرجات</button>
+        <div class="msgbox" id="stMsg"></div>
       </div>
       <div id="stList"><div class="empty">اختار الشهر.</div></div>
     </div>
@@ -1163,7 +1203,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       CFGS=j;applyAccent();
       var sel=$('dpMethod');if(sel&&j.payMethods){var cur=sel.value;sel.innerHTML=j.payMethods.map(function(m){return '<option>'+esc(m)+'</option>'}).join('');if(j.payMethods.indexOf(cur)>-1)sel.value=cur}
       try{var pr=j.perms||{};PERMS=pr;
-        var tabPerm={add:'addstudent',pay:'pay',scan:'attendance',grades:'grade',online:'codes'};
+        var tabPerm={add:'addstudent',pay:'pay',scan:'attendance',grades:'grade',online:'codes',exams:'exam'};
         Object.keys(tabPerm).forEach(function(t){document.querySelectorAll('[data-tab='+t+']').forEach(function(x){x.hidden=(pr[tabPerm[t]]===false)})});
       }catch(e){}
       try{applyHead()}catch(e){}
@@ -1178,7 +1218,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     {t:'🚨 الغياب والمتميزين',s:'القوايم اللي بتظهر للمشرفين.',f:[
       {k:'abs_risk_min',l:'تنبيه الغياب بعد',h:'عدد الغيابات ورا بعض عشان الطالب يظهر في قايمة الخطر',u:'غياب',min:1,max:10,d:2},
       {k:'abs_big',l:'الغياب الكبير من',h:'الشارة الحمرا الكبيرة جنب اسم الطالب',u:'غياب',min:1,max:10,d:3},
-      {k:'star_gap',l:'المتميز: أقل من النهاية بـ',h:'الفرق المسموح عشان الطالب يتحسب متميز',u:'درجة',min:0,max:20,d:3}]},
+      {k:'star_top',l:'عدد المتميزين في كل امتحان',h:'أعلى كام طالب في كل امتحان يتحسبوا متميزين (بعدد ثابت، مش بفرق الدرجات)',u:'طالب',min:1,max:50,d:5}]},
     {t:'💰 الدفع',s:'قواعد تسجيل الدفع للمشرفين. المالك مفتوح له دايمًا.',f:[
       {k:'pay_win_end',l:'يفتح آخر … يوم في الشهر',h:'لتسجيل دفع المشرفين (0 = مقفول)',u:'يوم',min:0,max:15,d:2},
       {k:'pay_win_start',l:'ويفضل أول … يوم من الشهر الجديد',h:'(0 = مقفول)',u:'يوم',min:0,max:15,d:3},
@@ -1306,7 +1346,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
 
   // ======== التابات (قائمة ☰ + الشريط السفلي) ========
   var NAVDEF='scan,att,groups,pay,pending';
-  var TABDEF=[['scan','مسح QR','📷'],['att','حضور وغياب','☑'],['find','بحث','🔍'],['roster','الطلاب','🎓'],['groups','المجموعات','🗂'],['online','كود الأونلاين','🏷'],['today','النهارده','🗓'],['pending','الطلبات','📥'],['add','تسجيل طالب','✏'],['stats','إحصائيات','📊'],['grades','الدرجات','📈'],['pay','الدفع','💰'],['stars','المتميزون','⭐'],['staff','المشرفين','👪'],['rep','تقارير','📋'],['act','النشاط','🕐'],['cfg','الإعدادات','⚙']];
+  var TABDEF=[['scan','مسح QR','📷'],['att','حضور وغياب','☑'],['find','بحث','🔍'],['roster','الطلاب','🎓'],['groups','المجموعات','🗂'],['online','كود الأونلاين','🏷'],['today','النهارده','🗓'],['pending','الطلبات','📥'],['add','تسجيل طالب','✏'],['stats','إحصائيات','📊'],['grades','الدرجات','📈'],['exams','الامتحانات','📝'],['pay','الدفع','💰'],['stars','المتميزون','⭐'],['staff','المشرفين','👪'],['rep','تقارير','📋'],['act','النشاط','🕐'],['cfg','الإعدادات','⚙']];
   function tabDef(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i][0]===k)return TABDEF[i];return [k,k,'•']}
   var CURTAB='scan';
   function navClose(){$('ham').classList.remove('x');$('dr').classList.remove('on');$('scrim').classList.remove('on')}
@@ -1346,9 +1386,10 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(k==='add')initAdd();
     if(k==='stats')loadStats();
     if(k==='grades')initGrades();
+    if(k==='exams')exInit();
     if(k==='pay')initPay();
     if(k==='stars')initStars();
-    if(k==='staff'){loadStaff(false);loadDevices()}
+    if(k==='staff'){loadStaff(false);loadDevices();if(!CG_LIST.length)loadCg()}
     if(k==='act')loadAct(false);
     if(k==='rep')repInit();
     if(k==='find')setTimeout(function(){$('fqIn').focus()},50);
@@ -2358,27 +2399,48 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   // ======== الطلاب المتميزون ========
   function initStars(){
     if(!$('stMonth').options.length){monthOpts($('stMonth'),-5,1,0)}
+    var own=sessionStorage.getItem('chem-staff-role')==='owner';
+    $('stTopBox').hidden=!own;$('stRebuild').hidden=!own;
+    if(own&&$('stTopN').value==='')$('stTopN').value=(CFGS&&CFGS.starTop)||5;
     loadStars();
   }
   function loadStars(){
     var box=$('stList');box.innerHTML='<div class="empty">بجيب القايمة…</div>';
     post({action:'starList',pin:PIN,month:$('stMonth').value}).then(function(j){
       if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">تعذّر التحميل.</div>';return}
-      if(!j.students.length){box.innerHTML='<div class="empty">مفيش متميزين في '+esc(j.monthLabel)+' لسه.</div>';return}
+      if(!j.students.length){box.innerHTML='<div class="empty">مفيش متميزين في '+esc(j.monthLabel)+' لسه. أول ما تحط درجات امتحان، أعلى '+esc(j.top||5)+' هيظهروا هنا.</div>';return}
       var by={},order=[];
-      j.students.forEach(function(x){var g=x.group||'غير محدد';if(!by[g]){by[g]=[];order.push(g)}by[g].push(x)});
-      var h='<h3>'+esc(j.monthLabel)+' · '+j.count+' طالب</h3>';
-      order.forEach(function(g){
-        h+='<div class="fm"><h3 style="margin-top:0">'+esc(g)+' <small style="color:var(--mut);font-weight:600">('+by[g].length+')</small></h3>'+
-          by[g].map(function(x){
-            return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b><span class="abs" dir="ltr">'+esc(x.score)+' / '+esc(x.outOf)+'</span></div>'+
-              '<div class="l2"><span>'+esc(x.exam)+'</span>'+(x.ph?'<a href="tel:'+esc(x.ph)+'" dir="ltr">'+esc(x.ph)+'</a>':'')+'</div></div>';
+      j.students.forEach(function(x){var k=x.exam||'غير محدد';if(!by[k]){by[k]=[];order.push(k)}by[k].push(x)});
+      var h='<h3>'+esc(j.monthLabel)+' · أعلى '+esc(j.top||5)+' في كل امتحان</h3>';
+      order.forEach(function(k){
+        h+='<div class="fm"><h3 style="margin-top:0">'+esc(k)+' <small style="color:var(--mut);font-weight:600">('+by[k].length+')</small></h3>'+
+          by[k].map(function(x){
+            return '<div class="st"><div class="l1"><b>'+(x.rank?'#'+esc(x.rank)+' · ':'')+esc(x.name)+'</b><span class="abs" dir="ltr">'+esc(x.pct!==''&&x.pct!=null?x.pct+'%':(x.score+' / '+x.outOf))+'</span></div>'+
+              '<div class="l2"><span dir="ltr">'+esc(x.score)+' / '+esc(x.outOf)+'</span><span>'+esc(x.group||'')+(x.ph?' · <a href="tel:'+esc(x.ph)+'" dir="ltr">'+esc(x.ph)+'</a>':'')+'</span></div></div>';
           }).join('')+'</div>';
       });
       box.innerHTML=h;
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
   $('stMonth').addEventListener('change',loadStars);
+  $('stTopGo').addEventListener('click',function(){
+    var n=parseInt($('stTopN').value,10);
+    if(!(n>=1&&n<=50)){msg('stMsg','bad','العدد من 1 لـ 50.');return}
+    var b=this;b.disabled=true;
+    post({action:'settingsSet',pin:PIN,values:{star_top:n}}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok){msg('stMsg','ok','بقى أعلى '+n+' طالب في كل امتحان. بيعيد الحساب دلوقتي…');post({action:'starRebuild',pin:PIN}).then(function(){staffCfgLoad();loadStars()}).catch(function(){});return}
+      if(authFail(j))return;msg('stMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
+    }).catch(function(){b.disabled=false;msg('stMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
+  $('stRebuild').addEventListener('click',function(){
+    var b=this;b.disabled=true;
+    post({action:'starRebuild',pin:PIN}).then(function(j){
+      b.disabled=false;
+      if(j&&j.ok){msg('stMsg','ok',esc(j.message));loadStars();return}
+      if(authFail(j))return;msg('stMsg','bad',esc((j&&j.message)||'تعذّر الحساب.'));
+    }).catch(function(){b.disabled=false;msg('stMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  });
 
 
   // ======== دفع الشهرية ========
@@ -2626,7 +2688,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   function ctrPost(body,btn){
     if(btn)btn.disabled=true;
     post(body).then(function(j){
-      if(j&&j.ok){msg('ctrMsg','ok',esc(j.message));loadCtr();return}
+      if(j&&j.ok){msg('ctrMsg','ok',esc(j.message));loadCtr();loadCg();return}
       if(btn)btn.disabled=false;
       if(authFail(j))return;
       msg('ctrMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
@@ -2637,7 +2699,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(!nm){msg('ctrMsg','bad','اكتب اسم السنتر.');return}
     var b=this;b.disabled=true;
     post({action:'centerAdd',pin:PIN,name:nm}).then(function(j){
-      if(j&&j.ok){$('ctrName').value='';b.disabled=false;msg('ctrMsg','ok',esc(j.message));loadCtr();return}
+      if(j&&j.ok){$('ctrName').value='';b.disabled=false;msg('ctrMsg','ok',esc(j.message));loadCtr();loadCg();return}
       b.disabled=false;if(authFail(j))return;msg('ctrMsg','bad',esc((j&&j.message)||'تعذّر الإضافة.'));
     }).catch(function(){b.disabled=false;msg('ctrMsg','bad','تعذّر الاتصال بالسيرفر.')});
   });
@@ -2691,7 +2753,18 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     }).catch(function(){b.disabled=false;msg('dupMsg','bad','تعذّر الاتصال بالسيرفر.')});
   });
 
-  var SFJ=null,SPM_OPEN='';
+  var SFJ=null,SPM_OPEN='',SPG_OPEN='';
+  function grpPanel(x){
+    var my=x.groups||[],all=grpNames();
+    var h='<div class="prm" data-spgw="'+esc(x.user)+'">';
+    h+='<div class="hint" style="margin:0 0 6px">مجموعات '+esc(x.user)+': هي اللي بتحدد امتحاناته في تاب «الامتحانات».</div>';
+    if(!all.length)h+='<div class="hint">مفيش مجموعات لسه.</div>';
+    h+=all.map(function(g){
+      return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" data-spg2="'+esc(g)+'" style="width:auto"'+(my.indexOf(g)>-1?' checked':'')+'><span style="flex:1;font-weight:700;font-size:13px">'+esc(g)+'</span></label>';
+    }).join('');
+    h+='<button type="button" class="btn" data-spgsave="'+esc(x.user)+'" style="width:100%;margin-top:8px">حفظ المجموعات</button>';
+    return h+'</div>';
+  }
   function permPanel(x){
     var ks=(SFJ&&SFJ.permKeys)||{},gl=(SFJ&&SFJ.permGlobal)||{},ov=x.perms||{};
     var h='<div class="prm">';
@@ -2718,10 +2791,10 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         return '<div class="st"><div class="l1"><b dir="ltr">'+esc(x.user)+'</b><span class="abs'+(x.active?'':' big')+'">'+st+'</span></div>'+
           '<div class="l2"><span>'+(x.last?'آخر دخول '+esc(x.last):'لسه ما دخلش')+esc(bioTag)+'</span></div>'+
           '<div class="acts">'+(x.active?
-            '<button type="button" data-spm="'+esc(x.user)+'">الصلاحيات</button><button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button><button type="button" data-pw="'+esc(x.user)+'">غيّر كلمة السر</button><button type="button" class="a" data-off="'+esc(x.user)+'">إيقاف</button><button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>':
+            '<button type="button" data-spm="'+esc(x.user)+'">الصلاحيات</button><button type="button" data-spg="'+esc(x.user)+'">المجموعات</button><button type="button" class="p" data-u="'+esc(x.user)+'">كود استعادة</button><button type="button" data-pw="'+esc(x.user)+'">غيّر كلمة السر</button><button type="button" class="a" data-off="'+esc(x.user)+'">إيقاف</button><button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>':
             '<button type="button" class="p" data-on="'+esc(x.user)+'">'+(x.removed?'استرجاع':'تفعيل')+'</button>'+(x.removed?'':'<button type="button" class="a" data-del="'+esc(x.user)+'">حذف</button>'))+
             (x.removed?'':'<button type="button" class="'+(x.bio?'a':'p')+'" data-bio="'+esc(x.user)+'" data-bioon="'+(x.bio?'0':'1')+'">'+(x.bio?'قفل البصمة':'فتح البصمة')+'</button>')+'</div>'+
-            (SPM_OPEN===x.user?permPanel(x):'')+'</div>';
+            (SPM_OPEN===x.user?permPanel(x):'')+(SPG_OPEN===x.user?grpPanel(x):'')+'</div>';
       }).join('')+'</div>';
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
@@ -2741,7 +2814,19 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   var SFT='';
   $('sfList').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
-    if(b.dataset.spm){SPM_OPEN=(SPM_OPEN===b.dataset.spm)?'':b.dataset.spm;loadStaff(true);return}
+    if(b.dataset.spm){SPM_OPEN=(SPM_OPEN===b.dataset.spm)?'':b.dataset.spm;SPG_OPEN='';loadStaff(true);return}
+    if(b.dataset.spg){SPG_OPEN=(SPG_OPEN===b.dataset.spg)?'':b.dataset.spg;SPM_OPEN='';if(!CG_LIST.length)loadCg();loadStaff(true);return}
+    if(b.dataset.spgsave){
+      var gp=[],box=b.closest('.prm');
+      if(box)box.querySelectorAll('[data-spg2]').forEach(function(c){if(c.checked)gp.push(c.dataset.spg2)});
+      b.disabled=true;
+      post({action:'staffGroups',pin:PIN,target:b.dataset.spgsave,groups:gp}).then(function(j){
+        b.disabled=false;
+        if(j&&j.ok){msg('sfMsg','ok',esc(j.message));loadStaff(true);return}
+        if(authFail(j))return;msg('sfMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
+      }).catch(function(){b.disabled=false;msg('sfMsg','bad','تعذّر الاتصال بالسيرفر.')});
+      return;
+    }
     if(b.dataset.spv){
       var pp=b.dataset.spv.split('|'),pu=pp[0],pk=pp[1],pv=pp[2];
       b.disabled=true;
@@ -3207,6 +3292,463 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   }
   $('sfClose').addEventListener('click',function(){$('sfOv').hidden=true});
   $('sfPrint').addEventListener('click',function(){window.print()});
+
+  // ======== الامتحانات (المالك والمشرف) ========
+  /* المالك: كل الامتحانات، ينشر ويحذف. المشرف (صلاحية "الامتحانات"): امتحانات مجموعاته بس،
+     يعمل مسودة ويعدّل، والنشر والحذف للمالك. كل الحساب على السيرفر (Code.gs). */
+  var EX_PUB='منشور',EX_CLOSED='مغلق',EX_WAIT='مستني تصحيح',EX_DONE='مصحح';
+  var EX={view:'list',list:[],counts:{},role:'',myGroups:null,top:5,exam:null,step:1,data:null,questions:[],subs:null,sub:null,edit:-1,type:'mcq',correct:-1};
+  var EX_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function exDT(s){
+    var m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(s||''));
+    if(!m)return String(s||'');
+    var h=+m[4],ap=h>=12?'م':'ص',h12=h%12;if(h12===0)h12=12;
+    return (+m[3])+' '+EX_MONTHS[+m[2]-1]+' · '+h12+':'+m[5]+' '+ap;
+  }
+  function exVal(id){var e=$(id);return e?String(e.value||'').trim():''}
+  function exGroupsAvail(){
+    var all=grpNames();
+    if(EX.myGroups&&EX.myGroups.length)return all.filter(function(g){return EX.myGroups.indexOf(g)>-1});
+    if(EX.myGroups&&!EX.myGroups.length)return [];
+    return all;
+  }
+  function exInit(){if(!CG_LIST.length)loadCg();EX.view='list';EX.exam=null;EX.sub=null;exLoad();}
+  function exLoad(){
+    var box=$('exWrap');box.innerHTML='<div class="empty">بجيب الامتحانات…</div>';
+    post({action:'examList',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">'+esc((j&&j.message)||'تعذّر التحميل.')+'</div>';return}
+      EX.list=j.exams||[];EX.counts=j.counts||{};EX.role=j.role||'';EX.myGroups=j.myGroups;EX.top=j.top||5;
+      exRender();
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  function exRender(){
+    if(EX.view==='wizard')return exWizard();
+    if(EX.view==='subs')return exSubsView();
+    if(EX.view==='grade')return exGradeView();
+    return exList();
+  }
+  function exStatusTag(s){
+    if(s===EX_PUB)return '<span class="abs none">منشور</span>';
+    if(s===EX_CLOSED)return '<span class="abs big">مقفول</span>';
+    return '<span class="abs big">مسودة</span>';
+  }
+  function exList(){
+    var box=$('exWrap'),c=EX.counts||{};
+    var h='<div class="stats"><div class="stat"><b>'+(c.pub||0)+'</b><small>منشور</small></div>'+
+      '<div class="stat"><b>'+(c.draft||0)+'</b><small>مسودة</small></div>'+
+      '<div class="stat ok"><b>'+(c.subs||0)+'</b><small>تسليم</small></div></div>';
+    h+='<button type="button" class="go" id="exNew" style="margin:12px 0 6px;width:100%;background:var(--acc);color:var(--onacc);border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;cursor:pointer">＋ امتحان جديد</button>';
+    if(!EX.list.length){
+      h+='<div class="empty">مفيش امتحانات لسه. دوس «امتحان جديد» وابدأ.</div>';
+    }else{
+      h+='<h3 style="margin:14px 0 8px">امتحاناتك</h3>';
+      h+=EX.list.map(function(x){
+        var acts='<button type="button" data-ex="qs" data-id="'+esc(x.id)+'">الأسئلة</button>'+
+          '<button type="button" data-ex="edit" data-id="'+esc(x.id)+'">تعديل</button>'+
+          '<button type="button" data-ex="subs" data-id="'+esc(x.id)+'">التسليمات ('+x.subs+')</button>'+
+          '<button type="button" data-ex="print" data-id="'+esc(x.id)+'">طباعة PDF</button>'+
+          (EX.role==='owner'&&x.status!==EX_PUB?'<button type="button" class="p" data-ex="pub" data-id="'+esc(x.id)+'">نشر</button>':'')+
+          (x.status===EX_PUB?'<button type="button" data-ex="close" data-id="'+esc(x.id)+'">إغلاق</button>':'')+
+          (EX.role==='owner'?'<button type="button" class="a" data-ex="del" data-id="'+esc(x.id)+'">حذف</button>':'');
+        return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b>'+exStatusTag(x.status)+'</div>'+
+          '<div class="l2"><span>'+esc((x.groups||[]).join(' · '))+'</span></div>'+
+          '<div class="l2"><span>'+x.qcount+' سؤال · '+x.total+' درجة · '+x.duration+' دقيقة'+(x.attempts>0?(' · '+x.attempts+' محاولة'):' · محاولات مفتوحة')+'</span></div>'+
+          ((x.opens||x.closes)?'<div class="l2"><span>'+(x.opens?'يفتح '+exDT(x.opens):'')+(x.closes?(x.opens?' · ':'')+'يقفل '+exDT(x.closes):'')+'</span></div>':'')+
+          '<div class="acts exActs">'+acts+'</div></div>';
+      }).join('');
+    }
+    if(EX.role!=='owner')h+='<div class="hint" style="margin-top:10px">بتشوف امتحانات مجموعاتك بس. تقدر تعدّل وتحفظ مسودة، والنشر للمالك.</div>';
+    box.innerHTML=h;
+    $('exNew').onclick=function(){exNewExam()};
+    box.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){exAction(b.dataset.ex,b.dataset.id)}});
+  }
+  function exNewExam(){
+    var gs=exGroupsAvail();
+    if(!gs.length){msg('exMsg','bad','مفيش مجموعات متاحة لحسابك. المالك لازم يحدد مجموعاتك من تاب المشرفين.');return}
+    var now=new Date(),iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+    var t1=new Date(now.getTime()+3600000);
+    EX.exam=null;EX.step=1;EX.view='wizard';EX.edit=-1;EX.correct=-1;EX.type='mcq';
+    EX.data={name:'',subject:'',groups:[],duration:20,opens:iso(now)+'T'+pad(now.getHours())+':00',
+      closes:iso(now)+'T'+pad(t1.getHours())+':00',shuffle:true,showGrade:true,attempts:1};
+    EX.questions=[];
+    exRender();
+  }
+  function exAction(a,id){
+    if(a==='edit'||a==='qs')return exOpen(id,a==='qs'?2:1);
+    if(a==='subs')return exOpenSubs(id);
+    if(a==='print')return exPrintAsk(id);
+    if(a==='pub')return exPublish(id);
+    if(a==='close')return exClose(id);
+    if(a==='del')return exDelete(id);
+  }
+  function exOpen(id,step){
+    var box=$('exWrap');box.innerHTML='<div class="empty">بفتح الامتحان…</div>';
+    post({action:'examGet',pin:PIN,exam:id}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">'+esc((j&&j.message)||'تعذّر التحميل.')+'</div>';return}
+      EX.exam=j.exam;EX.questions=j.questions||[];EX.view='wizard';EX.step=step||1;EX.edit=-1;EX.correct=-1;EX.type='mcq';
+      EX.data={name:j.exam.name,subject:j.exam.subject||'',groups:(j.exam.groups||[]).slice(),duration:j.exam.duration,
+        opens:String(j.exam.opens||''),closes:String(j.exam.closes||''),shuffle:!!j.exam.shuffle,showGrade:!!j.exam.showGrade,
+        attempts:j.exam.attempts||0};
+      exRender();
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  function exWizard(){
+    var d=EX.data||{},h='';
+    h+='<div class="exHead"><button type="button" class="back" id="exBack">→ رجوع</button><b>'+esc(EX.exam?EX.exam.name:'امتحان جديد')+'</b></div>';
+    h+='<div class="steps3">'+[1,2,3].map(function(n){return '<div class="'+(EX.step===n?'on':(EX.step>n?'dn':''))+'">'+n+'</div>'}).join('')+'</div>';
+    if(EX.step===1){
+      h+='<div class="fm"><h3 style="margin-top:0">الخطوة 1 · البيانات</h3>'+
+        '<div class="hint" style="margin-bottom:8px">اسم الامتحان والمجموعة والمدة ووقت الفتح والقفل.</div>'+
+        '<label>اسم الامتحان</label><input id="exName" value="'+esc(d.name)+'" placeholder="مثال: امتحان الوحدة الأولى" autocomplete="off">'+
+        '<label>المادة</label><input id="exSubj" value="'+esc(d.subject||'')+'" placeholder="كيمياء" autocomplete="off">'+
+        '<label>المجموعات (تقدر تختار أكتر من مجموعة)</label><div class="chx" id="exGrp">'+
+        exGroupsAvail().map(function(g){return '<button type="button" data-g="'+esc(g)+'" class="'+((d.groups||[]).indexOf(g)>-1?'on':'')+'">'+esc(g)+'</button>'}).join('')+'</div>'+
+        '<label>المدة</label><div class="row" style="gap:6px"><button type="button" class="btn ghost" id="exDm" style="width:52px">−</button>'+
+        '<input id="exDur" inputmode="numeric" value="'+esc(d.duration)+'" style="text-align:center;direction:ltr;font-weight:800">'+
+        '<button type="button" class="btn ghost" id="exDp" style="width:52px">+</button></div>'+
+        '<div class="hint" style="margin-top:4px">بعد كده الطالب بيقفل الامتحان لوحده.</div>'+
+        '<div class="two"><div><label>يفتح</label><input id="exOpenD" type="date" value="'+esc(String(d.opens||'').slice(0,10))+'"><input id="exOpenT" type="time" value="'+esc(String(d.opens||'').slice(11,16))+'" style="margin-top:6px"></div>'+
+        '<div><label>يقفل</label><input id="exCloseD" type="date" value="'+esc(String(d.closes||'').slice(0,10))+'"><input id="exCloseT" type="time" value="'+esc(String(d.closes||'').slice(11,16))+'" style="margin-top:6px"></div></div>'+
+        '<label>عدد المحاولات لكل طالب (0 = مفتوح)</label><input id="exAtt" inputmode="numeric" value="'+esc(d.attempts)+'" style="direction:ltr">'+
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="exShuf" style="width:auto"'+(d.shuffle?' checked':'')+'> خلط ترتيب الأسئلة لكل طالب</label>'+
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="exShow" style="width:auto"'+(d.showGrade?' checked':'')+'> إظهار الدرجة والإجابات الصح بعد التسليم</label>'+
+        '<div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="exSave1" style="flex:1">حفظ كمسودة</button>'+
+        '<button type="button" class="go" id="exNext1" style="flex:1;margin:0">التالي: الأسئلة</button></div></div>';
+    }else if(EX.step===2){
+      h+='<div class="fm"><h3 style="margin-top:0">الخطوة 2 · الأسئلة</h3>'+
+        '<div class="hint" style="margin-bottom:8px">أضف الأسئلة واحد واحد. اختيار من متعدد أو مقالي بيتصحح بإيدك.</div>';
+      if(EX.questions.length){
+        h+='<h4 style="margin:6px 0">الأسئلة اللي اتضافت ('+EX.questions.length+')</h4>';
+        h+=EX.questions.map(function(q,i){
+          return '<div class="exq"><div class="qh"><span>سؤال '+(i+1)+' · '+(q.type==='essay'?'مقالي':'اختيار من متعدد')+' · '+q.degree+' درجة</span>'+
+            '<span><button type="button" class="btn ghost" data-qe="'+i+'" style="padding:2px 8px;font-size:11px">تعديل</button> '+
+            '<button type="button" class="btn ghost" data-qd="'+i+'" style="padding:2px 8px;font-size:11px;color:var(--bad)">حذف</button></span></div>'+
+            '<div class="qt">'+esc(q.text)+'</div>'+
+            (q.type==='mcq'?'<div class="qo">'+q.choices.map(function(c,ci){return (ci===q.correct?'✓ ':'')+esc(c)}).join(' · ')+'</div>':'<div class="qo">إجابة مكتوبة · بتتصحح بإيدك</div>')+
+            '</div>';
+        }).join('');
+      }
+      h+='<div style="border-top:1px solid var(--line);margin:10px 0 8px"></div>';
+      h+='<h4 style="margin:0 0 6px">'+(EX.edit>-1?('تعديل سؤال '+(EX.edit+1)):'سؤال جديد')+'</h4>'+
+        '<div class="chx" id="exQType"><button type="button" data-qt="mcq" class="'+(EX.type==='mcq'?'on':'')+'">اختيار من متعدد</button>'+
+        '<button type="button" data-qt="essay" class="'+(EX.type==='essay'?'on':'')+'">مقالي</button></div>'+
+        '<label>نص السؤال</label><textarea id="exQText" rows="3" placeholder="اكتب السؤال هنا">'+esc(EX.qdraft&&EX.qdraft.text||'')+'</textarea>'+
+        '<label>درجة السؤال</label><input id="exQDeg" inputmode="numeric" value="'+esc(EX.qdraft&&EX.qdraft.degree||1)+'" style="direction:ltr">';
+      if(EX.type==='mcq'){
+        var ch=(EX.qdraft&&EX.qdraft.choices)||['','','',''];
+        h+='<label>الاختيارات · دوس على الدايرة اللي جنب الإجابة الصح</label>';
+        ['أ','ب','ج','د'].forEach(function(ltr,i){
+          h+='<div class="exopt"><span class="rd'+(EX.correct===i?' on':'')+'" data-qc="'+i+'">'+(EX.correct===i?'✓':'')+'</span>'+
+            '<span class="ltr">'+ltr+'</span><input class="f" data-qt2="'+i+'" value="'+esc(ch[i]||'')+'" placeholder="الاختيار '+(i+1)+'"></div>';
+        });
+      }else{
+        h+='<div class="hint">الطالب بيكتب إجابته في خانة، وانت بتصححها من «التسليمات» وتحط الدرجة.</div>';
+      }
+      h+='<button type="button" class="go" id="exQAdd" style="margin-top:10px">'+(EX.edit>-1?'حفظ التعديل':'حفظ وإضافة سؤال')+'</button>'+
+        '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="exBack1" style="flex:1">→ البيانات</button>'+
+        '<button type="button" class="go" id="exNext2" style="flex:1;margin:0">التالي: المراجعة</button></div></div>';
+    }else{
+      var tot=0;EX.questions.forEach(function(q){tot+=Number(q.degree)||0;});
+      h+='<div class="fm"><h3 style="margin-top:0">الخطوة 3 · مراجعة قبل النشر</h3>'+
+        '<div class="rowx" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>عدد الأسئلة</span><b>'+EX.questions.length+'</b></div>'+
+        '<div class="rowx" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>مجموع الدرجات</span><b>'+tot+'</b></div>'+
+        '<div class="rowx" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>المدة</span><b>'+esc(d.duration)+' دقيقة</b></div>'+
+        '<div class="rowx" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>يفتح</span><b>'+esc(d.opens?exDT(d.opens):'—')+'</b></div>'+
+        '<div class="rowx" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>يقفل</span><b>'+esc(d.closes?exDT(d.closes):'—')+'</b></div>'+
+        '<div class="rowx" style="display:flex;justify-content:space-between;padding:4px 0"><span>المجموعات</span><b style="text-align:left">'+esc((d.groups||[]).join(' · '))+'</b></div>';
+      if(EX.questions.length&&tot>0&&(d.groups||[]).length)h+='<div class="msgbox ok" style="margin:10px 0">كل حاجة تمام: '+EX.questions.length+' سؤال ومجموعهم '+tot+' درجة.</div>';
+      else h+='<div class="msgbox bad" style="margin:10px 0">لسه ناقص: لازم سؤال واحد على الأقل ومجموعة واحدة ووقت فتح وقفل.</div>';
+      if(EX.questions.length){
+        h+='<h4 style="margin:10px 0 6px">الأسئلة والإجابات الصح</h4>';
+        h+=EX.questions.slice(0,8).map(function(q,i){
+          return '<div class="exq"><div class="qh"><span>سؤال '+(i+1)+' · '+q.degree+' درجة</span></div><div class="qt">'+esc(q.text)+'</div>'+
+            '<div class="qo">'+(q.type==='essay'?'إجابة مكتوبة (تصحيح يدوي)':('الإجابة الصح: '+esc(q.choices[q.correct]||'')))+'</div></div>';
+        }).join('')+(EX.questions.length>8?'<div class="hint">و'+(EX.questions.length-8)+' سؤال كمان.</div>':'');
+      }
+      h+='<div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="exSave3" style="flex:1">حفظ كمسودة</button>'+
+        (EX.role==='owner'?'<button type="button" class="go" id="exPub" style="flex:1;margin:0">نشر الامتحان</button>':
+          '<button type="button" class="btn ghost" id="exBack2" style="flex:1">→ الأسئلة</button>')+'</div>'+
+        (EX.role!=='owner'?'<div class="hint" style="margin-top:8px">النشر للمالك. احفظ مسودة وكلّمه ينشرها.</div>':'<div class="hint" style="margin-top:8px">بعد النشر الطلبة بيشوفوه في تاب «الامتحانات» في صفحتهم، والدرجة بتنزل في «درجاتي» لوحدها.</div>')+
+        '</div>';
+    }
+    $('exWrap').innerHTML=h;
+    exBind();
+  }
+  function exBind(){
+    var box=$('exWrap');
+    if($('exBack'))$('exBack').onclick=function(){EX.view='list';exLoad()};
+    if($('exBack1'))$('exBack1').onclick=function(){exStep1Back()};
+    if($('exBack2'))$('exBack2').onclick=function(){EX.step=2;exRender()};
+    if($('exGrp'))box.querySelectorAll('#exGrp button').forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
+    if($('exDm'))$('exDm').onclick=function(){var v=Math.max(1,(+exVal('exDur')||20)-5);$('exDur').value=v};
+    if($('exDp'))$('exDp').onclick=function(){var v=Math.min(300,(+exVal('exDur')||20)+5);$('exDur').value=v};
+    if($('exSave1'))$('exSave1').onclick=function(){exSaveData(false)};
+    if($('exNext1'))$('exNext1').onclick=function(){exSaveData(true)};
+    if($('exQType'))box.querySelectorAll('#exQType button').forEach(function(b){b.onclick=function(){
+      EX.qdraft=exQRead();EX.type=b.dataset.qt;EX.correct=-1;exRender()}});
+    if(box.querySelectorAll('[data-qc]').length)box.querySelectorAll('[data-qc]').forEach(function(b){b.onclick=function(){
+      EX.qdraft=exQRead();EX.correct=+b.dataset.qc;exRender()}});
+    if($('exQAdd'))$('exQAdd').onclick=function(){exQAdd()};
+    box.querySelectorAll('[data-qe]').forEach(function(b){b.onclick=function(){exQEdit(+b.dataset.qe)}});
+    box.querySelectorAll('[data-qd]').forEach(function(b){b.onclick=function(){exQDel(+b.dataset.qd)}});
+    if($('exSave3'))$('exSave3').onclick=function(){exSaveData(false)};
+    if($('exPub'))$('exPub').onclick=function(){exPublish(EX.exam&&EX.exam.id)};
+    if($('exQText'))EX.qdraft=exQRead();
+  }
+  function exStep1Back(){EX.step=1;exRender()}
+  function exQRead(){
+    var ch=[],d=EX.qdraft||{};
+    if(EX.type==='mcq'){
+      var inputs=$('exWrap')?$('exWrap').querySelectorAll('[data-qt2]'):[];
+      for(var i=0;i<inputs.length;i++)ch.push(inputs[i].value);
+    }
+    return {text:$('exQText')?$('exQText').value:(d.text||''),degree:$('exQDeg')?$('exQDeg').value:(d.degree||1),
+      choices:ch.length?ch:(d.choices||['','','','']),type:EX.type};
+  }
+  function exCollect(){
+    var d=EX.data||{};
+    var groups=[];
+    if($('exGrp'))$('exGrp').querySelectorAll('button.on').forEach(function(b){groups.push(b.dataset.g)});
+    d.name=$('exName')?$('exName').value:d.name;
+    d.subject=$('exSubj')?$('exSubj').value:(d.subject||'');
+    d.groups=groups;
+    d.duration=$('exDur')?(+$('exDur').value||0):d.duration;
+    if($('exOpenD'))d.opens=($('exOpenD').value?($('exOpenD').value+'T'+($('exOpenT').value||'00:00')):'');
+    if($('exCloseD'))d.closes=($('exCloseD').value?($('exCloseD').value+'T'+($('exCloseT').value||'23:59')):'');
+    d.attempts=$('exAtt')?(+$('exAtt').value||0):(d.attempts||0);
+    d.shuffle=$('exShuf')?$('exShuf').checked:!!d.shuffle;
+    d.showGrade=$('exShow')?$('exShow').checked:!!d.showGrade;
+    EX.data=d;
+    return d;
+  }
+  function exSaveData(goNext){
+    var d=exCollect();
+    if(String(d.name||'').trim().length<2){msg('exMsg','bad','اكتب اسم الامتحان.');return}
+    if(!(d.groups||[]).length){msg('exMsg','bad','اختار مجموعة واحدة على الأقل.');return}
+    if(!(d.duration>=1)){msg('exMsg','bad','المدة لازم تكون دقيقة على الأقل.');return}
+    var btn=goNext?$('exNext1'):$('exSave1');if(btn){btn.disabled=true}
+    $('exMsg').className='msgbox';
+    post({action:'examSave',pin:PIN,exam:EX.exam?EX.exam.id:'',examData:d}).then(function(j){
+      if(btn)btn.disabled=false;
+      if(j&&j.ok){
+        EX.exam={id:j.exam,name:d.name};
+        msg('exMsg','ok',esc(j.message||'اتحفظ.'));
+        if(goNext){EX.step=2;exRender();return}
+        exOpen(j.exam,1);
+        return;
+      }
+      if(authFail(j))return;
+      msg('exMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
+    }).catch(function(){if(btn)btn.disabled=false;msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exQAdd(){
+    var q=exQRead();
+    if(String(q.text||'').trim().length<2){msg('exMsg','bad','اكتب نص السؤال.');return}
+    var deg=+q.degree;if(!(deg>0)){msg('exMsg','bad','اكتب درجة السؤال.');return}
+    var item={type:EX.type,text:String(q.text).trim(),degree:deg};
+    if(EX.type==='mcq'){
+      var ch=(q.choices||[]).map(function(x){return String(x||'').trim()});
+      while(ch.length&&!ch[ch.length-1])ch.pop();
+      if(ch.length<2){msg('exMsg','bad','لازم اختيارين على الأقل.');return}
+      if(EX.correct<0||EX.correct>=ch.length){msg('exMsg','bad','علّم الإجابة الصح بالدايرة.');return}
+      item.choices=ch;item.correct=EX.correct;
+    }
+    var list=EX.questions.slice();
+    if(EX.edit>-1){var old=list[EX.edit]||{};item.qid=old.qid;list[EX.edit]=item;}
+    else list.push(item);
+    var btn=$('exQAdd');if(btn)btn.disabled=true;
+    post({action:'examQsSet',pin:PIN,exam:EX.exam.id,questions:list}).then(function(j){
+      if(j&&j.ok){
+        EX.questions=j.questions||list;EX.edit=-1;EX.correct=-1;EX.qdraft=null;EX.type='mcq';
+        msg('exMsg','ok','اتحفظ السؤال. عندك '+EX.questions.length+' سؤال.');
+        exRender();
+        return;
+      }
+      if(btn)btn.disabled=false;
+      if(authFail(j))return;
+      msg('exMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
+    }).catch(function(){if(btn)btn.disabled=false;msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exQEdit(i){
+    var q=EX.questions[i];if(!q)return;
+    EX.edit=i;EX.type=q.type;EX.correct=q.correct;EX.qdraft={text:q.text,degree:q.degree,choices:q.choices||['','','','']};
+    exRender();
+  }
+  function exQDel(i){
+    if(!confirm('تحذف السؤال ده؟'))return;
+    var list=EX.questions.slice();list.splice(i,1);
+    post({action:'examQsSet',pin:PIN,exam:EX.exam.id,questions:list}).then(function(j){
+      if(j&&j.ok){EX.questions=j.questions||list;EX.edit=-1;exRender();return}
+      if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر الحذف.'));
+    }).catch(function(){msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exPublish(id){
+    if(!id)return;
+    if(!confirm('تنشر الامتحان؟ بعد النشر الطلبة هيشوفوه على طول.'))return;
+    post({action:'examPublish',pin:PIN,exam:id}).then(function(j){
+      if(j&&j.ok){msg('exMsg','ok',esc(j.message));EX.view='list';exLoad();return}
+      if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر النشر.'));
+    }).catch(function(){msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exClose(id){
+    if(!confirm('تقفل الامتحان؟ مفيش طالب جديد هيبدأ، واللي بدأ يقدر يسلّم.'))return;
+    post({action:'examClose',pin:PIN,exam:id}).then(function(j){
+      if(j&&j.ok){msg('exMsg','ok',esc(j.message));EX.view='list';exLoad();return}
+      if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر الإغلاق.'));
+    }).catch(function(){msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exDelete(id){
+    if(!confirm('تحذف الامتحان؟'))return;
+    var go=function(force){
+      post({action:'examDelete',pin:PIN,exam:id,force:force?true:false}).then(function(j){
+        if(j&&j.ok){msg('exMsg','ok',esc(j.message));EX.view='list';exLoad();return}
+        if(j&&j.error==='subs'){
+          if(confirm(j.message+'\n\nأكمل الحذف؟'))go(true);
+          return;
+        }
+        if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر الحذف.'));
+      }).catch(function(){msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+    };
+    go(false);
+  }
+  /* ---- التسليمات والتصحيح ---- */
+  function exOpenSubs(id){
+    var box=$('exWrap');box.innerHTML='<div class="empty">بجيب التسليمات…</div>';
+    post({action:'examSubs',pin:PIN,exam:id}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">'+esc((j&&j.message)||'تعذّر التحميل.')+'</div>';return}
+      EX.subs=j;EX.view='subs';exSubsView();
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  function exSubsView(){
+    var j=EX.subs||{},e=j.exam||{},h='';
+    h+='<div class="exHead"><button type="button" class="back" id="exBackS">→ رجوع</button><b>'+esc(e.name||'')+'</b></div>';
+    h+='<div class="stats"><div class="stat"><b>'+(j.count||0)+'</b><small>سلّم</small></div>'+
+      '<div class="stat '+(j.waiting?'bad':'ok')+'"><b>'+(j.waiting||0)+'</b><small>مستني تصحيح</small></div>'+
+      '<div class="stat"><b>'+esc(e.total||0)+'</b><small>من كام</small></div></div>';
+    if(!(j.subs||[]).length){h+='<div class="empty" style="margin-top:12px">مفيش تسليمات لسه.</div>';}
+    else{
+      h+='<h3 style="margin:12px 0 6px">الطلاب</h3>';
+      h+=(j.subs||[]).map(function(s){
+        var tag=s.status===EX_WAIT?'<span class="abs big">مستني تصحيح</span>':(s.status===EX_DONE?'<span class="abs none">مصحح</span>':'<span class="abs big">جاري</span>');
+        return '<div class="st"><div class="l1"><b>'+esc(s.name)+'</b><span class="abs">'+s.pct+'%</span></div>'+
+          '<div class="l2"><span>'+esc(s.group)+' · '+s.total+' / '+s.max+'</span></div>'+
+          '<div class="l2"><span>سلّم '+esc(exDT(s.submitted))+'</span></div>'+
+          '<div class="l2">'+tag+'</div>'+
+          '<button type="button" data-sub="'+esc(s.sub)+'" style="margin-top:8px;border:0;border-radius:9px;padding:8px 16px;font:inherit;font-weight:800;font-size:12px;background:var(--acc);color:var(--onacc);cursor:pointer">'+(s.status===EX_WAIT?'صحح المقالي':'مراجعة')+'</button></div>';
+      }).join('');
+    }
+    $('exWrap').innerHTML=h;
+    if($('exBackS'))$('exBackS').onclick=function(){EX.view='list';exLoad()};
+    $('exWrap').querySelectorAll('[data-sub]').forEach(function(b){b.onclick=function(){exOpenSub(b.dataset.sub)}});
+  }
+  function exOpenSub(sub){
+    var box=$('exWrap');box.innerHTML='<div class="empty">بفتح التسليم…</div>';
+    post({action:'examSub',pin:PIN,sub:sub}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;box.innerHTML='<div class="empty">'+esc((j&&j.message)||'تعذّر التحميل.')+'</div>';return}
+      EX.sub=j;EX.view='grade';exGradeView();
+    }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
+  }
+  function exGradeView(){
+    var j=EX.sub||{},s=j.sub||{},h='';
+    h+='<div class="exHead"><button type="button" class="back" id="exBackG">→ رجوع</button><b>'+esc(s.name||'')+'</b></div>';
+    h+='<div class="hint" style="margin-bottom:8px">'+esc(j.exam&&j.exam.name||'')+' · '+esc(s.group||'')+'<br>سلّم '+esc(exDT(s.submitted))+'</div>';
+    h+='<div class="stats"><div class="stat"><b>'+esc(s.auto||0)+'</b><small>تلقائي</small></div>'+
+      '<div class="stat"><b>'+esc(s.manual||0)+'</b><small>مقالي</small></div>'+
+      '<div class="stat ok"><b>'+esc(s.total||0)+'</b><small>من '+esc(s.max||0)+'</small></div></div>';
+    (j.items||[]).forEach(function(it,i){
+      if(it.type==='mcq'){
+        var pick=(it.choice===null||it.choice===undefined)?'مجاوبش':(it.choices[it.choice]||'');
+        h+='<div class="exq"><div class="qh"><span>سؤال '+it.no+' · '+it.degree+' درجة</span><span class="'+(it.ok?'abs none':'abs big')+'">'+(it.ok?'صح':'غلط')+'</span></div>'+
+          '<div class="qt">'+esc(it.text)+'</div><div class="qo">إجابته: '+esc(pick)+' · الصح: '+esc(it.choices[it.correct]||'')+'</div></div>';
+      }else{
+        h+='<div class="exq"><div class="qh"><span>سؤال '+it.no+' · مقالي · '+it.degree+' درجة</span></div>'+
+          '<div class="qt">'+esc(it.text)+'</div>'+
+          '<div class="qo" style="color:var(--txt);background:var(--field);border-radius:8px;padding:8px;margin-top:6px;line-height:1.9;white-space:pre-wrap">'+esc(it.essay||'الطالب مكتبش حاجة')+'</div>'+
+          '<label style="margin-top:8px">الدرجة (من '+it.degree+')</label><input data-mk="'+esc(it.qid)+'" inputmode="decimal" value="'+esc(it.mark)+'" style="direction:ltr">'+
+          '</div>';
+      }
+    });
+    h+='<button type="button" class="go" id="exGradeGo" style="margin-top:10px">حفظ التصحيح</button>'+
+      '<div class="hint" style="margin-top:8px">أول ما تحفظ، الدرجة بتنزل في تاب الدرجات وفي «درجاتي» عند الطالب لوحده.</div>';
+    $('exWrap').innerHTML=h;
+    if($('exBackG'))$('exBackG').onclick=function(){EX.view='subs';exSubsView()};
+    $('exGradeGo').onclick=function(){
+      var marks=[];
+      $('exWrap').querySelectorAll('[data-mk]').forEach(function(inp){marks.push({qid:inp.dataset.mk,mark:inp.value})});
+      var b=$('exGradeGo');b.disabled=true;
+      post({action:'examGradeSub',pin:PIN,sub:(j.sub||{}).sub,marks:marks}).then(function(r){
+        b.disabled=false;
+        if(r&&r.ok){
+          msg('exMsg','ok',esc(r.message));
+          post({action:'examSubs',pin:PIN,exam:(j.exam||{}).id}).then(function(k){
+            if(k&&k.ok){EX.subs=k;EX.view='subs';exSubsView();}
+          }).catch(function(){});
+          return;
+        }
+        if(authFail(r))return;msg('exMsg','bad',esc((r&&r.message)||'تعذّر الحفظ.'));
+      }).catch(function(){b.disabled=false;msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+    };
+  }
+  /* ---- طباعة PDF: نسخة الطالب + نسخة الإجابات ---- */
+  function exPrintAsk(id){
+    EX.printId=id;
+    var h='<div class="exHead"><button type="button" class="back" id="exBackP">→ رجوع</button><b>طباعة الامتحان</b></div>'+
+      '<div class="fm"><div class="hint" style="margin-bottom:10px">اختار النسخة، وبعد ما تفتح اضغط «طباعة» واختار «حفظ كـ PDF».</div>'+
+      '<button type="button" class="go" data-pr="q" style="margin-bottom:8px">نسخة الطالب (من غير إجابات)</button>'+
+      '<button type="button" class="btn" data-pr="a">نسخة الإجابات (للمراجعة)</button></div>';
+    $('exWrap').innerHTML=h;
+    if($('exBackP'))$('exBackP').onclick=function(){EX.view='list';exList()};
+    $('exWrap').querySelectorAll('[data-pr]').forEach(function(b){b.onclick=function(){exPrint(id,b.dataset.pr)}});
+  }
+  function exPrint(id,mode){
+    var w=null;try{w=window.open('','_blank')}catch(e){}
+    if(!w){msg('exMsg','bad','المتصفح منع فتح صفحة الطباعة. جرّب من متصفح تاني.');return}
+    try{w.document.write('<html dir="rtl"><body style="font-family:Cairo,sans-serif;padding:24px">بجهز الطباعة…</body></html>')}catch(e){}
+    post({action:'examPrint',pin:PIN,exam:id}).then(function(j){
+      if(!j||!j.ok){try{w.close()}catch(e){};if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر التحميل.'));return}
+      var h=exPrintHtml(j,mode);
+      try{
+        w.document.open();w.document.write(h);w.document.close();
+        setTimeout(function(){try{w.focus();w.print()}catch(e){}},350);
+      }catch(err){msg('exMsg','bad','تعذّر تجهيز صفحة الطباعة.')}
+    }).catch(function(){try{w.close()}catch(e){};msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exPrintHtml(j,mode){
+      var e=j.exam||{},qs=j.questions||[],key=(mode==='a');
+      var css='@page{size:A4;margin:18mm 14mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:0}'+
+        'h1{font-size:20px;margin:0 0 2px}h2{font-size:14px;margin:0 0 10px;font-weight:600;color:#444}'+
+        '.hd{border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}'+
+        '.meta{font-size:12px;color:#333;margin:2px 0}.meta b{font-weight:800}'+
+        '.q{margin:0 0 14px;page-break-inside:avoid}.q .t{font-size:14px;font-weight:700;margin-bottom:6px}'+
+        '.q .o{font-size:13px;margin:3px 0 3px 0;padding-right:6px}.q .ok{background:#e8f7ec;border-radius:4px;padding:3px 6px}'+
+        '.ln{border-bottom:1px dotted #999;height:16px;margin:6px 0}'+
+        '.ft{margin-top:16px;border-top:1px solid #999;padding-top:8px;font-size:11px;color:#555;text-align:center}'+
+        '.ans{font-size:12px;color:#0a5;font-weight:800}';
+      var h='<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(e.name||'امتحان')+'</title><style>'+css+'</style></head><body>';
+      h+='<div class="hd"><h1>'+esc(e.name||'امتحان')+'</h1><h2>'+esc(e.subject||'')+(key?' · نسخة الإجابات':'')+'</h2>'+
+        '<div class="meta">المجموعات: <b>'+esc((e.groups||[]).join(' · '))+'</b></div>'+
+        '<div class="meta">عدد الأسئلة: <b>'+qs.length+'</b> · مجموع الدرجات: <b>'+esc(j.total||0)+'</b> · المدة: <b>'+esc(e.duration||0)+' دقيقة</b></div>'+
+        '<div class="meta">يفتح: <b>'+esc(exDT(e.opens))+'</b> · يقفل: <b>'+esc(exDT(e.closes))+'</b></div>'+
+        (key?'':'<div class="meta" style="margin-top:8px">الاسم: ............................. · رقم الحجز: ..................... · المجموعة: ...................</div>')+
+        '</div>';
+      qs.forEach(function(q,i){
+        h+='<div class="q"><div class="t">'+(i+1)+') '+esc(q.text)+' <span class="ans">('+q.degree+' درجة)</span></div>';
+        if(q.type==='mcq'){
+          q.choices.forEach(function(c,ci){
+            var good=key&&ci===q.correct;
+            h+='<div class="o'+(good?' ok':'')+'">'+['أ','ب','ج','د','هـ','و'][ci]+') '+esc(c)+(good?' ✓':'')+'</div>';
+          });
+        }else{
+          if(key)h+='<div class="ans">إجابة مكتوبة — بتتصحح بإيد المدرس ('+q.degree+' درجة)</div>';
+          else h+='<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>';
+        }
+        h+='</div>';
+      });
+      h+='<div class="ft">د. أحمد عماد · '+esc(e.name||'')+(key?' · نسخة الإجابات':'')+'</div></body></html>';
+      return h;
+  }
+  // خطاف للاختبار بس
+  window.__exTest={open:function(){goTab('exams')},state:function(){return EX},printHtml:function(j,m){return exPrintHtml(j,m)}};
 
   // ======== بداية ========
   if(PIN){
