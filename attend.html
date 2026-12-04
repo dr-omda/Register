@@ -1523,7 +1523,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   }
   function groupChips(){
     $('gsel').innerHTML='<button type="button" data-g="" class="'+(GR.group===''?'on':'')+'">كل المجموعات</button>'+
-      GROUPS.map(function(g){return '<button type="button" data-g="'+esc(g)+'" class="'+(GR.group===g?'on':'')+'">'+esc(g)+'</button>'}).join('');
+      grpNames().map(function(g){return '<button type="button" data-g="'+esc(g)+'" class="'+(GR.group===g?'on':'')+'">'+esc(g)+'</button>'}).join('');
   }
   // ======== أوائل الامتحان (الكل + كل مجموعة لوحدها) ========
   var TOP={f:'all',j:null};
@@ -1582,6 +1582,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       });
     }).catch(function(){});
   }
+  function grpNames(){var out=[],seen={};CG_LIST.forEach(function(g){if(g&&g.name&&!seen[g.name]){seen[g.name]=1;out.push(g.name)}});return out}
+  function baseGrpNames(){var out=[];CG_LIST.forEach(function(g){if(g&&g.name&&g.kind==='base')out.push(g.name)});return out}
   function gType(name){
     if(GROUPS.indexOf(name)>-1)return name.indexOf('سنتر')>-1?'center':'online';
     for(var i=0;i<CG_LIST.length;i++)if(CG_LIST[i].name===name&&CG_LIST[i].type)return CG_LIST[i].type;
@@ -1652,7 +1654,6 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   function ctrGroups(onl){
     var seen={},list=[];
     CG_LIST.forEach(function(g){if(!seen[g.name]){seen[g.name]=1;list.push(g)}});
-    GROUPS.forEach(function(n){if(!seen[n]){seen[n]=1;list.push({name:n,active:true,kind:'base'})}});
     return list.filter(function(g){return g.active&&(gType(g.name)==='online')===!!onl});
   }
   var CTR_OPEN=null;
@@ -1737,7 +1738,6 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       if(seen[g.name])return;seen[g.name]=1;
       if(g.kind==='base')bases.push(g);else specials.push(g);
     });
-    GROUPS.forEach(function(n){if(!seen[n])bases.push({name:n,active:true,kind:'base'})});
     var h='<div class="hint" style="margin:0 0 6px">المجموعات الأساسية'+(own?'':' (إدارتها للمالك — حصصها قراءة بس للمشرفين)')+':</div><div class="fm">';
     h+=bases.map(function(g){return grpCard(g.name,{base:true,active:g.active,chip:g.active?'':'<span class="abs big">مخفية</span>'})}).join('');
     h+='</div><div class="hint" style="margin:10px 0 6px">المجموعات الخاصة:</div>';
@@ -2285,9 +2285,9 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   function initGrades(){
     if(!$('grMonth').options.length){
       monthOpts($('grMonth'),-2,1,0);
-      $('grGroup').innerHTML=GROUPS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
       $('grDate').value=isoToday();
     }
+    $('grGroup').innerHTML=baseGrpNames().map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
   }
   $('grLoad').addEventListener('click',function(){
     var exam=$('grExam').value.trim();
@@ -2350,8 +2350,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   function initPay(){
     if(!$('pyMonth').options.length){
       monthOpts($('pyMonth'),-5,2,0);
-      $('pyGroup').innerHTML='<option value="">كل المجموعات</option>'+GROUPS.map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
     }
+    $('pyGroup').innerHTML='<option value="">كل المجموعات</option>'+grpNames().map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
     loadPay();
   }
   function loadPay(keepMsg){
@@ -2435,7 +2435,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   function dgSync(){var g=$('dgGroup').value;$('dgLocWrap').style.display=/أونلاين$/.test(g)?'none':''}
   function openGrp(id,name,group,done){
     GCD={id:id,done:done};$('dgWho').textContent=name+' · المجموعة الحالية: '+group;
-    $('dgGroup').innerHTML=GROUPS.concat(CG_LIST.map(function(g){return g.name})).filter(function(g){return g!==group}).map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
+    $('dgGroup').innerHTML=grpNames().filter(function(g){return g!==group}).map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
     dgSync();$('dgMsg').className='msgbox';$('dgGo').disabled=false;$('dlgGrp').classList.add('on');
   }
   $('dgGroup').addEventListener('change',dgSync);
