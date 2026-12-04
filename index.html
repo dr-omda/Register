@@ -967,13 +967,13 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
     if(busy)return;
     busy=true;CUR='done';renderSteps();lockInput('جارٍ تأكيد الحجز...');showTyping();
     var base={action:'create',key:reqKey,name:S.name,sub:S.sub,year:S.year,edu:S.edu,group:S.grp||groupFor(S.year,S.bk),grp:S.grp||'',bk:S.bk,loc:S.bk==='اونلاين'?'':S.loc,month:S.month,monthLabel:monthLabel(S.month),ph:S.ph,pp:S.pp,gov:S.gov,addr:S.addr,photo:S.photo};
-    var out=null,errMsg='',dupId='';
+    var out=null,errMsg='',dupId='',replacedOld=[];
     try{
       if(DEMO){await sleep(700);out={id:makeId(),status:'demo',at:new Date().toISOString()}}
       else{
         for(var t=0;t<3&&!out;t++){
           var id=makeId(),res=await post(Object.assign({id:id},base));
-          if(res&&res.ok)out={id:res.id||id,status:(res.status==='confirmed'?'confirmed':'pending'),at:res.at||new Date().toISOString()};
+          if(res&&res.ok){out={id:res.id||id,status:(res.status==='confirmed'?'confirmed':'pending'),at:res.at||new Date().toISOString()};replacedOld=(res.replaced||[]);}
           else if(res&&res.error==='dup'){errMsg=(res.message||'فيه طلب بالفعل على الرقم ده في الشهر ده.');dupId=res.id||'';break}
           else{errMsg=(res&&res.message)||'تعذّر إتمام الحجز، راجع البيانات وجرّب تاني.';break}
         }
@@ -992,6 +992,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
     rec={id:out.id,status:out.status,at:out.at,name:base.name,sub:base.sub,year:base.year,edu:base.edu,group:base.group,month:base.month,monthLabel:base.monthLabel,online:S.bk==='اونلاين',loc:base.loc,ph:base.ph,pp:base.pp,gov:base.gov};
     try{localStorage.setItem('chem-last-ticket',JSON.stringify(rec))}catch(e){}
     clearDraft();buzz([20,40,20]);
+    if(replacedOld&&replacedOld.length)rowIn('كان عندك طلب قديم لسه مستني تأكيد لشهر <b>'+esc(base.monthLabel||'')+'</b>، اتلغى وده الطلب الجديد.');
     ticket();
   }
 
@@ -1212,6 +1213,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
 
   // ======== آخر حجز محفوظ ========
   function lastTicket(){try{return JSON.parse(localStorage.getItem('chem-last-ticket')||'null')}catch(e){return null}}
+  function clearLast(){try{localStorage.removeItem('chem-last-ticket')}catch(e){};rec=null}
   function statusText(st){return st==='confirmed'?'مؤكد':st==='pending'?'في انتظار التأكيد':st==='demo'?'نسخة تجريبية':'غير معروف'}
   function showLast(){
     var l=lastTicket();
@@ -1250,7 +1252,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
   // ======== إعادة الضبط والبداية ========
   function clearChat(){CUR='';HIST=[];gen++;chat.innerHTML='';typingEl=null;handler=null;busy=false;suggestOn=false;$('sug').classList.remove('on');hideTyping();lockInput('اختار من فوق')}
   function resetAll(){
-    S=blank();rec=null;reqKey=uuid();clearDraft();$('clip').classList.remove('pulse');
+    S=blank();rec=null;reqKey=uuid();clearDraft();clearLast();$('clip').classList.remove('pulse');
     start();
   }
   function resume(){
@@ -1273,6 +1275,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
       if(l&&l.status==='pending'){
         rowIn('عندك طلب حجز لسه <b>مستني تأكيد</b> لشهر <b>'+esc(l.monthLabel||monthLabel(l.month)||'-')+'</b>.');
         addOpts([{t:'شوف حالة الحجز',v:'show'},{t:'حجز جديد',v:'new'}],function(v){ if(v==='show')showLast(); else resetAll(); });
+        rowIn('لو ده طلب قديم مش محتاجه، دوس <b>حجز جديد</b> وهنلغيه ونبدأ من الأول.');
         return;
       }
       stepName();
@@ -1417,7 +1420,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
     else if(act==='grades')exOpen('grades');
     else if(act==='new')resetAll();
     else if(act==='theme')setTheme(!document.documentElement.classList.contains('dark'));
-    else if(act==='clear'){clearDraft();rowIn('مسحت البيانات المحفوظة على الجهاز.');}
+    else if(act==='clear'){clearDraft();clearLast();rowIn('مسحت البيانات المحفوظة على الجهاز — المسودة وآخر تذكرة اتحفظت.');}
   });
 
 
