@@ -449,6 +449,14 @@ header{backdrop-filter:blur(10px)}
 main::-webkit-scrollbar,.sheet .body::-webkit-scrollbar{width:5px}
 main::-webkit-scrollbar-thumb,.sheet .body::-webkit-scrollbar-thumb{background:rgba(128,144,152,.35);border-radius:99px}
 .msgbox{border-radius:12px}
+#exWrap .msgbox.ok{background:rgba(16,185,129,.13);color:#0a7d5f;border:1px solid rgba(16,185,129,.35)}
+#exWrap .msgbox.bad{background:rgba(229,83,75,.12);color:#b91c1c;border:1px solid rgba(229,83,75,.3)}
+#exMsg.ok{background:rgba(16,185,129,.13);color:#0a7d5f;border:1px solid rgba(16,185,129,.35)}
+#exMsg.bad{background:rgba(229,83,75,.12);color:#b91c1c;border:1px solid rgba(229,83,75,.3)}
+html.dark #exMsg.ok{background:rgba(16,185,129,.18);color:#b8f2d8}
+html.dark #exMsg.bad{background:rgba(229,83,75,.2);color:#fca5a5}
+html.dark #exWrap .msgbox.ok{background:rgba(16,185,129,.18);color:#b8f2d8}
+html.dark #exWrap .msgbox.bad{background:rgba(229,83,75,.2);color:#fca5a5}
 button{cursor:pointer}
 
 /* ===== c16 interior polish ===== */
@@ -3466,8 +3474,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         }).join('')+(EX.questions.length>8?'<div class="hint">و'+(EX.questions.length-8)+' سؤال كمان.</div>':'');
       }
       h+='<div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="exSave3" style="flex:1">حفظ كمسودة</button>'+
-        (EX.role==='owner'?'<button type="button" class="go" id="exPub" style="flex:1;margin:0">نشر الامتحان</button>':
-          '<button type="button" class="btn ghost" id="exBack2" style="flex:1">→ الأسئلة</button>')+'</div>'+
+        (EX.role==='owner'?'<button type="button" class="go" id="exPub" style="flex:1;margin:0">نشر الامتحان</button>':'')+'</div>'+
+        '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="exBack2" style="flex:1">→ الأسئلة</button></div>'+
         (EX.role!=='owner'?'<div class="hint" style="margin-top:8px">النشر للمالك. احفظ مسودة وكلّمه ينشرها.</div>':'<div class="hint" style="margin-top:8px">بعد النشر الطلبة بيشوفوه في تاب «الامتحانات» في صفحتهم، والدرجة بتنزل في «درجاتي» لوحدها.</div>')+
         '</div>';
     }
@@ -3482,6 +3490,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if($('exGrp'))box.querySelectorAll('#exGrp button').forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
     if($('exDm'))$('exDm').onclick=function(){var v=Math.max(1,(+exVal('exDur')||20)-5);$('exDur').value=v};
     if($('exDp'))$('exDp').onclick=function(){var v=Math.min(300,(+exVal('exDur')||20)+5);$('exDur').value=v};
+    if($('exNext2'))$('exNext2').onclick=function(){exStep2Next()};
     if($('exSave1'))$('exSave1').onclick=function(){exSaveData(false)};
     if($('exNext1'))$('exNext1').onclick=function(){exSaveData(true)};
     if($('exQType'))box.querySelectorAll('#exQType button').forEach(function(b){b.onclick=function(){
@@ -3494,6 +3503,16 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if($('exSave3'))$('exSave3').onclick=function(){exSaveData(false)};
     if($('exPub'))$('exPub').onclick=function(){exPublish(EX.exam&&EX.exam.id)};
     if($('exQText'))EX.qdraft=exQRead();
+  }
+  function exStep2Next(){
+    var draft=$('exQText')?String($('exQText').value||'').trim():'';
+    var go=function(){
+      if(!(EX.questions||[]).length){msg('exMsg','bad','ضيف سؤال واحد على الأقل قبل المراجعة.');return}
+      EX.qdraft=null;EX.edit=-1;EX.correct=-1;EX.step=3;exRender();
+      try{$('exWrap').scrollTop=0}catch(e){}
+    };
+    if(draft.length>=2)return exQAdd(go);
+    go();
   }
   function exStep1Back(){EX.step=1;exRender()}
   function exQRead(){
@@ -3534,6 +3553,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         EX.exam={id:j.exam,name:d.name};
         msg('exMsg','ok',esc(j.message||'اتحفظ.'));
         if(goNext){EX.step=2;exRender();return}
+        if(EX.step===3){EX.view='list';exLoad();return}
         exOpen(j.exam,1);
         return;
       }
@@ -3541,7 +3561,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       msg('exMsg','bad',esc((j&&j.message)||'تعذّر الحفظ.'));
     }).catch(function(){if(btn)btn.disabled=false;msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
-  function exQAdd(){
+  function exQAdd(then){
     var q=exQRead();
     if(String(q.text||'').trim().length<2){msg('exMsg','bad','اكتب نص السؤال.');return}
     var deg=+q.degree;if(!(deg>0)){msg('exMsg','bad','اكتب درجة السؤال.');return}
@@ -3562,6 +3582,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         EX.questions=j.questions||list;EX.edit=-1;EX.correct=-1;EX.qdraft=null;EX.type='mcq';
         msg('exMsg','ok','اتحفظ السؤال. عندك '+EX.questions.length+' سؤال.');
         exRender();
+        if(typeof then==='function')then();
         return;
       }
       if(btn)btn.disabled=false;
