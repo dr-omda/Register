@@ -595,6 +595,12 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   #pane-exams .go{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:800;font-size:14px;background:var(--acc);color:var(--onacc);cursor:pointer}
   #pane-exams .btn{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-weight:800;font-size:13px;background:var(--card2);color:var(--txt);cursor:pointer}
   #pane-exams input,#pane-exams textarea,#pane-exams select{font-family:inherit}
+@media print{
+  .wa-top,.tabs,.bottom,.ham,.wa-fab,.ib,.sheet,.mask{display:none!important}
+  body,html{background:#fff!important;position:static!important;overflow:visible!important}
+  .pane{display:block!important;padding:0!important}
+  .pane:not(#pane-exams){display:none!important}
+}
 </style>
 </head>
 <body>
@@ -3735,41 +3741,73 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     }).catch(function(){try{w.close()}catch(e){};msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
   function exPrintHtml(j,mode){
-      var e=j.exam||{},qs=j.questions||[],key=(mode==='a');
-      var css='@page{size:A4;margin:18mm 14mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:0}'+
-        'h1{font-size:20px;margin:0 0 2px}h2{font-size:14px;margin:0 0 10px;font-weight:600;color:#444}'+
-        '.hd{border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}'+
-        '.meta{font-size:12px;color:#333;margin:2px 0}.meta b{font-weight:800}'+
-        '.q{margin:0 0 14px;page-break-inside:avoid}.q .t{font-size:14px;font-weight:700;margin-bottom:6px}'+
-        '.q .o{font-size:13px;margin:3px 0 3px 0;padding-right:6px}.q .ok{background:#e8f7ec;border-radius:4px;padding:3px 6px}'+
-        '.ln{border-bottom:1px dotted #999;height:16px;margin:6px 0}'+
-        '.ft{margin-top:16px;border-top:1px solid #999;padding-top:8px;font-size:11px;color:#555;text-align:center}'+
-        '.ans{font-size:12px;color:#0a5;font-weight:800}';
-      var h='<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(e.name||'امتحان')+'</title><style>'+css+'</style></head><body>';
-      h+='<div class="hd"><h1>'+esc(e.name||'امتحان')+'</h1><h2>'+esc(e.subject||'')+(key?' · نسخة الإجابات':'')+'</h2>'+
-        '<div class="meta">المجموعات: <b>'+esc((e.groups||[]).join(' · '))+'</b></div>'+
-        '<div class="meta">عدد الأسئلة: <b>'+qs.length+'</b> · مجموع الدرجات: <b>'+esc(j.total||0)+'</b> · المدة: <b>'+esc(e.duration||0)+' دقيقة</b></div>'+
-        '<div class="meta">يفتح: <b>'+esc(exDT(e.opens))+'</b> · يقفل: <b>'+esc(exDT(e.closes))+'</b></div>'+
-        (key?'':'<div class="meta" style="margin-top:8px">الاسم: ............................. · رقم الحجز: ..................... · المجموعة: ...................</div>')+
-        '</div>';
-      qs.forEach(function(q,i){
-        h+='<div class="q"><div class="t">'+(i+1)+') '+esc(q.text)+' <span class="ans">('+q.degree+' درجة)</span></div>';
-        if(q.type==='mcq'){
-          q.choices.forEach(function(c,ci){
-            var good=key&&ci===q.correct;
-            h+='<div class="o'+(good?' ok':'')+'">'+['أ','ب','ج','د','هـ','و'][ci]+') '+esc(c)+(good?' ✓':'')+'</div>';
-          });
-        }else{
-          if(key)h+='<div class="ans">إجابة مكتوبة — بتتصحح بإيد المدرس ('+q.degree+' درجة)</div>';
-          else h+='<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>';
-        }
+    var e=j.exam||{},qs=j.questions||[],key=(mode==='a');
+    var css='@page{size:A4;margin:15mm 13mm}'+
+      '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+      'html,body{margin:0;padding:0}'+
+      'body{font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl;color:#111;font-size:12pt;line-height:1.75}'+
+      '.hd{border:1.6px solid #111;border-radius:10px;padding:11px 13px;margin:0 0 16px;break-inside:avoid;page-break-inside:avoid}'+
+      '.hd .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}'+
+      '.hd h1{font-size:17pt;margin:0;font-weight:800;line-height:1.3}'+
+      '.hd .sub{font-size:10.5pt;color:#333;margin-top:3px;font-weight:600}'+
+      '.hd .tag{flex:0 0 auto;font-size:9.5pt;font-weight:800;border:1.4px solid #111;border-radius:999px;padding:3px 12px;white-space:nowrap}'+
+      '.hd .tag.k{background:#111;color:#fff}'+
+      '.meta{display:flex;flex-wrap:wrap;gap:3px 18px;font-size:10.5pt;margin-top:9px;border-top:1px dashed #999;padding-top:8px}'+
+      '.meta span b{font-weight:800}'+
+      '.stu{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:10.5pt;margin-top:9px;border-top:1px dashed #999;padding-top:8px}'+
+      '.stu i{font-style:normal;border-bottom:1px dotted #444;display:inline-block;min-width:110px;height:17px;margin-inline-start:4px}'+
+      '.q{break-inside:avoid;page-break-inside:avoid;margin:0 0 13px;padding:0 0 11px;border-bottom:1px dashed #bbb}'+
+      '.q:last-of-type{border-bottom:0}'+
+      '.q .t{display:flex;align-items:flex-start;gap:8px;font-size:12pt;font-weight:700;margin:0 0 7px}'+
+      '.q .n{flex:0 0 auto;width:23px;height:23px;border:1.4px solid #111;border-radius:50%;display:grid;place-items:center;font-size:10pt;font-weight:800;line-height:1}'+
+      '.q .mk{flex:0 0 auto;margin-inline-start:auto;font-size:9pt;font-weight:800;border:1px solid #111;border-radius:6px;padding:1px 8px;white-space:nowrap}'+
+      '.opts{display:grid;grid-template-columns:1fr 1fr;gap:1px 20px;margin:5px 0 0;padding:0 30px 0 0}'+
+      '.opt{display:flex;align-items:flex-start;gap:7px;font-size:11.5pt}'+
+      '.opt .b{flex:0 0 auto;width:13px;height:13px;border:1.3px solid #444;border-radius:50%;margin-top:6px}'+
+      '.opt.ok{font-weight:800}'+
+      '.opt.ok .b{border-color:#0a7a3d;background:#0a7a3d}'+
+      '.lines{margin:8px 0 0;padding:0 4px 0 0}'+
+      '.ln{border-bottom:1px solid #9a9a9a;height:24px}'+
+      '.note{font-size:10pt;color:#444;margin:6px 0 0}'+
+      '.ft{margin-top:16px;border-top:1px solid #999;padding-top:7px;font-size:9pt;color:#555;display:flex;justify-content:space-between;gap:10px}'+
+      '.ans{color:#0a7a3d;font-weight:800}';
+    var h='<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(e.name||'امتحان')+'</title><style>'+css+'</style></head><body>';
+    h+='<div class="hd"><div class="top"><div><h1>'+esc(e.name||'امتحان')+'</h1>'+
+      '<div class="sub">'+esc(e.subject||'')+' — د. أحمد عماد</div></div>'+
+      '<div class="tag'+(key?' k':'')+'">'+(key?'نموذج الإجابة':'نسخة الطالب')+'</div></div>'+
+      '<div class="meta">'+
+        '<span>المجموعات: <b>'+esc((e.groups||[]).join(' · '))+'</b></span>'+
+        '<span>عدد الأسئلة: <b>'+qs.length+'</b></span>'+
+        '<span>مجموع الدرجات: <b>'+esc(j.total||0)+'</b></span>'+
+        '<span>المدة: <b>'+esc(e.duration||0)+' دقيقة</b></span>'+
+      '</div>'+
+      '<div class="meta">'+
+        '<span>يفتح: <b>'+esc(exDT(e.opens))+'</b></span>'+
+        '<span>يقفل: <b>'+esc(exDT(e.closes))+'</b></span>'+
+      '</div>'+
+      (key?'':'<div class="stu"><span>الاسم:<i></i></span><span>رقم الحجز:<i></i></span><span>المجموعة:<i></i></span></div>')+
+      '</div>';
+    qs.forEach(function(q,i){
+      var marks='<span class="mk">'+q.degree+' درجة</span>';
+      h+='<div class="q"><div class="t"><span class="n">'+(i+1)+'</span><span>'+esc(q.text)+'</span>'+marks+'</div>';
+      if(q.type==='mcq'){
+        h+='<div class="opts">';
+        q.choices.forEach(function(c,ci){
+          var good=key&&ci===q.correct;
+          h+='<div class="opt'+(good?' ok':'')+'"><span class="b"></span><span>'+['أ','ب','ج','د','هـ','و'][ci]+') '+esc(c)+(good?' ✓':'')+'</span></div>';
+        });
         h+='</div>';
-      });
-      h+='<div class="ft">د. أحمد عماد · '+esc(e.name||'')+(key?' · نسخة الإجابات':'')+'</div></body></html>';
-      return h;
+      }else{
+        if(key)h+='<div class="note ans">إجابة مكتوبة — بتتصحح بإيد المدرس ('+q.degree+' درجة)</div>';
+        else h+='<div class="lines"><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>';
+      }
+      h+='</div>';
+    });
+    h+='<div class="ft"><span>د. أحمد عماد · '+esc(e.name||'')+'</span><span>'+(key?'نموذج الإجابة — سري':'نسخة الطالب')+'</span></div></body></html>';
+    return h;
   }
   // خطاف للاختبار بس
-  window.__exTest={open:function(){goTab('exams')},state:function(){return EX},printHtml:function(j,m){return exPrintHtml(j,m)}};
+  if(/[?&]test=1/.test(location.search))window.__exTest={open:function(){goTab('exams')},state:function(){return EX},printHtml:function(j,m){return exPrintHtml(j,m)}};
 
   // ======== بداية ========
   if(PIN){
