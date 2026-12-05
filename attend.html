@@ -371,6 +371,32 @@ h3{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:700}
 .sheet .tm2 input{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;font:inherit;font-size:14px;font-weight:700;direction:ltr;color:var(--txt)}
 .sheet .tm2 input.chg{border-color:var(--acc)}
 .sheet .inh{font-size:10.5px;color:var(--mut);margin-top:4px}
+
+/* ===== نموذج كتابة السؤال في بناء الامتحان ===== */
+#exWrap label{display:block;text-align:right;font-size:12.5px;font-weight:800;color:var(--mut);margin:12px 0 6px;line-height:1.6}
+#exWrap textarea#exQText{display:block;width:100%;box-sizing:border-box;min-height:104px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--txt);
+  font-family:inherit;font-size:15px;line-height:1.8;text-align:right;direction:rtl;resize:none;overflow:hidden}
+#exWrap textarea#exQText:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(190,18,60,.12)}
+html[data-theme=dark] #exWrap textarea#exQText:focus,html.dark #exWrap textarea#exQText:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(251,113,133,.22)}
+#exWrap textarea#exQText::placeholder{color:var(--mut);opacity:.85}
+#exWrap input#exQDeg:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(190,18,60,.12)}
+html[data-theme=dark] #exWrap input#exQDeg:focus,html.dark #exWrap input#exQDeg:focus{box-shadow:0 0 0 3px rgba(251,113,133,.22)}
+#exWrap input#exQDeg{display:block;width:100%;box-sizing:border-box;height:auto;padding:12px 14px;
+  border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--txt);
+  font-family:inherit;font-size:15px;text-align:center}
+#exWrap .chx{gap:8px;margin:6px 0 2px}
+#exWrap .chx button{padding:9px 14px;font-size:13px;border-radius:12px}
+#exWrap .exopt{direction:rtl;display:flex;align-items:center;gap:10px;margin:8px 0;padding:4px 10px;
+  border:1px solid var(--line);border-radius:14px;background:var(--field)}
+#exWrap .exopt .rd{order:0;width:26px;height:26px;font-size:13px;border-color:#b9c0c8;background:var(--card)}
+#exWrap .exopt .rd.on{border-color:#16a34a;background:#16a34a}
+#exWrap .exopt .ltr{order:1;width:22px;font-size:13px;font-weight:800;color:var(--mut)}
+#exWrap .exopt input{order:2;flex:1 1 auto;min-width:0;width:auto;height:auto;padding:11px 2px;border:0;
+  background:transparent;box-shadow:none;border-radius:0;font-family:inherit;font-size:15px;text-align:right;direction:rtl}
+#exWrap .exopt input:focus{outline:none}
+#exWrap .exopt:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(190,18,60,.12)}
+#exWrap #exQAdd{margin-top:14px}
 </style>
 <style>
 /* ===== قائمة ☰ والشريط السفلي والحركات ===== */
@@ -520,6 +546,7 @@ html[data-theme=dark] .ctrS .ch .cnt{color:#8adcc8}
 .ctrS .gb{min-height:44px;padding:10px 18px;border-radius:12px}
 .ctrS .gr{gap:12px}
 .dl{background:none;border:0;color:var(--mut);font-size:11.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:2px}
+.ctrS .glnk{display:flex;align-items:center;gap:14px;margin-top:5px}
 .delC{display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11.5px;font-weight:700;color:var(--badtx)}
 .delC span{display:flex;gap:6px}
 .delC .dy{background:var(--bad);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
@@ -1803,18 +1830,24 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       h+='</div>';
     });
     var onlF=onl.filter(gOk);
-    if(onlF.length&&!GS.c){
+    if(!GS.c){
       var openO=om['__onl']!=null?om['__onl']:(shown===0);shown++;
-      h+='<div class="ctrS'+(openO?'':' closed')+'" data-ctrk="__onl"><div class="ch"><b>💻 أونلاين</b><span class="chev">‹</span></div>';
+      var nb=onlF.filter(function(g){return g.kind==='base'}).length;
+      h+='<div class="ctrS'+(openO?'':' closed')+'" data-ctrk="__onl"><div class="ch"><b>💻 أونلاين</b><span class="cnt">'+onlF.length+(onlF.length===2?' مجموعتين':onlF.length<=10?' مجموعات':'مجموعة')+' · '+nb+' أساسية</span><span class="chev">‹</span></div>';
+      if(!onlF.length)h+='<div class="hint" style="margin:8px 10px">مفيش مجموعات أونلاين ظاهرة'+(own?' — ضيف واحدة من تحت':'')+'.</div>';
       onlF.forEach(function(g){
         var ss=SES.groups[g.name]||[],can=own||g.kind!=='base';
-        h+='<div class="gr"><div class="gi"><b>'+esc(g.name)+' <span class="tyc">'+(g.kind==='base'?'أساسية':'خاصة')+'</span></b><small>';
+        h+='<div class="gr"><div class="gi"><b>'+esc(g.name)+' <span class="tyc">'+(g.kind==='base'?'أساسية':'خاصة')+'</span>'+(g.active?'':' <span class="abs big">مخفية</span>')+'</b><small>';
         if(ss.length)h+=ss.map(function(x){return '<span class="wkb">'+DAYS[x.day]+' '+hmAr(x.start)+' - '+hmAr(x.end)+'</span>'}).join('');
         else h+='مفيش حصص';
-        h+='</small></div><div class="ga2">';
+        h+='</small>';
+        if(can)h+='<div class="glnk"><button type="button" class="dl" data-ogt="'+esc(g.name)+'">'+(g.active?'إخفاء':'إظهار')+'</button><button type="button" class="dl" data-ogd="'+esc(g.name)+'">حذف</button></div>';
+        h+='</div><div class="ga2">';
         if(can)h+='<button type="button" class="gb'+(ss.length?' p':'')+'" data-csg="'+esc(g.name)+'" data-csl="">'+(ss.length?'المواعيد':'حدد الحصص')+'</button>';
         h+='</div></div>';
       });
+      if(own)h+='<button type="button" class="addbase" data-abo="base">＋ مجموعة أونلاين أساسية جديدة</button>';
+      if(canDo('group'))h+='<button type="button" class="addbase" data-abo="special">＋ مجموعة أونلاين خاصة</button>';
       h+='</div>';
     }
     if(!shown)h+='<div class="hint">مفيش نتائج مطابقة للبحث أو الفلاتر.</div>';
@@ -1926,6 +1959,40 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(ch&&!e.target.closest('button')&&ch.parentElement&&ch.parentElement.dataset.ctrk){var cs=ch.parentElement,om=ctrOpenMap();cs.classList.toggle('closed');om[cs.dataset.ctrk]=!cs.classList.contains('closed');try{sessionStorage.setItem('chem-ctropen',JSON.stringify(om))}catch(x){}return}
     var b=e.target.closest('button');if(!b)return;
     if(b.id==='ctrAddGo'){var c=$('ctrCard');if(c&&!c.hidden){c.scrollIntoView({behavior:'smooth'});try{$('ctrName').focus()}catch(x){}}return}
+    if(b.dataset.ogt!==undefined){grpPost({action:'groupToggle',pin:PIN,name:b.dataset.ogt},b);return}
+    if(b.dataset.ogd!==undefined){
+      if(!confirm('تحذف مجموعة "'+b.dataset.ogd+'" نهائي؟\nطلابها وبياناتهم مش هتتمسح.'))return;
+      grpPost({action:'groupDel',pin:PIN,name:b.dataset.ogd},b);return}
+    if(b.dataset.abo!==undefined){
+      var oldF=document.querySelector('#ctrSched .abForm');
+      if(oldF){var sameF=oldF.dataset.abf===('onl:'+b.dataset.abo);oldF.remove();if(sameF)return}
+      var kd=b.dataset.abo==='base'?'base':'special';
+      var f2=document.createElement('div');f2.className='abForm';f2.dataset.abf='onl:'+b.dataset.abo;
+      f2.innerHTML='<b>💻 مجموعة أونلاين '+(kd==='base'?'أساسية':'خاصة')+' جديدة</b>'+
+        '<input type="text" autocomplete="off" placeholder="اسم المجموعة (مثال: تالتة ثانوي أونلاين)">'+
+        '<div class="tys">'+['أولى ثانوي','تانية ثانوي','تالتة ثانوي'].map(function(y,i){return '<button type="button" data-aoyr="'+(i+1)+'">'+y+'</button>'}).join('')+'</div>'+
+        '<div class="rb"><button type="button" class="go2" data-aogo="'+kd+'">إضافة المجموعة</button><button type="button" class="cl" data-aocl="1">إلغاء</button></div>'+
+        '<div class="inh">'+(kd==='base'?'أساسية · للمالك بس · هتطلع في صفحة الحجز كاختيار أساسي لطلبة السنة دي':'')+'</div>'+
+        '<div class="msgbox" data-abmsg></div>';
+      b.parentElement.insertBefore(f2,b.nextSibling);
+      try{f2.querySelector('input').focus()}catch(x){}
+      return}
+    if(b.dataset.aoyr!==undefined){b.parentElement.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});return}
+    if(b.dataset.aocl!==undefined){var fc=b.closest('.abForm');if(fc)fc.remove();return}
+    if(b.dataset.aogo!==undefined){
+      var f3=b.closest('.abForm');
+      var nm3=f3.querySelector('input').value.replace(/\s+/g,' ').trim();
+      var yr3=f3.querySelector('.tys button.on');
+      var mb3=f3.querySelector('[data-abmsg]');
+      if(nm3.length<2){mb3.textContent='اكتب اسم المجموعة.';return}
+      if(!yr3){mb3.textContent='اختار السنة الدراسية للمجموعة.';return}
+      b.disabled=true;
+      post({action:'groupCreate',pin:PIN,name:nm3,type:'online',year:+yr3.dataset.aoyr,kind:b.dataset.aogo}).then(function(j){
+        if(j&&j.ok){loadCg();return}
+        b.disabled=false;if(authFail(j))return;
+        mb3.textContent=(j&&j.message)||'تعذّر الإنشاء.';
+      }).catch(function(){b.disabled=false;mb3.textContent='تعذّر الاتصال بالسيرفر.'});
+      return}
     if(b.dataset.csg!==undefined){edOpen(b.dataset.csg,b.dataset.csl||null);return}
     if(b.dataset.cga!==undefined){var pa=b.dataset.cga.split('');ctrGrpAdd(pa[0],pa.slice(1).join(''));return}
     if(b.dataset.cgd!==undefined){var sp=document.createElement('span');sp.className='delC';sp.innerHTML='تمسحها من السنتر؟<span><button type="button" class="dy" data-cgy="'+b.dataset.cgd+'">امسح</button><button type="button" class="dn" data-cgn="1">لأ</button></span>';b.parentElement.appendChild(sp);b.remove();return}
@@ -3486,6 +3553,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         '</div>';
     }
     $('exWrap').innerHTML=h;
+    if(!window.__exAG){window.__exAG=1;var _w=$('exWrap');if(_w)_w.addEventListener('input',function(e){var t=e.target;
+      if(t&&t.id==='exQText'){t.style.height='auto';t.style.height=Math.max(104,t.scrollHeight)+'px'}})}
     exBind();
   }
   function exBind(){
