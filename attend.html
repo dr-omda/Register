@@ -387,6 +387,34 @@ html[data-theme=dark] #exWrap input#exQDeg:focus,html.dark #exWrap input#exQDeg:
   font-family:inherit;font-size:15px;text-align:center}
 #exWrap .chx{gap:8px;margin:6px 0 2px}
 #exWrap .chx button{padding:9px 14px;font-size:13px;border-radius:12px}
+#exWrap .edp{margin:8px 0 4px;padding:10px;border:1px solid var(--acc);border-radius:12px;background:var(--field)}
+#exWrap .edp .chx button{font-size:12px;padding:7px 12px}
+#exWrap .fmt{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 5px}
+#exWrap .fmt button{border:1px solid var(--line);background:var(--field);color:var(--txt);border-radius:10px;padding:8px 11px;font-size:12.5px;font-weight:800;line-height:1;cursor:pointer}
+#exWrap .fmt button:active{border-color:var(--acc);color:var(--acc)}
+#exWrap .fmtRow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+#exWrap .fmtRow button{min-width:40px;border:1px dashed var(--line);background:none;color:var(--txt);border-radius:9px;padding:8px 0;font-size:16px;font-weight:800;cursor:pointer}
+#exWrap .fmtPv{margin:7px 0 2px;padding:9px 11px;border:1px dashed var(--line);border-radius:10px;line-height:1.9}
+#exWrap .fmtPv b{display:block;font-size:11px;font-weight:800;color:var(--mut);margin-bottom:3px}
+#exWrap .fmtPv span{color:var(--txt);font-size:14.5px;font-weight:700}
+#exWrap .qimgBtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:1px dashed var(--line);background:none;color:var(--txt);border-radius:12px;padding:11px;font-size:13px;font-weight:800;margin-top:8px;cursor:pointer}
+#exWrap .qthumb{position:relative;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}
+#exWrap .qthumb img{display:block;width:100%;max-height:200px;object-fit:contain;background:#000}
+#exWrap .qthumb .rm{position:absolute;top:6px;inset-inline-start:6px;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer}
+#exWrap .qtag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+#exWrap .ansImg{margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+#exWrap .ansImg img{display:block;width:100%;max-height:340px;object-fit:contain}
+#exWrap .ansImg .cap{padding:6px 10px;font-size:11.5px;font-weight:800;color:var(--mut);background:var(--field)}
+#exWrap .imgPair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#exWrap .imgPair.solo{grid-template-columns:1fr}
+#exWrap .imgCell{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+#exWrap .imgCell img{display:block;width:100%;height:180px;object-fit:contain;cursor:zoom-in}
+#exWrap .imgPair.solo .imgCell img{height:260px}
+#exWrap .imgCell .cap{padding:5px 8px;font-size:11px;font-weight:800;color:var(--mut);background:var(--field);text-align:center}
+#exImgBig{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:10px}
+#exImgBig.on{display:flex}
+#exImgBig img{max-width:100%;max-height:88vh;object-fit:contain}
+#exImgBig button{position:absolute;top:14px;inset-inline-start:14px;border:0;border-radius:999px;background:#fff;color:#111;padding:8px 16px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 #exWrap .tgtRow{display:flex;align-items:center;gap:8px;margin:12px 0 2px}
 #exWrap .tgtBtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card2);
   color:var(--txt);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;flex:0 0 auto}
@@ -1450,7 +1478,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(k==='roster')rsLoad();
     if(k==='today')loadToday();
     if(k==='att')loadGroup();
-    if(k==='groups'){loadCg();if(sessionStorage.getItem('chem-staff-role')==='owner')loadCtr();}
+    if(k==='groups'){loadCg();if(sessionStorage.getItem('chem-staff-role')==='owner'&&!(CTRS&&CTRS.length))loadCtr();}
     if(k==='online')loadSession();
     if(k!=='scan')stopCam();
     navClose();
@@ -1696,21 +1724,40 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       return {dow:dw,m:(+o.hour%24)*60+ +o.minute};
     }catch(e){var d=new Date();return {dow:d.getDay(),m:d.getHours()*60+d.getMinutes()}}
   }
+  var GRP_CACHE_KEY='chem-grp-cache-v1';
+  function grpCacheGet(){try{return JSON.parse(sessionStorage.getItem(GRP_CACHE_KEY)||'null')}catch(e){return null}}
+  function grpCachePut(){try{sessionStorage.setItem(GRP_CACHE_KEY,JSON.stringify({list:CG_LIST,schedule:SCH_MAP,sessions:SES,centers:CTRS,at:Date.now()}))}catch(e){}}
+  function grpApply(j){
+    if(!j)return;
+    if(j.list)CG_LIST=j.list;
+    if(j.schedule)SCH_MAP=j.schedule;
+    var s2=j.sessions||{};
+    if(j.sessions)SES={groups:s2.groups||{},conflicts:s2.conflicts||[],before:s2.before,after:s2.after,gcfg:s2.gcfg||{},defB:(s2.defaults||{}).before,defA:(s2.defaults||{}).after};
+    if(j.centers)CTRS=j.centers.slice();
+  }
+  // الشاشة بتترسم فورًا من آخر نسخة محفوظة، وبعدين بتتحدّث بطلب واحد
   function loadCg(){
-    post({action:'groupList',pin:PIN}).then(function(j){
-      if(!j||!j.ok){if(authFail(j))return;return}
-      CG_LIST=j.list||[];
-      Promise.all([
-        post({action:'scheduleList',pin:PIN}).catch(function(){return null}),
-        post({action:'sessionsGet',pin:PIN}).catch(function(){return null}),
-        post({action:'centerList',pin:PIN}).catch(function(){return null})
-      ]).then(function(r){
-        SCH_MAP=(r[0]&&r[0].ok&&r[0].list)||{};
-        if(r[1]&&r[1].ok){SES={groups:r[1].groups||{},conflicts:r[1].conflicts||[],before:r[1].before,after:r[1].after,gcfg:r[1].gcfg||{},defB:(r[1].defaults||{}).before,defA:(r[1].defaults||{}).after}}
-        if(r[2]&&r[2].ok)CTRS=(r[2].list||[]).filter(function(x){return x&&(x.name||typeof x==='string')});
-        renderGrpAdmin();renderTodayBar();
-      });
-    }).catch(function(){});
+    var c=grpCacheGet();
+    if(c&&c.list&&c.list.length){
+      grpApply(c);
+      renderGrpAdmin();renderTodayBar();renderCtrList(CTRS);
+    }else{
+      var pane=$('pane-groups');
+      if(pane&&!pane.querySelector('.grpSk')){
+        var sk=document.createElement('div');
+        sk.className='grpSk';
+        sk.innerHTML='<div class="st" style="opacity:.55"><div class="l1"><b>بجيب المجموعات…</b></div></div>';
+        pane.appendChild(sk);
+      }
+    }
+    post({action:'groupsPage',pin:PIN}).then(function(j){
+      var sk2=$('pane-groups')&&$('pane-groups').querySelector('.grpSk');if(sk2)sk2.remove();
+      if(!j||!j.ok){if(authFail(j))return;if(!(c&&c.list)){var p2=$('pane-groups');if(p2&&!p2.querySelector('.grp'))p2.insertAdjacentHTML('afterbegin','<div class="hint">تعذّر تحميل المجموعات. جرّب تحديث الصفحة.</div>')}return}
+      grpApply(j);grpCachePut();
+      renderGrpAdmin();renderTodayBar();renderCtrList(CTRS);
+    }).catch(function(){
+      var sk3=$('pane-groups')&&$('pane-groups').querySelector('.grpSk');if(sk3)sk3.remove();
+    });
   }
   function grpNames(){var out=[],seen={};CG_LIST.forEach(function(g){if(g&&g.name&&!seen[g.name]){seen[g.name]=1;out.push(g.name)}});return out}
   function baseGrpNames(){var out=[];CG_LIST.forEach(function(g){if(g&&g.name&&g.kind==='base')out.push(g.name)});return out}
@@ -1826,13 +1873,16 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         var ss=(SES.groups[g.name]||[]).filter(function(x){return (x.loc||'')===c});
         var shr=(SES.groups[g.name]||[]).filter(function(x){return !x.loc});
         var can=own||g.kind!=='base';
-        h+='<div class="gr"><div class="gi"><b>'+esc(g.name)+' <span class="tyc">'+(g.kind==='base'?'أساسية':'خاصة')+'</span></b><small>';
+        h+='<div class="gr"><div class="gi"><b>'+esc(g.name)+' <span class="tyc">'+(g.kind==='base'?'أساسية':'خاصة')+'</span>'+(g.active?'':' <span class="abs big">مخفية</span>')+'</b><small>';
         if(ss.length)h+=ss.map(function(x){return '<span class="wkb">'+DAYS[x.day]+' '+hmAr(x.start)+' - '+hmAr(x.end)+'</span>'}).join('');
         else h+='مفيش حصص في السنتر ده';
         h+=shr.map(function(x){return '<span class="wkb all">'+DAYS[x.day]+' '+hmAr(x.start)+' - '+hmAr(x.end)+' · كل السناتر</span>'}).join('');
         h+='</small></div><div class="ga2">';
         if(can)h+='<button type="button" class="gb'+(ss.length||shr.length?' p':'')+'" data-csg="'+esc(g.name)+'" data-csl="'+esc(c)+'">'+(ss.length||shr.length?'المواعيد':'حدد الحصص')+'</button>';
-        if(own)h+='<button type="button" class="dl" data-cgd="'+esc(c)+' '+esc(g.name)+'">حذف</button>';
+        var _lk='';
+        if(g.kind!=='base'&&canDo('group'))_lk+='<button type="button" class="dl" data-ogt="'+esc(g.name)+'">'+(g.active?'إخفاء':'إظهار')+'</button><button type="button" class="dl" data-ogd="'+esc(g.name)+'">حذف نهائي</button>';
+        if(own&&g.kind==='base')_lk+='<button type="button" class="dl" data-cgd="'+esc(c)+' '+esc(g.name)+'">شيل من السنتر</button>';
+        if(_lk)h+='<div class="glnk">'+_lk+'</div>';
         h+='</div></div>';
       });
       if(own){
@@ -1840,6 +1890,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         h+='<div class="addrow">'+(addable.length?addable.map(function(g){return '<button type="button" class="chip" data-cga="'+esc(c)+' '+esc(g.name)+'">＋ '+esc(g.name)+'</button>'}).join(''):'<span class="hint" style="margin:0">كل المجموعات موجودة في السنتر ده.</span>')+'</div>';
         h+='<button type="button" class="addbase" data-aba="'+esc(c)+'">＋ مجموعة أساسية جديدة في السنتر ده</button>';
       }
+      if(canDo('group'))h+='<button type="button" class="addbase" data-abc="'+esc(c)+'">＋ مجموعة خاصة جديدة في السنتر ده</button>';
       h+='</div>';
     });
     var onlF=onl.filter(gOk);
@@ -2005,6 +2056,34 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         b.disabled=false;if(authFail(j))return;
         mb3.textContent=(j&&j.message)||'تعذّر الإنشاء.';
       }).catch(function(){b.disabled=false;mb3.textContent='تعذّر الاتصال بالسيرفر.'});
+      return}
+    if(b.dataset.abc!==undefined){
+      var oldc=document.querySelector('#ctrSched .abForm');
+      if(oldc){var samec=oldc.dataset.abf===('csp:'+b.dataset.abc);oldc.remove();if(samec)return}
+      var fc2=document.createElement('div');fc2.className='abForm';fc2.dataset.abf='csp:'+b.dataset.abc;
+      fc2.innerHTML='<b>مجموعة خاصة جديدة — 📍 '+esc(b.dataset.abc)+'</b>'+
+        '<input type="text" autocomplete="off" placeholder="اسم المجموعة (مثال: تالتة ثانوي — مجموعة المساء)">'+
+        '<div class="tys">'+['أولى ثانوي','تانية ثانوي','تالتة ثانوي'].map(function(y,i){return '<button type="button" data-acyr="'+(i+1)+'">'+y+'</button>'}).join('')+'</div>'+
+        '<div class="rb"><button type="button" class="go2" data-acs="'+esc(b.dataset.abc)+'">إضافة المجموعة</button><button type="button" class="cl" data-acl="1">إلغاء</button></div>'+
+        '<div class="inh">خاصة · بتتسجل في السنتر ده · تقدر تخفيها أو تمسحها في أي وقت</div>'+
+        '<div class="msgbox" data-abmsg></div>';
+      b.parentElement.insertBefore(fc2,b.nextSibling);
+      try{fc2.querySelector('input').focus()}catch(x){}
+      return}
+    if(b.dataset.acyr!==undefined){b.parentElement.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});return}
+    if(b.dataset.acs!==undefined){
+      var ctr2=b.dataset.acs,f4=b.closest('.abForm');
+      var nm4=f4.querySelector('input').value.replace(/\s+/g,' ').trim();
+      var yr4=f4.querySelector('.tys button.on');
+      var mb4=f4.querySelector('[data-abmsg]');
+      if(nm4.length<2){mb4.textContent='اكتب اسم المجموعة.';return}
+      if(!yr4){mb4.textContent='اختار السنة الدراسية للمجموعة.';return}
+      b.disabled=true;
+      post({action:'groupCreate',pin:PIN,name:nm4,type:'center',year:+yr4.dataset.acyr,kind:'special'}).then(function(j){
+        if(j&&j.ok){var cur4=ctrGrpCur(ctr2);if(cur4.indexOf(nm4)<0)cur4.push(nm4);ctrGrpSave(ctr2,cur4);return}
+        b.disabled=false;if(authFail(j))return;
+        mb4.textContent=(j&&j.message)||'تعذّر الإنشاء.';
+      }).catch(function(){b.disabled=false;mb4.textContent='تعذّر الاتصال بالسيرفر.'});
       return}
     if(b.dataset.csg!==undefined){edOpen(b.dataset.csg,b.dataset.csl||null);return}
     if(b.dataset.cga!==undefined){var pa=b.dataset.cga.split('');ctrGrpAdd(pa[0],pa.slice(1).join(''));return}
@@ -2765,24 +2844,30 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   });
 
   // ======== السناتر (للمالك بس) ========
-  function loadCtr(){
+  function renderCtrList(l){
+    var box=$('ctrList');if(!box)return;
+    l=l||CTRS||[];
+    if(!l.length){box.innerHTML='<div class="hint">مفيش سناتر.</div>';return}
+    box.innerHTML='<div class="fm">'+l.map(function(c){
+      return '<div class="st"><div class="l1"><b>'+esc(c.name)+'</b><span class="abs'+(c.active?'':' big')+'">'+(c.active?'ظاهر':'مخفي')+'</span></div>'+
+      '<div class="acts">'+(c.active
+        ?'<button type="button" data-chide="'+esc(c.name)+'">إخفاء</button>'
+        :'<button type="button" data-cre="'+esc(c.name)+'">رجّعه</button>')+
+      '<button type="button" class="a" data-cwipe="'+esc(c.name)+'">حذف نهائي</button></div></div>';
+    }).join('')+'</div>';
+  }
+  function loadCtr(force){
+    if(!force&&CTRS&&CTRS.length){renderCtrList(CTRS);return}
     post({action:'centerList',pin:PIN}).then(function(j){
       if(!j||!j.ok){if(authFail(j))return;return}
-      var l=j.list||[],box=$('ctrList');
-      if(!l.length){box.innerHTML='<div class="hint">مفيش سناتر.</div>';return}
-      box.innerHTML='<div class="fm">'+l.map(function(c){
-        return '<div class="st"><div class="l1"><b>'+esc(c.name)+'</b><span class="abs'+(c.active?'':' big')+'">'+(c.active?'ظاهر':'مخفي')+'</span></div>'+
-        '<div class="acts">'+(c.active
-          ?'<button type="button" data-chide="'+esc(c.name)+'">إخفاء</button>'
-          :'<button type="button" data-cre="'+esc(c.name)+'">رجّعه</button>')+
-        '<button type="button" class="a" data-cwipe="'+esc(c.name)+'">حذف نهائي</button></div></div>';
-      }).join('')+'</div>';
+      CTRS=(j.list||[]).filter(function(x){return x&&(x.name||typeof x==='string')});
+      renderCtrList(CTRS);
     }).catch(function(){});
   }
   function ctrPost(body,btn){
     if(btn)btn.disabled=true;
     post(body).then(function(j){
-      if(j&&j.ok){msg('ctrMsg','ok',esc(j.message));loadCtr();loadCg();return}
+      if(j&&j.ok){msg('ctrMsg','ok',esc(j.message));CTRS=[];loadCtr(true);loadCg();return}
       if(btn)btn.disabled=false;
       if(authFail(j))return;
       msg('ctrMsg','bad',esc((j&&j.message)||'تعذّر التنفيذ.'));
@@ -2793,7 +2878,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(!nm){msg('ctrMsg','bad','اكتب اسم السنتر.');return}
     var b=this;b.disabled=true;
     post({action:'centerAdd',pin:PIN,name:nm}).then(function(j){
-      if(j&&j.ok){$('ctrName').value='';b.disabled=false;msg('ctrMsg','ok',esc(j.message));loadCtr();loadCg();return}
+      if(j&&j.ok){$('ctrName').value='';b.disabled=false;msg('ctrMsg','ok',esc(j.message));CTRS=[];loadCtr(true);loadCg();return}
       b.disabled=false;if(authFail(j))return;msg('ctrMsg','bad',esc((j&&j.message)||'تعذّر الإضافة.'));
     }).catch(function(){b.disabled=false;msg('ctrMsg','bad','تعذّر الاتصال بالسيرفر.')});
   });
@@ -2812,7 +2897,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       b.parentElement.appendChild(spw);b.remove();return;
     }
     if(b.dataset.cwy!==undefined){ctrPost({action:'centerWipe',pin:PIN,name:b.dataset.cwy},b);return;}
-    if(b.dataset.cwn!==undefined){loadCtr();return;}
+    if(b.dataset.cwn!==undefined){CTRS=[];loadCtr(true);return;}
   });
 
   // ======== تكرار الحضور (للمالك بس) ========
@@ -3400,8 +3485,28 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     return (+m[3])+' '+EX_MONTHS[+m[2]-1]+' · '+h12+':'+m[5]+' '+ap;
   }
   function exVal(id){var e=$(id);return e?String(e.value||'').trim():''}
+  // كتالوج المجموعات المتاحة للامتحان: مجموعات الشيت + الستة الأساسية
+  // (عشان المالك يعمل امتحان حتى لو شيت المجموعات فاضي أو اتشالت منه مجموعات)
+  function exYearOfName(nm){
+    var t=String(nm||'').replace(/\s+/g,' ').trim();
+    if(/^(أولى|اولى)/.test(t))return 'أولى ثانوي';
+    if(/^(تانية|تانيه)/.test(t))return 'تانية ثانوي';
+    if(/^(تالتة|تالته)/.test(t))return 'تالتة ثانوي';
+    return '';
+  }
+  function exGroupCatalog(){
+    var seen={},out=[];
+    function add(nm,type,year,kind,active){
+      var n=String(nm||'').replace(/\s+/g,' ').trim();if(!n)return;
+      if(seen[n])return;seen[n]=1;
+      out.push({name:n,type:(type||gType(n)),year:(year||gYear(n)||exYearOfName(n)),kind:(kind||'base'),active:(active!==false)});
+    }
+    (CG_LIST||[]).forEach(function(g){if(g&&g.name)add(g.name,g.type,g.year,g.kind,g.active)});
+    GROUPS.forEach(function(nm){add(nm,nm.indexOf('أونلاين')>-1?'online':'center',exYearOfName(nm),'base',true)});
+    return out;
+  }
   function exGroupsAvail(){
-    var all=grpNames();
+    var all=exGroupCatalog().map(function(g){return g.name});
     if(EX.myGroups&&EX.myGroups.length)return all.filter(function(g){return EX.myGroups.indexOf(g)>-1});
     if(EX.myGroups&&!EX.myGroups.length)return [];
     return all;
@@ -3428,9 +3533,9 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   }
   function exOnlForYear(y){
     var out=[],seen={};
-    CG_LIST.forEach(function(g){
+    exGroupCatalog().forEach(function(g){
       if(!g||!g.name||g.active===false)return;
-      if(g.type&&g.type!=='online'&&g.type!=='\u0623\u0648\u0646\u0644\u0627\u064a\u0646')return;
+      if(g.type!=='online')return;
       if(y&&g.year&&g.year!==y)return;
       if(seen[g.name])return;seen[g.name]=1;out.push(g.name);
     });
@@ -3511,24 +3616,76 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
           '<button type="button" data-ex="print" data-id="'+esc(x.id)+'">طباعة PDF</button>'+
           (EX.role==='owner'&&x.status!==EX_PUB?'<button type="button" class="p" data-ex="pub" data-id="'+esc(x.id)+'">نشر</button>':'')+
           (x.status===EX_PUB?'<button type="button" data-ex="close" data-id="'+esc(x.id)+'">إغلاق</button>':'')+
+          (EX.role==='owner'?'<button type="button" data-ex="eds" data-id="'+esc(x.id)+'">المشرفون</button>':'')+
           (EX.role==='owner'?'<button type="button" class="a" data-ex="del" data-id="'+esc(x.id)+'">حذف</button>':'');
         return '<div class="st"><div class="l1"><b>'+esc(x.name)+'</b>'+exStatusTag(x.status)+'</div>'+
           '<div class="l2"><span>'+esc((x.groups||[]).join(' · '))+'</span></div>'+
           '<div class="l2"><span>السناتر: '+((x.centers&&x.centers.length)?esc(x.centers.join(' · ')):'كل السناتر')+'</span></div>'+
           '<div class="l2"><span>أونلاين: '+((x.online&&x.online.length)?esc(x.online.join(' · ')):'كل مجموعات السنة')+'</span></div>'+
+          '<div class="l2"><span>المشرفون: '+((x.editors&&x.editors.length)?esc(x.editors.join(' · ')):'<span style="color:var(--mut)">مفيش</span>')+'</span></div>'+
+          (EX.edPick===x.id?exEdPanel(x):'')+
           '<div class="l2"><span>'+x.qcount+' سؤال · '+x.total+' درجة · '+x.duration+' دقيقة'+(x.attempts>0?(' · '+x.attempts+' محاولة'):' · محاولات مفتوحة')+'</span></div>'+
           ((x.opens||x.closes)?'<div class="l2"><span>'+(x.opens?'يفتح '+exDT(x.opens):'')+(x.closes?(x.opens?' · ':'')+'يقفل '+exDT(x.closes):'')+'</span></div>':'')+
           '<div class="acts exActs">'+acts+'</div></div>';
       }).join('');
     }
-    if(EX.role!=='owner')h+='<div class="hint" style="margin-top:10px">بتشوف امتحانات مجموعاتك بس. تقدر تعدّل وتحفظ مسودة، والنشر للمالك.</div>';
+    if(EX.role!=='owner')h+='<div class="hint" style="margin-top:10px">بتشوف امتحانات مجموعاتك، وأي امتحان المالك حددك مشرف عليه. النشر للمالك.</div>';
     box.innerHTML=h;
     $('exNew').onclick=function(){exNewExam()};
     box.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){exAction(b.dataset.ex,b.dataset.id)}});
+    box.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){
+      var id=EX.edPick,u=b.dataset.ed,sel=(EX_ED[id]||[]).slice(),i=sel.indexOf(u);
+      if(i>-1)sel.splice(i,1);else sel.push(u);
+      EX_ED[id]=sel;b.classList.toggle('on');
+    }});
+    if($('exEdSave'))$('exEdSave').onclick=function(){exEdSave(EX.edPick)};
+    if($('exEdCancel'))$('exEdCancel').onclick=function(){EX.edPick=null;exList()};
+  }
+  // ===== مشرفو الامتحان (المالك بس) =====
+  var EX_ED={};
+  function exSupervisors(){
+    var out=[];
+    (EX.staff||[]).forEach(function(s){
+      if(!s||s.removed)return;
+      if(String(s.role||'')!=='supervisor')return;
+      if(!s.user)return;
+      out.push(s.user);
+    });
+    return out;
+  }
+  function exEdPanel(x){
+    var sel=EX_ED[x.id]||[],sup=exSupervisors();
+    if(!sup.length)return '<div class="edp"><div class="hint" style="margin:0">مفيش مشرفين متاحين. ضيفهم من تاب المشرفين الأول.</div></div>';
+    return '<div class="edp">'+
+      '<div class="hint" style="margin:0 0 6px">اختار مين يقدر يفتح ويعدّل الامتحان ده. المشرف بيشوفه في قايمته، والنشر ليك.</div>'+
+      '<div class="chx" id="exEdList">'+sup.map(function(u){
+        return '<button type="button" data-ed="'+esc(u)+'" class="'+(sel.indexOf(u)>-1?'on':'')+'">'+esc(u)+'</button>';
+      }).join('')+'</div>'+
+      '<div class="row" style="gap:6px;margin-top:8px">'+
+      '<button type="button" class="go" id="exEdSave" style="flex:1;margin:0;padding:9px">حفظ المشرفين</button>'+
+      '<button type="button" class="btn ghost" id="exEdCancel" style="flex:0 0 auto;padding:9px 14px">إلغاء</button>'+
+      '</div></div>';
+  }
+  function exEdOpen(id){
+    EX.edPick=id;
+    var x=(EX.list||[]).filter(function(e){return e.id===id})[0];
+    EX_ED[id]=((x&&x.editors)||[]).slice();
+    if(EX.staff){exList();return}
+    post({action:'staffAdmin',pin:PIN}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;EX.edPick=null;exList();return}
+      EX.staff=j.staff||[];exList();
+    }).catch(function(){EX.edPick=null;exList()});
+  }
+  function exEdSave(id){
+    var sel=EX_ED[id]||[];
+    post({action:'examEditors',pin:PIN,exam:id,editors:sel}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;return}
+      EX.edPick=null;exLoad();
+    }).catch(function(){});
   }
   function exNewExam(){
     var gs=exGroupsAvail();
-    if(!gs.length){msg('exMsg','bad','مفيش مجموعات متاحة لحسابك. المالك لازم يحدد مجموعاتك من تاب المشرفين.');return}
+    if(!gs.length){msg('exMsg','bad',(EX.role==='owner'?'مفيش مجموعات متاحة. تأكد من تاب المجموعات.':'مفيش مجموعات متاحة لحسابك. المالك يحدد مجموعاتك من تاب المشرفين.'));return}
     var now=new Date(),iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
     var t1=new Date(now.getTime()+3600000);
     EX.exam=null;EX.step=1;EX.view='wizard';EX.edit=-1;EX.correct=-1;EX.type='mcq';
@@ -3539,6 +3696,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     exRender();
   }
   function exAction(a,id){
+    if(a==='eds')return exEdOpen(id);
     if(a==='edit'||a==='qs')return exOpen(id,a==='qs'?2:1);
     if(a==='subs')return exOpenSubs(id);
     if(a==='print')return exPrintAsk(id);
@@ -3590,7 +3748,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
           return '<div class="exq"><div class="qh"><span>سؤال '+(i+1)+' · '+(q.type==='essay'?'مقالي':'اختيار من متعدد')+' · '+q.degree+' درجة</span>'+
             '<span><button type="button" class="btn ghost" data-qe="'+i+'" style="padding:2px 8px;font-size:11px">تعديل</button> '+
             '<button type="button" class="btn ghost" data-qd="'+i+'" style="padding:2px 8px;font-size:11px;color:var(--bad)">حذف</button></span></div>'+
-            '<div class="qt">'+esc(q.text)+'</div>'+
+            '<div class="qt">'+esc(q.text)+(q.img?'<span class="qtag">📷 صورة</span>':'')+'</div>'+
             (q.type==='mcq'?'<div class="qo">'+q.choices.map(function(c,ci){return (ci===q.correct?'✓ ':'')+esc(c)}).join(' · ')+'</div>':'<div class="qo">إجابة مكتوبة · بتتصحح بإيدك</div>')+
             '</div>';
         }).join('');
@@ -3600,6 +3758,9 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
         '<div class="chx" id="exQType"><button type="button" data-qt="mcq" class="'+(EX.type==='mcq'?'on':'')+'">اختيار من متعدد</button>'+
         '<button type="button" data-qt="essay" class="'+(EX.type==='essay'?'on':'')+'">مقالي</button></div>'+
         '<label>نص السؤال</label><textarea id="exQText" rows="3" placeholder="اكتب السؤال هنا">'+esc(EX.qdraft&&EX.qdraft.text||'')+'</textarea>'+
+        exFmtBar()+
+        '<input type="file" id="exQImgFile" accept="image/*" hidden>'+
+        ((EX.qdraft&&EX.qdraft.img)?exQImgThumb(EX.qdraft.img):'<button type="button" class="qimgBtn" id="exQImgBtn">📷 صورة مع السؤال (اختياري)</button>')+
         '<label>درجة السؤال</label><input id="exQDeg" inputmode="numeric" value="'+esc(EX.qdraft&&EX.qdraft.degree||1)+'" style="direction:ltr">';
       if(EX.type==='mcq'){
         var ch=(EX.qdraft&&EX.qdraft.choices)||['','','',''];
@@ -3673,7 +3834,12 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     box.querySelectorAll('[data-qd]').forEach(function(b){b.onclick=function(){exQDel(+b.dataset.qd)}});
     if($('exSave3'))$('exSave3').onclick=function(){exSaveData(false)};
     if($('exPub'))$('exPub').onclick=function(){exPublish(EX.exam&&EX.exam.id)};
-    if($('exQText'))EX.qdraft=exQRead();
+    if($('exFmt'))box.querySelectorAll('#exFmt button').forEach(function(b){b.onclick=function(){exFmtDo(b.dataset.fmt)}});
+    if($('exFmtRow'))$('exFmtRow').addEventListener('click',function(e){var b=e.target.closest('button[data-fd]');if(!b)return;exFmtIns(b.dataset.fd)});
+    if($('exQImgBtn'))$('exQImgBtn').onclick=function(){var f=$('exQImgFile');if(f)f.click()};
+    if($('exQImgFile'))$('exQImgFile').onchange=function(){exQImgPick(this)};
+    if($('exQImgRm'))$('exQImgRm').onclick=function(){EX.qdraft=exQRead();EX.qdraft.img='';exRender()};
+    if($('exQText')){EX.qdraft=exQRead();$('exQText').addEventListener('input',function(){exFvSync()})}
   }
   function exStep2Next(){
     var draft=$('exQText')?String($('exQText').value||'').trim():'';
@@ -3686,6 +3852,87 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     go();
   }
   function exStep1Back(){EX.step=1;exRender()}
+  var SUB_={'0':'\u2080','1':'\u2081','2':'\u2082','3':'\u2083','4':'\u2084','5':'\u2085','6':'\u2086','7':'\u2087','8':'\u2088','9':'\u2089','+':'\u208a','-':'\u208b','(':'\u208d',')':'\u208e'};
+  var SUP_={'0':'\u2070','1':'\u00b9','2':'\u00b2','3':'\u00b3','4':'\u2074','5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079','+':'\u207a','-':'\u207b','(':'\u207d',')':'\u207e'};
+  function exFmtBar(){
+    var tx=(EX.qdraft&&EX.qdraft.text)||'';
+    return '<div class="fmt" id="exFmt">'+
+      '<button type="button" data-fmt="sub">X\u2082 منخفض</button>'+
+      '<button type="button" data-fmt="sup">X\u00b2 مرتفع</button>'+
+      '<button type="button" data-fmt="ar">\u2192 سهم التفاعل</button>'+
+      '<button type="button" data-fmt="eq">\u21cc اتزان</button>'+
+      '</div>'+
+      '<div class="fmtRow" id="exFmtRow" hidden></div>'+
+      '<div class="fmtPv" id="exFv"><b>هيظهر للطالب كده</b><span>'+(tx?esc(tx):'\u2014')+'</span></div>';
+  }
+  function exFvSync(){var p=$('exFv'),ta=$('exQText');if(p&&ta){var sp=p.querySelector('span');if(sp)sp.textContent=ta.value||'\u2014'}}
+  function exFmtIns(ch){
+    var ta=$('exQText');if(!ta)return;
+    var a=ta.selectionStart,b=ta.selectionEnd;
+    ta.value=ta.value.slice(0,a)+ch+ta.value.slice(b);
+    ta.setSelectionRange(a+ch.length,a+ch.length);ta.focus();
+    EX.qdraft=exQRead();exFvSync();
+  }
+  function exFmtDo(kind){
+    var ta=$('exQText');if(!ta)return;
+    if(kind==='ar')return exFmtIns('\u2192');
+    if(kind==='eq')return exFmtIns('\u21cc');
+    var a=ta.selectionStart,b=ta.selectionEnd,sel=ta.value.slice(a,b);
+    if(sel){
+      var map=kind==='sub'?SUB_:SUP_,out='';
+      for(var i=0;i<sel.length;i++)out+=(map[sel[i]]||sel[i]);
+      ta.value=ta.value.slice(0,a)+out+ta.value.slice(b);
+      ta.setSelectionRange(a,a+out.length);
+      EX.qdraft=exQRead();exFvSync();return;
+    }
+    var row=$('exFmtRow');if(!row)return;
+    row.hidden=false;row.dataset.kind=kind;
+    row.innerHTML=['0','1','2','3','4','5','6','7','8','9','+','-'].map(function(d){
+      var ch=(kind==='sub'?SUB_:SUP_)[d]||d;
+      return '<button type="button" data-fd="'+ch+'">'+ch+'</button>';
+    }).join('');
+  }
+  function exImgData(file,max,cb){
+    try{
+      var r=new FileReader();
+      r.onload=function(){
+        var im=new Image();
+        im.onload=function(){
+          var w=im.width,h=im.height,sc=Math.min(1,max/Math.max(w,h));
+          var c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+          try{c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.82));}catch(e){cb(String(r.result||''))}
+        };
+        im.onerror=function(){cb('')};
+        im.src=String(r.result);
+      };
+      r.onerror=function(){cb('')};
+      r.readAsDataURL(file);
+    }catch(e){cb('')}
+  }
+  function exQImgThumb(src){
+    var v=String(src||''),isData=v.indexOf('data:image/')===0;
+    return '<div class="qthumb">'+(isData?'<img src="'+v+'" alt="">':'<img data-img="'+esc(v)+'" alt="">')+
+      '<button type="button" class="rm" id="exQImgRm">شيل الصورة</button></div>';
+  }
+  var EXIMG={};
+  function exImgFill(root){
+    (root||document).querySelectorAll('img[data-img]').forEach(function(im){
+      var id=im.getAttribute('data-img');if(!id)return;
+      if(EXIMG[id]){im.src=EXIMG[id];return}
+      post({action:'examImg',pin:PIN,id:id}).then(function(j){
+        if(j&&j.ok&&j.data){EXIMG[id]=j.data;im.src=j.data}
+      }).catch(function(){});
+    });
+  }
+  function exQImgPick(inp){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    msg('exMsg','ok','بجهز الصورة...');
+    exImgData(f,1000,function(data){
+      if(!data){msg('exMsg','bad','مش عارف أقرا الصورة. جرّب صورة تانية.');return}
+      EX.qdraft=exQRead();EX.qdraft.img=data;exRender();
+      msg('exMsg','ok','الصورة اتضافت مع السؤال.');
+    });
+  }
   function exQRead(){
     var ch=[],d=EX.qdraft||{};
     if(EX.type==='mcq'){
@@ -3693,7 +3940,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       for(var i=0;i<inputs.length;i++)ch.push(inputs[i].value);
     }
     return {text:$('exQText')?$('exQText').value:(d.text||''),degree:$('exQDeg')?$('exQDeg').value:(d.degree||1),
-      choices:ch.length?ch:(d.choices||['','','','']),type:EX.type};
+      choices:ch.length?ch:(d.choices||['','','','']),type:EX.type,img:(d.img||'')};
   }
   function exCollect(){
     var d=EX.data||{};
@@ -3742,6 +3989,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     if(String(q.text||'').trim().length<2){msg('exMsg','bad','اكتب نص السؤال.');return}
     var deg=+q.degree;if(!(deg>0)){msg('exMsg','bad','اكتب درجة السؤال.');return}
     var item={type:EX.type,text:String(q.text).trim(),degree:deg};
+    if(q.img)item.img=q.img;
     if(EX.type==='mcq'){
       var ch=(q.choices||[]).map(function(x){return String(x||'').trim()});
       while(ch.length&&!ch[ch.length-1])ch.pop();
@@ -3845,6 +4093,21 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       EX.sub=j;EX.view='grade';exGradeView();
     }).catch(function(){box.innerHTML='<div class="empty">تعذّر الاتصال بالسيرفر.</div>'});
   }
+  function exZoomWire(root){
+    if(!root)return;
+    if(!$('exImgBig')){
+      var ov=document.createElement('div');ov.id='exImgBig';
+      ov.innerHTML='<img alt=""><button type="button" id="exImgBigX">إغلاق ✕</button>';
+      document.body.appendChild(ov);
+      ov.onclick=function(e){if(e.target.id!=='exImgBigX'&&e.target.tagName==='IMG')return;ov.classList.remove('on')};
+    }
+    root.querySelectorAll('.imgCell img').forEach(function(im){
+      im.onclick=function(){
+        var big=$('exImgBig');if(!big||!im.src)return;
+        big.querySelector('img').src=im.src;big.classList.add('on');
+      };
+    });
+  }
   function exGradeView(){
     var j=EX.sub||{},s=j.sub||{},h='';
     h+='<div class="exHead"><button type="button" class="back" id="exBackG">→ رجوع</button><b>'+esc(s.name||'')+'</b></div>';
@@ -3856,11 +4119,21 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       if(it.type==='mcq'){
         var pick=(it.choice===null||it.choice===undefined)?'مجاوبش':(it.choices[it.choice]||'');
         h+='<div class="exq"><div class="qh"><span>سؤال '+it.no+' · '+it.degree+' درجة</span><span class="'+(it.ok?'abs none':'abs big')+'">'+(it.ok?'صح':'غلط')+'</span></div>'+
-          '<div class="qt">'+esc(it.text)+'</div><div class="qo">إجابته: '+esc(pick)+' · الصح: '+esc(it.choices[it.correct]||'')+'</div></div>';
+          '<div class="qt">'+esc(it.text)+'</div>'+
+          (it.qimg?'<div class="imgPair solo"><div class="imgCell"><img data-img="'+esc(it.qimg)+'" alt=""><div class="cap">صورة السؤال</div></div></div>':'')+
+          '<div class="qo">إجابته: '+esc(pick)+' · الصح: '+esc(it.choices[it.correct]||'')+'</div></div>';
       }else{
+        var pair='';
+        if(it.qimg||it.aimg){
+          pair='<div class="imgPair'+((it.qimg&&it.aimg)?'':' solo')+'">'+
+            (it.qimg?'<div class="imgCell"><img data-img="'+esc(it.qimg)+'" alt=""><div class="cap">صورة السؤال</div></div>':'')+
+            (it.aimg?'<div class="imgCell"><img data-img="'+esc(it.aimg)+'" alt=""><div class="cap">صورة إجابة الطالب</div></div>':'')+
+            '</div>';
+        }
         h+='<div class="exq"><div class="qh"><span>سؤال '+it.no+' · مقالي · '+it.degree+' درجة</span></div>'+
           '<div class="qt">'+esc(it.text)+'</div>'+
-          '<div class="qo" style="color:var(--txt);background:var(--field);border-radius:8px;padding:8px;margin-top:6px;line-height:1.9;white-space:pre-wrap">'+esc(it.essay||'الطالب مكتبش حاجة')+'</div>'+
+          pair+
+          '<div class="qo" style="color:var(--txt);background:var(--field);border-radius:8px;padding:8px;margin-top:6px;line-height:1.9;white-space:pre-wrap">'+esc(it.essay||(it.aimg?'الطالب بعت صورة إجابته':'الطالب مكتبش حاجة'))+'</div>'+
           '<label style="margin-top:8px">الدرجة (من '+it.degree+')</label><input data-mk="'+esc(it.qid)+'" inputmode="decimal" value="'+esc(it.mark)+'" style="direction:ltr">'+
           '</div>';
       }
@@ -3868,6 +4141,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     h+='<button type="button" class="go" id="exGradeGo" style="margin-top:10px">حفظ التصحيح</button>'+
       '<div class="hint" style="margin-top:8px">أول ما تحفظ، الدرجة بتنزل في تاب الدرجات وفي «درجاتي» عند الطالب لوحده.</div>';
     $('exWrap').innerHTML=h;
+    exImgFill($('exWrap'));
+    exZoomWire($('exWrap'));
     if($('exBackG'))$('exBackG').onclick=function(){EX.view='subs';exSubsView()};
     $('exGradeGo').onclick=function(){
       var marks=[];
@@ -3889,28 +4164,59 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
   /* ---- طباعة PDF: نسخة الطالب + نسخة الإجابات ---- */
   function exPrintAsk(id){
     EX.printId=id;
-    var h='<div class="exHead"><button type="button" class="back" id="exBackP">→ رجوع</button><b>طباعة الامتحان</b></div>'+
-      '<div class="fm"><div class="hint" style="margin-bottom:10px">اختار النسخة، وبعد ما تفتح اضغط «طباعة» واختار «حفظ كـ PDF».</div>'+
-      '<button type="button" class="go" data-pr="q" style="margin-bottom:8px">نسخة الطالب (من غير إجابات)</button>'+
-      '<button type="button" class="btn" data-pr="a">نسخة الإجابات (للمراجعة)</button></div>';
+    var h='<div class="exHead"><button type="button" class="back" id="exBackP">→ رجوع</button><b>تصدير الامتحان</b></div>'+
+      '<div class="fm"><div class="hint" style="margin-bottom:10px">ملف Word (.docx) بيتحفظ في درايف بتاعك وبتنزّله وتفتحه وتعدّل فيه عادي، وفيه علامة مائية باسم «د. أحمد عماد». ونفس النسخة تقدر تطبعها PDF.</div>'+
+      '<button type="button" class="go" data-pr="wq" style="margin-bottom:8px">📄 تحميل Word — نسخة الطالب</button>'+
+      '<button type="button" class="btn" data-pr="wa" style="margin-bottom:8px">📄 تحميل Word — نسخة الإجابات</button>'+
+      '<button type="button" class="btn ghost" data-pr="q" style="margin-bottom:8px">🖨 طباعة / PDF — نسخة الطالب</button>'+
+      '<button type="button" class="btn ghost" data-pr="a">🖨 طباعة / PDF — نسخة الإجابات</button>'+
+      '<div class="hint" style="margin-top:10px">الملف بيطلع بنفس شكل الورقة: الهيدر، الأسئلة، الاختيارات، ومساحة الإجابة المقالية.</div></div>';
     $('exWrap').innerHTML=h;
     if($('exBackP'))$('exBackP').onclick=function(){EX.view='list';exList()};
     $('exWrap').querySelectorAll('[data-pr]').forEach(function(b){b.onclick=function(){exPrint(id,b.dataset.pr)}});
   }
   function exPrint(id,mode){
+    if(mode==='wq'||mode==='wa')return exDocx(id,mode==='wa'?'a':'q');
     var w=null;try{w=window.open('','_blank')}catch(e){}
     if(!w){msg('exMsg','bad','المتصفح منع فتح صفحة الطباعة. جرّب من متصفح تاني.');return}
     try{w.document.write('<html dir="rtl"><body style="font-family:Cairo,sans-serif;padding:24px">بجهز الطباعة…</body></html>')}catch(e){}
     post({action:'examPrint',pin:PIN,exam:id}).then(function(j){
       if(!j||!j.ok){try{w.close()}catch(e){};if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر التحميل.'));return}
-      var h=exPrintHtml(j,mode);
-      try{
-        w.document.open();w.document.write(h);w.document.close();
-        setTimeout(function(){try{w.focus();w.print()}catch(e){}},350);
-      }catch(err){msg('exMsg','bad','تعذّر تجهيز صفحة الطباعة.')}
+      var ids=[];(j.questions||[]).forEach(function(q){if(q.img&&ids.indexOf(q.img)<0)ids.push(q.img)});
+      var draw=function(map){
+        var h=exPrintHtml(j,mode,map);
+        try{
+          w.document.open();w.document.write(h);w.document.close();
+          setTimeout(function(){try{w.focus();w.print()}catch(e){}},350);
+        }catch(err){msg('exMsg','bad','تعذّر تجهيز صفحة الطباعة.')}
+      };
+      if(!ids.length)return draw({});
+      Promise.all(ids.map(function(i2){return post({action:'examImg',pin:PIN,id:i2}).then(function(r){return (r&&r.ok&&r.data)?r.data:''}).catch(function(){return ''})})).then(function(arr){
+        var map={};ids.forEach(function(i2,k){if(arr[k])map[i2]=arr[k]});draw(map);
+      }).catch(function(){draw({})});
     }).catch(function(){try{w.close()}catch(e){};msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
   }
-  function exPrintHtml(j,mode){
+  function exDocx(id,mode){
+    msg('exMsg','ok','بجهز ملف Word...');
+    var box=$('exWrap');
+    post({action:'examDocx',pin:PIN,exam:id,mode:mode}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;msg('exMsg','bad',esc((j&&j.message)||'تعذّر تجهيز الملف.'));return}
+      var kb=Math.max(1,Math.round((j.size||0)/1024));
+      msg('exMsg','ok','ملف Word جاهز ('+kb+' كيلوبايت). لو التحميل مفتحش، اضغط «تنزيل الملف من درايف».');
+      if(j.url){try{window.open(j.url,'_blank')}catch(e){}}
+      var host=box.querySelector('.fm');
+      if(host&&j.url){
+        var oldL=host.querySelector('#exDocLink');if(oldL)oldL.remove();
+        var a=document.createElement('a');
+        a.id='exDocLink';a.href=j.url;a.target='_blank';a.rel='noopener';
+        a.textContent='⬇ تنزيل الملف من درايف';
+        a.className='go';
+        a.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:10px';
+        host.appendChild(a);
+      }
+    }).catch(function(){msg('exMsg','bad','تعذّر الاتصال بالسيرفر.')});
+  }
+  function exPrintHtml(j,mode,imgs){
     var e=j.exam||{},qs=j.questions||[],key=(mode==='a');
     var css='@page{size:A4;margin:15mm 13mm}'+
       '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
@@ -3940,6 +4246,8 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
       '.ln{border-bottom:1px solid #9a9a9a;height:24px}'+
       '.note{font-size:10pt;color:#444;margin:6px 0 0}'+
       '.ft{margin-top:16px;border-top:1px solid #999;padding-top:7px;font-size:9pt;color:#555;display:flex;justify-content:space-between;gap:10px}'+
+      '.q .im{margin:6px 0 0}'+
+      '.q .im img{max-width:100%;max-height:72mm;border:1px solid #bbb;border-radius:6px}'+
       '.ans{color:#0a7a3d;font-weight:800}';
     var h='<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(e.name||'امتحان')+'</title><style>'+css+'</style></head><body>';
     h+='<div class="hd"><div class="top"><div><h1>'+esc(e.name||'امتحان')+'</h1>'+
@@ -3960,6 +4268,7 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     qs.forEach(function(q,i){
       var marks='<span class="mk">'+q.degree+' درجة</span>';
       h+='<div class="q"><div class="t"><span class="n">'+(i+1)+'</span><span>'+esc(q.text)+'</span>'+marks+'</div>';
+      if(q.img&&imgs&&imgs[q.img])h+='<div class="im"><img src="'+imgs[q.img]+'" alt=""></div>';
       if(q.type==='mcq'){
         h+='<div class="opts">';
         q.choices.forEach(function(c,ci){
@@ -3977,7 +4286,10 @@ html[data-theme=dark] .durrow .ctl button{color:#8adcc8}
     return h;
   }
   // خطاف للاختبار بس
-  if(/[?&]test=1/.test(location.search))window.__exTest={open:function(){goTab('exams')},state:function(){return EX},printHtml:function(j,m){return exPrintHtml(j,m)}};
+  if(/[?&]test=1/.test(location.search))window.__exTest={open:function(){goTab('exams')},state:function(){return EX},printHtml:function(j,m){return exPrintHtml(j,m)},
+    qtext:function(t){var ta=$('exQText');if(ta){ta.value=t;EX.qdraft=exQRead();exFvSync()}},
+    qimg:function(d){EX.qdraft=exQRead();EX.qdraft.img=d;exRender()},
+    qkind:function(k){EX.qdraft=exQRead();EX.type=k;EX.correct=0;exRender()}};
 
   // ======== بداية ========
   if(PIN){

@@ -78,7 +78,7 @@ html.dark .tip .tip-x{color:#8696a0}
   background-image:radial-gradient(circle at 22% 28%,rgba(11,20,26,.035) 1.4px,transparent 1.6px),radial-gradient(circle at 72% 68%,rgba(11,20,26,.03) 1.4px,transparent 1.6px),radial-gradient(circle at 45% 85%,rgba(11,20,26,.025) 1.2px,transparent 1.4px);
   background-size:58px 58px,74px 74px,46px 46px;background-position:0 0,20px 26px,10px 8px}
 html.dark .wa-chat{background-image:radial-gradient(circle at 22% 28%,rgba(255,255,255,.035) 1.4px,transparent 1.6px),radial-gradient(circle at 72% 68%,rgba(255,255,255,.03) 1.4px,transparent 1.6px),radial-gradient(circle at 45% 85%,rgba(255,255,255,.025) 1.2px,transparent 1.4px)}
-.wa-chat>.row:first-child,.wa-chat>.day:first-child{margin-top:auto}
+.wa-chat::before{content:"";display:block;flex:0 0 auto;height:0;margin-top:auto}
 .day{align-self:center;background:var(--in);color:var(--mut);font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:8px;margin:6px auto 8px;box-shadow:var(--shadow)}
 .row{display:flex;width:100%}
 .row.out{justify-content:flex-end}
@@ -383,7 +383,7 @@ html.dark .wa-chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14)}
 button{cursor:pointer}
 
 /* ======== الفوتر (c15) ======== */
-.wa-chat{padding-bottom:118px}
+.wa-chat{padding-bottom:34px}
 .sheet .list a.wa-num{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px;border-radius:12px;color:var(--txt);font-size:.95rem;font-weight:700;text-decoration:none;transition:background .15s}
 .sheet .list a.wa-num:hover{background:rgba(37,211,102,.12)}
 .sheet .list a.wa-num .wi{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center}
@@ -415,6 +415,12 @@ html.dark .exGrid button.done{background:#14532d;color:#dcfce7}
 .exQ{background:var(--in);border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:var(--shadow);color:var(--txt)}
 .exQ .qh{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut);font-weight:800;margin-bottom:6px}
 .exQ .qt{font-size:.92rem;font-weight:700;line-height:1.8;white-space:pre-wrap}
+.exQ .qim{margin:9px 0 2px;border-radius:12px;overflow:hidden;background:#000}
+.exQ .qim img{display:block;width:100%;max-height:290px;object-fit:contain}
+.exEss .picBtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:1px dashed var(--line);background:none;color:var(--txt);border-radius:11px;padding:10px;font-size:.85rem;font-weight:800;margin-top:8px;cursor:pointer}
+.exEss .picThumb{position:relative;margin-top:8px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#000}
+.exEss .picThumb img{display:block;width:100%;max-height:250px;object-fit:contain}
+.exEss .picThumb .rm{position:absolute;top:6px;inset-inline-start:6px;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;padding:5px 11px;font-size:.72rem;font-weight:800;cursor:pointer}
 .exOp{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;padding:10px;margin:7px 0;cursor:pointer;font-size:.88rem}
 .exOp.on{border-color:var(--acc);background:rgba(0,168,132,.12)}
 .exOp .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:.7rem;color:transparent}
@@ -1646,9 +1652,53 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
     var n=String(t||'').trim().split(/\s+/).filter(function(w){return w.length>0}).length;
     return n===1?'كلمة واحدة':(n===2?'كلمتين':(n>=3&&n<=10?n+' كلمات':n+' كلمة'));
   }
+  var IMG_CACHE={};
+  function exImgFill(root){
+    (root||document).querySelectorAll('img[data-img]').forEach(function(im){
+      var id=im.getAttribute('data-img');if(!id)return;
+      if(IMG_CACHE[id]){im.src=IMG_CACHE[id];return}
+      post({action:'examImg',id:id}).then(function(j){
+        if(j&&j.ok&&j.data){IMG_CACHE[id]=j.data;im.src=j.data}
+      }).catch(function(){});
+    });
+  }
+  function exImgData(file,max,cb){
+    try{
+      var r=new FileReader();
+      r.onload=function(){
+        var im=new Image();
+        im.onload=function(){
+          var w=im.width,h=im.height,sc=Math.min(1,max/Math.max(w,h));
+          var c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+          try{c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.82));}catch(e){cb(String(r.result||''))}
+        };
+        im.onerror=function(){cb('')};
+        im.src=String(r.result);
+      };
+      r.onerror=function(){cb('')};
+      r.readAsDataURL(file);
+    }catch(e){cb('')}
+  }
+  function exPicPick(inp){
+    var q=inp.dataset.pf,f=inp.files&&inp.files[0];if(!f||!q)return;
+    var btn=$('exBody').querySelector('[data-pb="'+q+'"]');
+    if(btn)btn.textContent='⏳ بجهز الصورة...';
+    exImgData(f,1000,function(data){
+      if(!data){if(btn)btn.textContent='📷 صورة إجابتك بخط إيدك';return}
+      post({action:'examImgUp',id:EXS.id,data:data}).then(function(j){
+        if(!j||!j.ok){if(btn)btn.textContent='📷 صورة إجابتك بخط إيدك';return}
+        var a=EXS.ans[q]||{};a.img=j.id;EXS.ans[q]=a;
+        IMG_CACHE[j.id]=data;
+        exDrawQs();exMarkGrid();exSaveSoon();
+      }).catch(function(){if(btn)btn.textContent='📷 صورة إجابتك بخط إيدك'});
+    });
+  }
+  if(/[?&]test=1/.test(location.search))window.__exTest={qs:function(){return EXS.qs||[]},
+    pic:function(qid,d){EXS.ans[qid]=EXS.ans[qid]||{};EXS.ans[qid].img=d;IMG_CACHE[d]=d;exDrawQs();exMarkGrid()},
+    picUrl:function(qid,url){fetch(url).then(function(r){return r.blob()}).then(function(b){var fr=new FileReader();fr.onload=function(){window.__exTest.pic(qid,fr.result)};fr.readAsDataURL(b)})}};
   function exDrawQs(){
     var h='<div class="exGrid" id="exGrid">'+EXS.qs.map(function(q,i){
-      var a=EXS.ans[q.qid]||{},done=(q.type==='essay')?(String(a.t||'').trim().length>0):(a.a!==undefined&&a.a!==null);
+      var a=EXS.ans[q.qid]||{},done=(q.type==='essay')?((String(a.t||'').trim().length>0)||!!a.img):(a.a!==undefined&&a.a!==null);
       return '<button type="button" data-j="'+i+'" class="'+(done?'done':'')+(q.type==='essay'?' essay':'')+'">'+(i+1)+'</button>';
     }).join('')+'</div>';
     h+=EXS.qs.map(function(q,i){
@@ -1659,14 +1709,18 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
           return '<div class="exOp'+((a.a===ci)?' on':'')+'" data-q="'+esc(q.qid)+'" data-c="'+ci+'"><span class="rd">✓</span><span>'+esc(c)+'</span></div>';
         }).join('');
       }else{
-        var txt=String(a.t||'');
+        var txt=String(a.t||''),pic=String(a.img||'');
         body='<div class="exEss"><div class="essLbl">إجابتك</div>'+
           '<textarea data-t="'+esc(q.qid)+'" placeholder="اكتب إجابتك بالتفصيل هنا...">'+esc(txt)+'</textarea>'+
-          '<div class="essFoot"><span>بيتصحح بإيد المدرس</span><span class="essCnt" data-cnt="'+esc(q.qid)+'">'+exWords(txt)+'</span></div></div>';
+          '<div class="essFoot"><span>تقدر تكتب أو تبعت صورة بخط إيدك — أو الاتنين</span><span class="essCnt" data-cnt="'+esc(q.qid)+'">'+exWords(txt)+'</span></div>'+
+          (pic?'<div class="picThumb"><img '+(String(pic).indexOf('data:image/')===0?'src="'+pic+'"':'data-img="'+esc(pic)+'"')+' alt=""><button type="button" class="rm" data-prm="'+esc(q.qid)+'">مسح الصورة</button></div>':'')+
+          '<input type="file" accept="image/*" hidden data-pf="'+esc(q.qid)+'">'+
+          '<button type="button" class="picBtn" data-pb="'+esc(q.qid)+'">'+(pic?'📷 تغيير صورة إجابتك':'📷 صورة إجابتك بخط إيدك')+'</button>'+
+          '</div>';
       }
       return '<div class="exQ'+(q.type==='essay'?' ess':'')+'" id="exQ'+i+'"><div class="qh"><span>سؤال '+(i+1)+' من '+EXS.qs.length+'</span><span>'+q.degree+' درجة</span></div>'+
         (q.type==='essay'?'<span class="chip">سؤال مقالي</span>':'')+
-        '<div class="qt">'+esc(q.text)+'</div>'+body+'</div>';
+        '<div class="qt">'+esc(q.text)+'</div>'+(q.img?'<div class="qim"><img data-img="'+esc(q.img)+'" alt=""></div>':'')+body+'</div>';
     }).join('');
     $('exBody').innerHTML=h;
     $('exBody').scrollTop=0;
@@ -1685,6 +1739,12 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
         exMarkGrid();exSaveSoon();
       };
     });
+    $('exBody').querySelectorAll('[data-pb]').forEach(function(b){b.onclick=function(){
+      var f=$('exBody').querySelector('[data-pf="'+b.dataset.pb+'"]');if(f)f.click()}});
+    $('exBody').querySelectorAll('[data-pf]').forEach(function(inp){inp.onchange=function(){exPicPick(this)}});
+    $('exBody').querySelectorAll('[data-prm]').forEach(function(b){b.onclick=function(){
+      var q=b.dataset.prm,a=EXS.ans[q]||{};delete a.img;EXS.ans[q]=a;exDrawQs();exMarkGrid();exSaveSoon()}});
+    exImgFill($('exBody'));
     $('exGrid').querySelectorAll('[data-j]').forEach(function(b){
       b.onclick=function(){
         var t=$('exQ'+b.dataset.j);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1696,7 +1756,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
     $('exGrid').querySelectorAll('[data-j]').forEach(function(b){
       var q=EXS.qs[+b.dataset.j];if(!q)return;
       var a=EXS.ans[q.qid]||{};
-      var done=(q.type==='essay')?(String(a.t||'').trim().length>0):(a.a!==undefined&&a.a!==null);
+      var done=(q.type==='essay')?((String(a.t||'').trim().length>0)||!!a.img):(a.a!==undefined&&a.a!==null);
       b.classList.toggle('done',done);
     });
   }
@@ -1705,7 +1765,7 @@ html.dark .exQ .chip{background:rgba(0,168,132,.22);color:#b8f2d8;border-color:r
   function exAnswersArr(){
     return EXS.qs.map(function(q){
       var a=EXS.ans[q.qid]||{};
-      if(q.type==='essay')return {q:q.qid,t:String(a.t||'')};
+      if(q.type==='essay'){var o={q:q.qid,t:String(a.t||'')};if(a.img)o.img=a.img;return o;}
       return (a.a===undefined||a.a===null)?null:{q:q.qid,a:a.a};
     }).filter(function(x){return !!x});
   }
