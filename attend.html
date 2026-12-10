@@ -1290,8 +1290,861 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
 .sheet .act2 .go,.dlg .row2 .go,.cfgbar .go,#pane-exams .go,#exWrap .go{background:var(--acc)!important;color:var(--onacc)!important;border-color:transparent!important}
 
 </style>
+<style id="deep">
+/* ============================================================
+   DEEP · سطح غامق واحد لكل الشاشات + لون حي
+   ============================================================ */
+:root,:root[data-theme=light],:root[data-theme=dark],:root:not([data-theme=dark]){
+  --bg:#E7E7EC; --card:#E9E9EE; --card2:#EDEDF1; --line:rgba(0,0,0,.07);
+  --txt:#3A3540; --mut:#6E6875; --dim:#7A7482; --dot:transparent;
+  --acc:#8E5B7C; --onacc:#FFFFFF; --acc2:rgba(142,91,124,.14);
+  --hdr:transparent; --chip:#EDEDF1; --link:#7A3F63;
+  --bad:#A6402F; --badtx:#A6402F; --ok:#8E5B7C; --warn:#8A5A22;
+  --field:#E7E7EC; --price:#7A3F63; --soft:#EDEDF1;
+  --brand:#E9E9EE; --brand2:#DCDCE2; --onbrand:#3A3540; --onink:#8E5B7C;
+  --ovl:rgba(20,18,24,.34); --dock:#E9E9EE; --docktx:#3A3540; --dockon:#8E5B7C;
+  --r-xs:14px; --r-sm:18px; --r-md:22px; --r-lg:28px;
+  --sh:0 18px 40px -30px rgba(58,53,64,.5); --sh-2:none; --sh-3:0 24px 50px -34px rgba(58,53,64,.55);
+}
+/* الوضع الفاتح = نفس السطح بدرجة أفتح شوية، مش أبيض */
+
+#app{--mut:var(--mut)!important;--bd:#D8D8DE!important}
+html,body{background:var(--bg)!important;color:var(--txt)!important}
+body::before{display:none!important}
+body{font-variant-numeric:tabular-nums}
+#app{background:transparent!important}
+main{padding:64px 14px 96px!important;background:transparent!important}
+
+/* ---------- header: شريط عايم شفاف ---------- */
+header,body.in header{position:fixed!important;top:0;left:0;right:0;z-index:58!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:10px 14px!important;gap:8px!important}
+header::after{display:none!important}
+body.in header .ttl b,header b{color:var(--txt)!important;font-size:15px!important;font-weight:800!important;letter-spacing:-.01em!important}
+header b::before{background:var(--acc)!important;width:6px!important;height:6px!important}
+header small,body.in .ttl small{color:var(--mut)!important;font-size:10.5px!important}
+body.in #hello{color:var(--mut)!important}
+header .badge,body.in header .badge{background:rgba(0,0,0,0.05)!important;border:1px solid rgba(0,0,0,0.07)!important;
+  color:var(--txt)!important;border-radius:99px!important;padding:4px 11px!important;font-weight:700!important;cursor:pointer}
+header .tsw,header .ham,body.in header .tsw,body.in .ham{background:rgba(0,0,0,0.05)!important;border:1px solid rgba(0,0,0,0.07)!important;
+  color:var(--txt)!important;border-radius:50%!important;box-shadow:none!important;width:38px!important;height:38px!important}
+.ham i{background:var(--txt)!important;width:16px!important}
+
+/* ---------- الأسطح ---------- */
+.ctrS,.dock,.fm,.sheet,.dlg,.rpCard,.qcard,.sfs,.sfH,.tys,.addbase,.stats,.st,.adds,.pbar,.plnWrap,.rpt,
+.gate,.outSh,.exWrap,.cfgbar,.abForm,.ntcPrev,.tgtBody,.tgtSum,.qpr,.prm,.prc,.sc,.code,.pie,.days,.datenav,
+.tabs,.steps3,.sess,.tmrow,.durrow,.abs,.stat,.edp,.imgPair,.imgCell,.fmtRow,.fmtPv,.gfl,.exq,.exActs,.exopt,
+.tgtRow,.sfAv,.msgbox,.result,.bioTtl,.ntcCnt,.rpGrid,.plnTbl,.prr,.pc,.grow,.chips,.chips2,.pick,.gsel,.fmt,
+.se,.sec,.fr,.tg,.chx,.wkb,.tms,.num,.inp2,.qr-sel,.sch,.cfl,.nosess,.gh,.addrow,.tgtBtn,.qimgBtn,.qthumb,.dl,.noprint,.prg,.prl{
+  background:var(--card)!important;border-color:var(--line)!important;color:var(--txt)!important;box-shadow:none!important}
+.sheet,.dlg,.outSh,.exWrap,#qrOv>div,.sfOv>div{background:var(--card2)!important;border:1px solid var(--line)!important;border-radius:22px!important}
+.hint{background:rgba(194,84,154,.10)!important;border:1px solid rgba(194,84,154,.28)!important;color:var(--mid)!important;
+  border-radius:14px!important;padding:11px 13px!important;font-size:11.5px!important;line-height:1.85!important}
+.empty{background:transparent!important;border:1px dashed rgba(0,0,0,0.07)!important;color:var(--mut)!important;border-radius:18px!important}
+h3,#app h3{color:var(--mut)!important}
+.pgh b{color:var(--txt)!important}
+.pgh span{color:var(--mut)!important}
+.sect b{color:var(--txt)!important}
+.sect span{color:var(--mut)!important}
+
+/* ---------- المدخلات والأزرار ---------- */
+input,select,textarea,.inp2,.gin,.num input{background:var(--bg)!important;color:var(--txt)!important;
+  border:1px solid rgba(0,0,0,0.06)!important;border-radius:14px!important}
+input::placeholder,textarea::placeholder{color:var(--dim)!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(194,84,154,.20)!important}
+.btn,.go,.oy,.oc,.adds,.rbtn2,.tgtBtn,.qimgBtn,.delC,.pickfile,.qtag,.cfgbar button,.abForm button,.tys button,
+.addbase button,.sfs button,.sfH button,.exActs button,.qpr button,.tgtBody button,.steps3 button,.chips2 button,.chips2 span{
+  background:var(--bg)!important;color:var(--txt)!important;border:1px solid rgba(0,0,0,0.06)!important;border-radius:14px!important;
+  box-shadow:none!important;font-weight:700!important}
+.btn,.go,.tgtBtn,.adds,.tys .go,.sheet .go,.dlg .go,.cfgbar .go{background:var(--acc)!important;color:#fff!important;border-color:transparent!important}
+.btn.ghost{background:var(--bg)!important;color:var(--txt)!important;border:1px solid rgba(0,0,0,0.06)!important}
+.oy{background:var(--acc)!important;color:#fff!important;border-color:transparent!important}
+.oc{background:var(--bg)!important;color:var(--txt)!important}
+.delC,.bad,.err{color:var(--bad)!important}
+.ok{color:var(--link)!important}
+.tabs button{background:transparent!important;border:0!important;color:var(--mut)!important}
+.tabs button.on{color:var(--link)!important}
+
+/* ---------- الجداول ---------- */
+.plnTbl th,.tmrow th,.rpt th{background:var(--card2)!important;color:var(--mut)!important;border-color:rgba(0,0,0,0.045)!important;
+  font-weight:700!important}
+.plnTbl td,.tmrow td,.rpt td{border-color:rgba(0,0,0,0.035)!important;color:var(--txt)!important}
+.plnTbl tr:nth-child(even) td{background:rgba(0,0,0,0.01)!important}
+
+/* ---------- القوائم ---------- */
+.list{background:transparent!important;border:0!important;box-shadow:none!important}
+#app .list>.item,.item{background:transparent!important;border:0!important;border-bottom:1px solid rgba(0,0,0,0.035)!important;
+  border-radius:0!important;color:var(--txt)!important;box-shadow:none!important}
+.item b{color:var(--txt)!important}
+.item small{color:var(--mut)!important}
+.item time{color:var(--mut)!important}
+.item .ic{border:1px solid rgba(0,0,0,0.07)!important;background:transparent!important;border-radius:50%!important}
+.item .ic.ok{color:var(--acc)!important;border-color:rgba(194,84,154,.55)!important;background:rgba(194,84,154,.14)!important}
+.item .ic.bad{color:var(--bad)!important;border-color:rgba(224,87,75,.5)!important;background:rgba(224,87,75,.12)!important}
+
+/* ---------- الشريط السفلي ---------- */
+.bnav{background:var(--bg)!important;border:0!important;border-top:1px solid rgba(0,0,0,0.04)!important;
+  border-radius:0!important;box-shadow:none!important;left:0!important;right:0!important;bottom:0!important;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;backdrop-filter:none!important;
+  --dock:#E7E7EC;--docktx:#6E6875;--dockon:rgba(194,84,154,.16)}
+.bnav button{color:var(--mut)!important;font-size:9.5px!important;font-weight:600!important}
+.bnav button .ic{filter:grayscale(1) opacity(.75)!important;background:transparent!important;font-size:17px!important}
+.bnav button.on{background:transparent!important;color:var(--link)!important}
+.bnav button.on .ic{filter:grayscale(1) opacity(1)!important;color:var(--acc)!important}
+.bnav button.on .pill{background:var(--acc)!important;width:14px!important;height:2px!important}
+
+/* ---------- القائمة الجانبية ---------- */
+.drawer{left:auto!important;right:0!important;transform:translateX(105%);width:min(300px,82vw);background:var(--card2)!important;
+  border:0!important;border-inline-start:1px solid rgba(0,0,0,0.045)!important;border-radius:26px 0 0 26px!important;
+  box-shadow:-30px 0 70px -40px #000!important;padding:14px 12px 18px!important;
+  transition:transform .4s cubic-bezier(.2,.9,.16,1)!important}
+.drawer.on{transform:none}
+.drawer .drTop{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card2);padding:0 4px 10px;margin:0 0 8px;border-bottom:1px solid rgba(0,0,0,0.04)}
+.drawer .drTop h4{margin:0;padding:0;border:0;font-size:12px;font-weight:700;color:var(--mut)}
+.drx{width:34px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(0,0,0,0.07);
+  border-radius:12px;background:rgba(0,0,0,0.03);color:var(--txt);cursor:pointer}
+.drawer .mi{color:var(--txt)!important;border-radius:14px!important;font-size:14.5px!important;font-weight:600!important;
+  border:0!important;outline:0!important;box-shadow:none!important}
+.drawer .mi .ic,.drawer .mi.on .ic{background:transparent!important;box-shadow:none!important;filter:grayscale(1) opacity(.8)!important}
+.drawer .mi.on{background:rgba(194,84,154,.18)!important;color:var(--link)!important}
+.scrim{background:rgba(0,0,0,.28)!important;backdrop-filter:none!important}
+
+/* ---------- شاشة المسح ---------- */
+#pane-scan{padding:0!important}
+.xScreen{position:fixed;inset:0;background:var(--bg);overflow:hidden;z-index:1}
+.xScreen .cam{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:var(--card4)!important;aspect-ratio:auto!important;overflow:hidden!important}
+.xScreen .cam video{width:100%!important;height:100%!important;object-fit:cover!important}
+.xScreen .cam .frame{position:absolute!important;inset:auto!important;display:block!important;left:50%!important;top:40%!important;
+  width:264px!important;height:264px!important;transform:translate(-50%,-50%)!important;
+  border:1px solid rgba(0,0,0,0.07)!important;border-radius:32px!important}
+.xScreen .cam .frame::before,.xScreen .cam .frame::after{content:"";position:absolute;width:46px;height:46px;
+  border:3px solid var(--acc);border-radius:16px}
+.xScreen .cam .frame::before{top:-3px;right:-3px;border-left:0;border-bottom:0}
+.xScreen .cam .frame::after{bottom:-3px;left:-3px;border-right:0;border-top:0}
+.xScreen .cam .frame .xglow{position:absolute;inset:-2px;border-radius:34px;pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 50%,rgba(194,84,154,.35),transparent 70%);opacity:0}
+.xScreen .cam.on .frame .xglow{animation:frameGlow 3.6s ease-in-out infinite}
+.xScreen .cam .ph{position:absolute!important;left:0!important;right:0!important;top:calc(40% + 150px)!important;margin:0!important;
+  text-align:center!important;font-size:16px!important;font-weight:600!important;color:var(--txt)!important;line-height:1.7!important}
+.xScreen .cam .ph small{display:block!important;font-size:12px!important;font-weight:400!important;color:var(--mut)!important;margin-top:6px!important}
+.xScreen .cam .laser{position:absolute!important;left:calc(50% - 124px)!important;width:248px!important;height:2px!important;
+  top:calc(40% - 124px)!important;background:linear-gradient(90deg,transparent,var(--acc),transparent)!important;border-radius:99px!important}
+.xScreen .cam.on .laser{animation:sweep 2.6s cubic-bezier(.45,0,.55,1) infinite!important}
+.xTitle{position:absolute;top:66px;right:18px;left:18px;z-index:5;animation:fDrop .5s cubic-bezier(.2,.8,.2,1) both}
+.xTitle b{display:block;font-size:26px;font-weight:800;color:var(--txt);letter-spacing:-.02em;line-height:1.3}
+.xTitle span{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+
+.xDock{position:absolute;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;
+  background:var(--card4);border:1px solid rgba(0,0,0,0.045);border-radius:28px;padding:12px;
+  box-shadow:0 34px 70px -34px #000;overflow:hidden;animation:fUp .6s cubic-bezier(.2,.8,.2,1) .08s both}
+.xDock::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:28px;
+  background:linear-gradient(115deg,rgba(194,84,154,.22),rgba(194,84,154,0) 38%,rgba(126,60,164,.20) 68%,rgba(194,84,154,.22));
+  background-size:280% 280%;animation:drift 16s ease-in-out infinite alternate}
+.xDock>*{position:relative;z-index:1}
+.xGrab{display:block;width:46px;height:4px;border-radius:99px;border:0;padding:0;margin:0 auto 12px;cursor:pointer;
+  background:linear-gradient(90deg,var(--acc),rgba(194,84,154,.25),var(--acc));background-size:220% 100%;animation:drift 7s linear infinite}
+.xDock .hint{background:transparent!important;border:0!important;padding:0 4px!important;margin:0 0 10px!important;
+  text-align:center!important;font-size:11px!important;line-height:1.65!important;color:var(--mut)!important}
+.xDock .manual{display:flex!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.xDock .manual input{flex:1!important;min-width:0!important;height:50px!important;border-radius:16px!important;
+  background:var(--bg)!important;border:1px solid rgba(0,0,0,0.05)!important;color:var(--txt)!important;
+  font-size:15px!important;font-weight:600!important;letter-spacing:.12em!important;padding:0 16px!important;text-align:center!important}
+.xDock .manual button{height:50px!important;flex:0 0 auto!important;border-radius:16px!important;
+  background:var(--bg)!important;border:1px solid rgba(0,0,0,0.06)!important;color:var(--txt)!important;
+  font-size:13.5px!important;font-weight:800!important;padding:0 18px!important}
+.xDock .row{margin:8px 0 0!important;padding:0!important;display:block!important;background:transparent!important;border:0!important}
+.xDock .row .btn{width:100%!important;height:56px!important;border-radius:20px!important;border:0!important;
+  background:linear-gradient(115deg,var(--acc),#6E3A57 50%,var(--acc))!important;background-size:220% 220%!important;
+  animation:drift 9s ease-in-out infinite alternate;color:#fff!important;font-size:15.5px!important;font-weight:800!important;
+  box-shadow:0 18px 34px -18px rgba(194,84,154,.85)!important}
+.xDock .row .btn.ghost{background:var(--bg)!important;animation:none;color:var(--txt)!important;border:1px solid rgba(0,0,0,0.06)!important}
+
+.xSheet{position:absolute;left:0;right:0;bottom:0;height:76%;z-index:9;background:var(--card2);border-radius:30px 30px 0 0;
+  border-top:1px solid rgba(0,0,0,0.05);box-shadow:0 -30px 60px -30px #000;padding:8px 0 0;
+  transform:translateY(101%);transition:transform .46s cubic-bezier(.2,.9,.16,1);display:flex;flex-direction:column}
+.xSheet.on{transform:none}
+.xSheetGrab{width:46px;height:4px;border-radius:99px;margin:6px auto 8px;cursor:pointer;
+  background:linear-gradient(90deg,var(--acc),rgba(194,84,154,.25),var(--acc));background-size:220% 100%;animation:drift 7s linear infinite}
+.xSheetHead{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 2px}
+.xSheetT b{font-size:19px;font-weight:800;color:var(--txt);display:block}
+.xSheetT span{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.xClose{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,0.07);background:rgba(0,0,0,0.03);
+  color:var(--txt);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.xBig{padding:8px 18px 2px}
+.xBig #cnt2{display:flex;align-items:baseline;gap:9px;line-height:1}
+.xBig #cnt2 b{font-size:46px;font-weight:800;letter-spacing:-.03em;color:var(--txt)}
+.xBig #cnt2 em{font-size:13px;font-style:normal;font-weight:700;color:var(--mut);align-self:flex-end;margin-bottom:9px}
+.xBig #cnt2.breathe{animation:breathe .9s cubic-bezier(.2,.8,.2,1)}
+.xNums{padding:6px 18px 10px;border-bottom:1px solid rgba(0,0,0,0.035)}
+#app .xNums .today{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;
+  margin:0!important;display:block!important;box-shadow:none!important}
+#app .xNums .today .dot{display:none!important}
+#app .xNums .today b{color:var(--mid)!important;font-size:12.5px!important;font-weight:700!important}
+#app .xNums .today small,#app .xNums .today .ln{color:var(--mut)!important;font-size:11px!important;margin-top:2px!important;line-height:1.7!important}
+.xSec{padding:6px 18px 4px;font-size:12px;font-weight:700;color:var(--mut)}
+.xSheet .list{flex:1;overflow-y:auto;padding:0 18px 26px!important;display:block!important}
+.xSheet .item{padding:14px 0!important}
+.xSheet .item b{font-size:15px!important;font-weight:700!important}
+.xSheet #offBox{margin:4px 18px 8px!important}
+
+/* ---------- حركة ---------- */
+@keyframes drift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes fDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes fUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes sweep{0%{transform:translateY(0)}50%{transform:translateY(248px)}100%{transform:translateY(0)}}
+@keyframes frameGlow{0%,100%{opacity:.25}50%{opacity:.7}}
+@keyframes breathe{0%{transform:scale(1);opacity:.85}45%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rowIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tickPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.xSheet .item{animation:rowIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0)*50ms)}
+.xSheet .item.new .ic.ok{animation:tickPop .45s cubic-bezier(.2,.8,.2,1) .05s both}
+.xSheet .item.new .ic.bad{animation:shake .5s cubic-bezier(.36,.07,.19,.97) .06s both}
+.btn,.go,.manual button,.ham,.tsw,.xClose,.xGrab,.drawer .mi,.bnav button,.badge,.tabs button,.mi{transition:transform .13s cubic-bezier(.2,.8,.2,1),opacity .13s,background-color .2s,color .2s,border-color .2s}
+.btn:active,.go:active,.manual button:active,.ham:active,.tsw:active,.xClose:active,.drawer .mi:active,.bnav button:active,.tabs button:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+}
+
+/* ---------- بقايا خلفيات فاتحة مكتوبة باللون في الملف الأصلي ---------- */
+.rpt tbody tr:nth-child(even) td{background:rgba(0,0,0,0.015)!important}
+.rpt .kp div{background:var(--card2)!important;color:var(--txt)!important}
+#sfOv{background:rgba(6,4,8,.82)!important}
+#sfOv .sfT div{background:var(--card2)!important;color:var(--txt)!important}
+#exImgBig button{background:var(--bg)!important;color:var(--txt)!important;border-color:rgba(0,0,0,0.06)!important}
+#logout{background:var(--bg)!important;color:var(--bad)!important;border:1px solid rgba(240,138,128,.26)!important}
+/* شاشة المسح عندها عنوانها الكبير، فبنخفي عنوان الهيدر */
+body:has(#pane-scan.on) header .ttl{opacity:0!important;pointer-events:none!important}
+
+/* ---------- شرائح الفلترة: الحالة النشطة ---------- */
+.chips button.on,.chips2 button.on,.chips .on{background:var(--acc)!important;color:#FFFFFF!important;
+  border-color:transparent!important;box-shadow:0 8px 18px -12px var(--acc)!important}
+.chips button,.chips2 button{background:var(--bg)!important;color:var(--mid)!important;border:1px solid rgba(0,0,0,0.05)!important}
+/* سطر الهيدر الصغير بيتكرر مع عنوان كل شاشة */
+header small,body.in header small,body.in .ttl small{display:none!important}
+
+/* ---------- شاشة الدخول ---------- */
+#pinGo,.gate button{background:var(--acc)!important;color:#FFFFFF!important;border-color:transparent!important;
+  font-weight:800!important;border-radius:16px!important}
+#bioGo{background:var(--acc)!important;color:#FFFFFF!important}
+#bioDel,#bioX{background:var(--bg)!important;color:var(--mid)!important;border:1px solid rgba(0,0,0,0.06)!important}
+.gate h2{color:var(--txt)!important}
+.gate p{color:var(--mut)!important}
+#forgotLink,.gate #forgotLink{background:transparent!important;color:var(--link)!important;border:0!important;
+  box-shadow:none!important;min-height:0!important;padding:8px!important;font-weight:700!important;width:auto!important}
+
+/* ================= NEO · ناعم منفوخ فاتح ================= */
+html,body{background:var(--bg)!important;color:var(--txt)!important}
+#app,main{background:transparent!important}
+header,body.in header{background:transparent!important;border:0!important;box-shadow:none!important}
+header b,body.in header .ttl b{color:var(--ink)!important}
+header small,body.in .ttl small{color:var(--mut)!important}
+body.in #hello{color:var(--mut)!important}
+header .badge,body.in header .badge{background:var(--card)!important;color:var(--txt)!important;
+  border:1px solid rgba(0,0,0,.06)!important;box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+header .tsw,header .ham,body.in header .tsw,body.in .ham{background:var(--card)!important;color:var(--txt)!important;
+  border:1px solid rgba(0,0,0,.06)!important;box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+.ham i{background:var(--txt)!important}
+
+.ctrS,.fm,.dock,.sheet,.dlg,.rpCard,.qcard,.sfs,.sfH,.tys,.addbase,.stats,.st,.adds,.pbar,.plnWrap,.rpt,
+.gate,.outSh,.exWrap,.cfgbar,.abForm,.ntcPrev,.tgtBody,.tgtSum,.qpr,.prm,.prc,.sc,.code,.pie,.days,.datenav,
+.tabs,.steps3,.sess,.tmrow,.durrow,.abs,.stat,.edp,.imgPair,.imgCell,.fmtRow,.fmtPv,.gfl,.exq,.exActs,.exopt,
+.tgtRow,.sfAv,.msgbox,.result,.bioTtl,.ntcCnt,.rpGrid,.plnTbl,.prr,.pc,.grow,.chips,.chips2,.pick,.gsel,.fmt,
+.se,.sec,.fr,.tg,.chx,.wkb,.tms,.num,.inp2,.qr-sel,.sch,.cfl,.nosess,.gh,.addrow,.tgtBtn,.qimgBtn,.qthumb,.dl,.noprint,.prg,.prl{
+  background:var(--card)!important;border:1px solid rgba(0,0,0,.05)!important;color:var(--txt)!important;
+  box-shadow:6px 6px 14px var(--shd),-6px -6px 14px var(--shl)!important}
+.sheet,.dlg,.outSh,.exWrap,#qrOv>div,.sfOv>div{background:var(--card2)!important;border:1px solid rgba(0,0,0,.06)!important;
+  box-shadow:0 30px 70px -40px rgba(58,53,64,.55)!important}
+.hint{background:var(--card3)!important;border:1px solid rgba(0,0,0,.05)!important;color:var(--mid)!important;
+  box-shadow:inset 3px 3px 8px var(--shd),inset -3px -3px 8px var(--shl)!important}
+.empty{background:transparent!important;border:1px dashed rgba(0,0,0,.14)!important;color:var(--mut)!important;box-shadow:none!important}
+h3,#app h3{color:var(--mid)!important}
+.pgh b,.sect b{color:var(--ink)!important}
+.pgh span,.sect span{color:var(--mut)!important}
+
+input,select,textarea,.inp2,.gin,.num input{background:var(--bg)!important;color:var(--txt)!important;
+  border:1px solid rgba(0,0,0,.09)!important;box-shadow:inset 4px 4px 9px var(--shd),inset -4px -4px 9px var(--shl)!important}
+input::placeholder,textarea::placeholder{color:var(--dim)!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--acc)!important;
+  box-shadow:inset 4px 4px 9px var(--shd),inset -4px -4px 9px var(--shl),0 0 0 3px rgba(142,91,124,.18)!important}
+
+.btn,.go,.oy,.oc,.adds,.rbtn2,.tgtBtn,.qimgBtn,.delC,.pickfile,.qtag,.cfgbar button,.abForm button,.tys button,
+.addbase button,.sfs button,.sfH button,.exActs button,.qpr button,.tgtBody button,.steps3 button,.chips2 button,.chips2 span{
+  background:var(--card)!important;color:var(--txt)!important;border:1px solid rgba(0,0,0,.06)!important;
+  box-shadow:5px 5px 12px var(--shd),-5px -5px 12px var(--shl)!important;font-weight:700!important}
+.btn,.go,.tgtBtn,.adds,.tys .go,.sheet .go,.dlg .go,.cfgbar .go{background:var(--acc)!important;color:#FFFFFF!important;
+  border:1px solid rgba(0,0,0,.04)!important;box-shadow:0 14px 26px -14px rgba(142,91,124,.85)!important}
+.btn:active,.go:active,.oy:active,.oc:active,.btn.ghost:active{transform:scale(.97)}
+.btn.ghost{background:var(--card)!important;color:var(--txt)!important;border:1px solid rgba(0,0,0,.07)!important;
+  box-shadow:5px 5px 12px var(--shd),-5px -5px 12px var(--shl)!important}
+.oy{background:var(--acc)!important;color:#fff!important;box-shadow:0 12px 24px -14px rgba(142,91,124,.8)!important}
+.oc{background:var(--card)!important;color:var(--txt)!important}
+.delC,.bad,.err{color:var(--bad)!important}
+.ok{color:var(--link)!important}
+.tabs button{background:transparent!important;border:0!important;color:var(--mut)!important;box-shadow:none!important}
+.tabs button.on{color:var(--link)!important;box-shadow:inset 2px 2px 6px var(--shd),inset -2px -2px 6px var(--shl)!important}
+
+.plnTbl th,.tmrow th,.rpt th{background:var(--card3)!important;color:var(--mid)!important;border-color:rgba(0,0,0,.07)!important}
+.plnTbl td,.tmrow td,.rpt td{border-color:rgba(0,0,0,.06)!important;color:var(--txt)!important}
+.plnTbl tr:nth-child(even) td,.rpt tbody tr:nth-child(even) td{background:rgba(0,0,0,.015)!important}
+.rpt .kp div{background:var(--card3)!important;color:var(--txt)!important}
+
+.list{background:transparent!important;border:0!important;box-shadow:none!important}
+#app .list>.item,.item{background:transparent!important;border:0!important;border-bottom:1px solid rgba(0,0,0,.06)!important;
+  border-radius:0!important;color:var(--txt)!important;box-shadow:none!important}
+.item b{color:var(--ink)!important}
+.item small{color:var(--mut)!important}
+
+.chips button,.chips2 button{background:var(--card)!important;color:var(--mid)!important;border:1px solid rgba(0,0,0,.06)!important;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+.chips button.on,.chips2 button.on,.chips .on{background:var(--acc)!important;color:#fff!important;border-color:transparent!important;
+  box-shadow:0 10px 20px -14px rgba(142,91,124,.9)!important}
+
+.bnav{background:transparent!important;border-top:1px solid rgba(0,0,0,.06)!important;box-shadow:none!important}
+.bnav button{color:var(--mut)!important}
+.bnav button.on{color:var(--link)!important}
+.bnav button.on .ic{color:var(--acc)!important}
+.bnav button.on .pill{background:var(--acc)!important}
+
+.drawer{background:var(--card2)!important;border-inline-start:1px solid rgba(0,0,0,.06)!important;
+  box-shadow:-30px 0 70px -46px rgba(58,53,64,.6)!important}
+.drawer .drTop{background:var(--card2)!important;border-bottom:1px solid rgba(0,0,0,.07)!important}
+.drawer .drTop h4{color:var(--mut)!important}
+.drx{background:var(--card)!important;border:1px solid rgba(0,0,0,.06)!important;color:var(--txt)!important;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+.drawer .mi{color:var(--txt)!important}
+.drawer .mi.on{background:var(--card3)!important;color:var(--link)!important;
+  box-shadow:inset 3px 3px 8px var(--shd),inset -3px -3px 8px var(--shl)!important}
+.scrim{background:rgba(58,53,64,.22)!important}
+
+#pane-scan{padding:0!important}
+.xScreen{background:var(--bg)!important}
+.xScreen .cam{position:absolute!important;left:14px!important;right:14px!important;top:136px!important;bottom:198px!important;
+  width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:32px!important;
+  background:var(--bg)!important;aspect-ratio:auto!important;overflow:hidden!important;
+  box-shadow:inset 10px 10px 24px #d0d0d7,inset -10px -10px 24px var(--shl)!important}
+.xScreen .cam video{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:32px!important}
+.xScreen .cam .frame{border:1px solid rgba(0,0,0,.14)!important;border-radius:30px!important}
+.xScreen .cam .frame::before,.xScreen .cam .frame::after{border-color:var(--acc)!important}
+.xScreen .cam .frame .xglow{background:radial-gradient(60% 60% at 50% 50%,rgba(142,91,124,.22),transparent 70%)!important}
+.xScreen .cam .ph{color:var(--txt)!important}
+.xScreen .cam .ph small{color:var(--mut)!important}
+.xScreen .cam .laser{background:linear-gradient(90deg,transparent,var(--acc),transparent)!important}
+.xTitle b{color:var(--ink)!important}
+.xTitle span{color:var(--mut)!important}
+
+.xDock{background:var(--card2)!important;border:1px solid rgba(0,0,0,.05)!important;
+  box-shadow:8px 8px 20px var(--shd),-8px -8px 20px var(--shl)!important}
+.xDock::before{background:linear-gradient(115deg,rgba(142,91,124,.10),rgba(142,91,124,0) 45%,rgba(142,91,124,.10))!important;
+  background-size:280% 280%;animation:drift 18s ease-in-out infinite alternate!important}
+.xGrab{background:linear-gradient(90deg,var(--acc),rgba(142,91,124,.25),var(--acc))!important;background-size:220% 100%!important}
+.xDock .hint{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mut)!important}
+.xDock .manual input{background:var(--bg)!important;border:1px solid rgba(0,0,0,.10)!important;color:var(--txt)!important;
+  box-shadow:inset 4px 4px 9px var(--shd),inset -4px -4px 9px var(--shl)!important}
+.xDock .manual button{background:var(--card)!important;border:1px solid rgba(0,0,0,.08)!important;color:var(--txt)!important;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+.xDock .row .btn{background:var(--acc)!important;color:#fff!important;border:0!important;
+  box-shadow:0 16px 30px -18px rgba(142,91,124,.9)!important}
+.xDock .row .btn.ghost{background:var(--card)!important;color:var(--txt)!important;border:1px solid rgba(0,0,0,.07)!important;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+
+.xSheet{background:var(--card2)!important;border-top:1px solid rgba(0,0,0,.06)!important;
+  box-shadow:0 -26px 60px -40px rgba(58,53,64,.6)!important}
+.xSheetGrab{background:linear-gradient(90deg,var(--acc),rgba(142,91,124,.25),var(--acc))!important;background-size:220% 100%!important}
+.xSheetT b{color:var(--ink)!important}
+.xSheetT span{color:var(--mut)!important}
+.xClose{background:var(--card)!important;border:1px solid rgba(0,0,0,.07)!important;color:var(--txt)!important;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+.xBig #cnt2 b{color:var(--ink)!important}
+.xBig #cnt2 em{color:var(--mut)!important}
+.xNums{border-bottom:1px solid rgba(0,0,0,.07)!important}
+#app .xNums .today{background:transparent!important;border:0!important;box-shadow:none!important}
+#app .xNums .today b{color:var(--mid)!important}
+#app .xNums .today small,#app .xNums .today .ln{color:var(--mut)!important}
+.xSec{color:var(--mut)!important}
+.xSheet .item b{color:var(--ink)!important}
+.xSheet .item small{color:var(--mut)!important}
+.ic.ok{background:rgba(142,91,124,.14)!important;color:var(--link)!important}
+.ic.bad{background:rgba(166,64,47,.12)!important;color:var(--bad)!important}
+
+.gate{background:var(--card2)!important}
+.gate h2{color:var(--ink)!important}
+.gate p{color:var(--mut)!important}
+#pinGo,.gate button{background:var(--acc)!important;color:#fff!important;border:0!important;
+  box-shadow:0 16px 30px -18px rgba(142,91,124,.9)!important}
+#forgotLink,.gate #forgotLink{background:transparent!important;color:var(--link)!important;border:0!important;box-shadow:none!important}
+#logout{background:var(--card)!important;color:var(--bad)!important;border:1px solid rgba(166,64,47,.22)!important;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl)!important}
+#sfOv{background:rgba(58,53,64,.24)!important}
+
+/* honour board thumbnails: light placeholder while the private image loads */
+#hnList img{background:#E2DCE3!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)!important}
+#hnList .btn.ghost{width:auto!important;display:inline-flex!important}
+
+/* ---------- dock: every item owns its slot, nothing spills ---------- */
+.bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;max-width:100vw!important;box-sizing:border-box!important;
+  display:flex!important;align-items:stretch!important;gap:0!important;overflow:hidden!important;
+  padding:0 2px calc(4px + env(safe-area-inset-bottom))!important;z-index:60!important}
+.bnav button{flex:1 1 0!important;min-width:0!important;max-width:none!important;width:auto!important;
+  overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  font-size:9px!important;font-weight:700!important;padding:9px 0 7px!important;gap:2px!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.bnav button .ic{font-size:17px!important;line-height:1!important;flex:0 0 auto!important}
+.bnav button.on{background:transparent!important;color:var(--link)!important}
+.bnav button.on .pill{display:block!important;position:absolute!important;top:0!important;
+  left:50%!important;margin-left:0!important;transform:translateX(-50%)!important;
+  width:26px!important;height:3px!important;border-radius:0 0 3px 3px!important;background:var(--acc)!important}
+
+/* dock must be opaque so page content never shows through it */
+.bnav{background:linear-gradient(#EEEEF3,var(--bg))!important;
+  border-top:1px solid rgba(0,0,0,.07)!important;
+  box-shadow:0 -10px 26px -22px #A9A9B4!important;backdrop-filter:none!important}
+.bnav button{color:var(--mut)!important}
+.bnav button.on{color:var(--link)!important}
+.bnav button.on .ic{color:var(--acc)!important}
+
+/* active indicator drawn by the item itself, never the app's absolute pill */
+.bnav button .pill{display:none!important}
+.bnav button{position:relative!important}
+.bnav button.on{background:rgba(142,91,124,.10)!important;border-radius:12px!important}
+.bnav button.on::before{content:"";position:absolute!important;top:0!important;left:50%!important;
+  margin-left:-13px!important;width:26px!important;height:3px!important;
+  border-radius:0 0 3px 3px!important;background:var(--acc)!important;transform:none!important}
+
+</style>
+<style id="homeia">
+/* ============ خلفية: صورة د. أحمد ببلور خفيف + طبقة تفتيح ============ */
+:root{--shd:#cfcfd6;--shl:#ffffff;--card3:#E4E4E9;--card4:#DCDCE2;--ink:#2E2A34;--scrim:rgba(240,240,245,.70)}
+:root[data-theme=dark]{
+  --bg:#131019;--card:#1E1A25;--card2:#242030;--card3:#2A2434;--card4:#241F2D;
+  --line:rgba(255,255,255,.10);--txt:#EFEAF3;--ink:#F8F5FB;--mut:#A9A1B6;--dim:#8D859A;--mid:#C9C2D4;
+  --acc:#8E5B7C;--onacc:#FFFFFF;--acc2:rgba(196,132,170,.18);--link:#D8ABC7;
+  --bad:#E8897A;--badtx:#E8897A;--ok:#C48BAE;--warn:#D8A45E;--field:#191521;
+  --hdr:transparent;--chip:#242030;--price:#D8ABC7;--soft:#242030;
+  --brand:#1E1A25;--brand2:#131019;--onbrand:#EFEAF3;--onink:#C48BAE;
+  --ovl:rgba(8,6,12,.62);--dock:#1E1A25;--docktx:#EFEAF3;--dockon:#C48BAE;
+  --shd:#07050A;--shl:#2C2636;--scrim:rgba(10,8,15,.74);
+  color-scheme:dark;
+}
+html{background:var(--bg)!important}
+body{background:transparent!important}
+.bgPh{position:fixed;inset:-90px;z-index:-2;pointer-events:none;
+  background:url('https://surveyheartmedia.s3.ap-south-1.amazonaws.com/files/6bddfed09378cddade2091f970c741/6afe1b577c9d7f56547044ab/sh_1795038101007.jpg') center 28%/cover no-repeat;
+  filter:blur(15px) saturate(.42) brightness(1.03)}
+.bgSc{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scrim);transition:background .3s ease}
+
+/* ============ البداية: «النهارده» ============ */
+#pane-home{padding-top:2px}
+.hmHero{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.04);backdrop-filter:blur(10px) saturate(1.04);border:1px solid var(--line);border-radius:26px;
+  box-shadow:6px 6px 14px var(--shd),-6px -6px 14px var(--shl);padding:15px 16px 12px;margin-bottom:12px}
+.hmHd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hmHd b{font-size:23px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.25}
+.hmHd span{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
+.hmHero .hmBig{padding:0!important}
+.hmHero .hmBig #cnt2{gap:8px}
+.hmHero .hmBig #cnt2 b{font-size:46px!important;color:var(--ink)!important}
+.hmHero .hmBig #cnt2 em{font-size:12.5px!important;color:var(--mut)!important;margin-bottom:10px}
+.hmHero .xNums{border-bottom:0!important;border-top:1px solid var(--line)!important;margin-top:8px!important;padding:9px 0 0!important}
+.hmCap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 3px 8px}
+.hmCap b{font-size:13px;font-weight:800;color:var(--txt)}
+.hmCap small{font-size:11px;font-weight:700;color:var(--mut)}
+.hmCap.none{justify-content:flex-start;font-size:12px;font-weight:700;color:var(--mut)}
+#hmStats .stat{padding:12px 4px 11px!important}
+#hmStats .stat b{font-size:22px!important}
+.hmScan{display:flex;align-items:center;gap:12px;width:100%;height:74px;padding:0 16px;margin:14px 0 0;
+  border:0;border-radius:22px;cursor:pointer;text-align:start;color:#fff;
+  background:linear-gradient(115deg,var(--acc),#6E3A57 50%,var(--acc));background-size:220% 220%;
+  animation:drift 9s ease-in-out infinite alternate;
+  box-shadow:0 20px 38px -20px rgba(142,91,124,.9)}
+.hmScan .sic{width:44px;height:44px;border-radius:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.16)}
+.hmScan .stx{flex:1 1 auto;min-width:0}
+.hmScan .stx b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.hmScan .stx small{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.84);margin-top:2px}
+.hmScan .sarw{font-size:20px;color:rgba(255,255,255,.85);flex:0 0 auto}
+.hmScan:active{transform:scale(.98)}
+.hmQuick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.hmQuick button{display:flex;align-items:center;gap:9px;height:58px;padding:0 13px;cursor:pointer;text-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--txt);
+  box-shadow:6px 6px 14px var(--shd),-6px -6px 14px var(--shl)}
+.hmQuick button i{font-style:normal;font-size:16px;filter:grayscale(1);opacity:.72;flex:0 0 auto}
+.hmQuick button b{font-weight:700;font-size:13px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmQuick button:active{transform:scale(.97)}
+.hmSec{display:flex;align-items:center;justify-content:space-between;margin:16px 3px 4px}
+.hmSec b{font-size:13px;font-weight:800;color:var(--mid)}
+.hmSec button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--link)!important;
+  font-weight:700!important;font-size:12px!important;padding:4px 2px!important;cursor:pointer;width:auto!important;min-height:0!important}
+#pane-home .list>.item{padding:12px 2px!important;animation:rowIn .45s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:calc(60ms + var(--i,0)*45ms)}
+#pane-home .list>.item.new .ic.ok{animation:tickPop .45s cubic-bezier(.2,.8,.2,1) .05s both}
+#pane-home .list>.item.new .ic.bad{animation:shake .5s cubic-bezier(.36,.07,.19,.97) .06s both}
+#pane-home .empty{margin-top:4px}
+
+/* ============ زر الرجوع في شاشة المسح ============ */
+#pane-scan .xScreen{background:transparent!important}
+#pane-scan.on{animation:none!important}
+body:has(#pane-scan.on) .foot{visibility:hidden!important}
+.xBack{position:absolute;top:64px;left:14px;z-index:7;display:inline-flex;align-items:center;gap:5px;
+  height:40px;padding:0 13px;border-radius:14px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:12.5px;font-weight:800;
+  box-shadow:4px 4px 10px var(--shd),-4px -4px 10px var(--shl);
+  animation:fDrop .5s cubic-bezier(.2,.8,.2,1) both}
+.xBack svg{width:15px;height:15px}
+.xBack:active{transform:scale(.95)}
+.xDock #offBox{margin:0 0 10px!important;text-align:center;font-size:11px}
+
+/* ============ الوضع الداكن: تكميل اللي لسه على ألوان فاتحة ============ */
+[data-theme=dark] .bnav{background:linear-gradient(#221D2A,#1A1622)!important;border-top:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:0 -10px 26px -22px #000!important}
+[data-theme=dark] .bnav button{color:var(--mut)!important}
+[data-theme=dark] .bnav button.on{color:var(--link)!important;background:rgba(196,132,170,.12)!important}
+[data-theme=dark] .bnav button.on::before{background:var(--acc)!important}
+[data-theme=dark] .empty{border-color:rgba(255,255,255,.16)!important;color:var(--mut)!important}
+[data-theme=dark] .item,[data-theme=dark] #app .list>.item{border-bottom-color:rgba(255,255,255,.09)!important}
+[data-theme=dark] .scrim{background:rgba(5,4,9,.6)!important}
+[data-theme=dark] .hint{background:var(--card3)!important;border-color:rgba(255,255,255,.07)!important;color:var(--mid)!important;
+  box-shadow:inset 3px 3px 8px var(--shd),inset -3px -3px 8px var(--shl)!important}
+[data-theme=dark] .plnTbl th,[data-theme=dark] .tmrow th,[data-theme=dark] .rpt th{color:var(--mut)!important}
+[data-theme=dark] .plnTbl td,[data-theme=dark] .tmrow td,[data-theme=dark] .rpt td{border-color:rgba(255,255,255,.07)!important}
+[data-theme=dark] .xScreen .cam{box-shadow:inset 10px 10px 24px var(--shd),inset -10px -10px 24px var(--shl)!important}
+[data-theme=dark] .xDock{background:var(--card2)!important;border-color:var(--line)!important}
+[data-theme=dark] .xDock .manual input{background:var(--field)!important;color:var(--txt)!important;border-color:rgba(255,255,255,.1)!important}
+[data-theme=dark] .xDock .manual button{background:var(--card)!important;color:var(--txt)!important}
+[data-theme=dark] #logout{background:var(--card)!important;color:var(--bad)!important}
+[data-theme=dark] .xBack{background:var(--card)!important}
+[data-theme=dark] header .badge,[data-theme=dark] header .ham,[data-theme=dark] header .tsw{background:var(--card)!important;color:var(--txt)!important}
+[data-theme=dark] .ham i{background:var(--txt)!important}
+</style>
+<style id="scanfull">
+/* ==================== شاشة المسح: كاميرا كاملة (اختيار ١) ==================== */
+#pane-scan{padding:0!important;--xAcc:#E6BED4}
+:root[data-theme=dark] #pane-scan{--xAcc:#D8ABC7}
+
+.xScreen{--chipBg:color-mix(in srgb,var(--card) 90%,transparent);--chipBd:var(--line);--chipTx:var(--txt)}
+/* شاشة المسح بتاخد الشاشة كلها: الهيدر والشريط السفلي مش ظاهرين */
+.xScreen{position:fixed!important;inset:0!important;z-index:56!important}
+body:has(#pane-scan.on) header{display:none!important}
+body:has(#pane-scan.on) .bnav{display:none!important}
+body:has(#pane-scan.on) main{padding:0!important}
+.xPill{position:absolute;z-index:7;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;
+  background:var(--chipBg);border:1px solid var(--chipBd);color:var(--chipTx);font-size:12px;font-weight:800;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 12px 26px -20px rgba(0,0,0,.9);animation:fDrop .45s cubic-bezier(.2,.8,.2,1) both}
+.xPill:active{transform:scale(.96)}
+.xPill svg{display:block}
+
+/* رجوع يمين، اسم الشاشة شمال */
+.xBack{top:calc(24px + env(safe-area-inset-top))!important;right:14px!important;left:auto!important;
+  background:var(--chipBg)!important;border:1px solid var(--chipBd)!important;color:var(--chipTx)!important;
+  box-shadow:0 12px 26px -20px rgba(0,0,0,.9)!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.xLab{top:calc(24px + env(safe-area-inset-top))!important;left:14px!important;right:auto!important;cursor:default}
+
+/* الفلاش + الكود اليدوي تحت */
+.xTorch{position:absolute;z-index:7;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;
+  display:grid;place-items:center;background:var(--chipBg);border:1px solid var(--chipBd);color:var(--chipTx);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 12px 26px -20px rgba(0,0,0,.9);cursor:pointer}
+.xTorch[hidden]{display:none!important}
+.xTorch.on{background:var(--acc)!important;border-color:transparent!important;color:#fff!important}
+.xTorch:active{transform:scale(.94)}
+.xManBtn{position:absolute;z-index:7;right:18px;bottom:calc(26px + env(safe-area-inset-bottom));height:48px;padding:0 16px;border-radius:24px;
+  display:inline-flex;align-items:center;gap:7px;background:var(--chipBg);border:1px solid var(--chipBd);color:var(--chipTx);
+  font-family:inherit;font-size:12.5px;font-weight:800;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 12px 26px -20px rgba(0,0,0,.9);cursor:pointer}
+.xManBtn:active{transform:scale(.96)}
+
+/* زرار تشغيل الكاميرا في الحالة المقفولة */
+.xStart{position:absolute;left:50%;top:calc(50% + 92px);transform:translateX(-50%);z-index:4;height:54px;padding:0 26px;
+  border:0;border-radius:27px;background:linear-gradient(115deg,var(--acc),#6E3A57 50%,var(--acc));color:#fff;
+  font-family:inherit;font-size:14.5px;font-weight:800;box-shadow:0 18px 34px -18px rgba(142,91,124,.9);cursor:pointer}
+.xStart[hidden]{display:none!important}
+.xStart:active{transform:translateX(-50%) scale(.97)}
+
+/* الإطار: شرطات بلون البرقوق + تعتيم اللي برّاه */
+.xScreen .cam{position:absolute!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:0!important;
+  aspect-ratio:auto!important;overflow:hidden!important;background:#171319!important}
+.xScreen .cam video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.xScreen .cam .frame{position:absolute!important;inset:auto!important;display:none!important;
+  left:50%!important;top:50%!important;width:252px!important;height:252px!important;
+  transform:translate(-50%,-50%)!important;border:1.5px solid rgba(255,255,255,.34)!important;
+  border-radius:26px!important;box-shadow:0 0 0 100vmax rgba(10,8,12,.60)!important}
+.xScreen .cam.on .frame{display:block!important}
+.xScreen .cam .frame::before,.xScreen .cam .frame::after{display:none!important}
+.xScreen .cam .frame i{position:absolute;width:34px;height:34px;border:3px solid var(--xAcc)}
+.xScreen .cam .frame i.a{top:10px;right:10px;border-left:0;border-bottom:0;border-top-right-radius:13px}
+.xScreen .cam .frame i.b{top:10px;left:10px;border-right:0;border-bottom:0;border-top-left-radius:13px}
+.xScreen .cam .frame i.c{bottom:10px;right:10px;border-left:0;border-top:0;border-bottom-right-radius:13px}
+.xScreen .cam .frame i.d{bottom:10px;left:10px;border-right:0;border-top:0;border-bottom-left-radius:13px}
+.xScreen .cam .laser{left:calc(50% - 110px)!important;width:220px!important;top:calc(50% - 126px)!important;
+  background:linear-gradient(90deg,transparent,var(--xAcc),transparent)!important;
+  box-shadow:0 0 14px 1px rgba(214,150,186,.45)!important}
+.xScreen .cam .ph{top:calc(50% - 30px)!important;color:#EFEAF3!important;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.xScreen .cam .ph small{color:rgba(239,234,243,.64)!important}
+
+/* شيت الكود اليدوي */
+.xMan{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--card2);border-radius:28px 28px 0 0;
+  border-top:1px solid var(--line);box-shadow:0 -28px 56px -30px rgba(0,0,0,.75);
+  padding:14px 16px calc(18px + env(safe-area-inset-bottom));animation:fUp .38s cubic-bezier(.2,.8,.2,1) both}
+.xMan[hidden]{display:none!important}
+.xmTop{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+.xmTop b{font-size:16px;font-weight:800;color:var(--ink)}
+.xmX{width:32px;height:32px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--txt);font-family:inherit;font-size:17px;line-height:1;cursor:pointer}
+.xMan .manual{display:flex;gap:8px}
+.xMan .manual input{flex:1;min-width:0;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--bg);
+  color:var(--txt);font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.12em;text-align:center;direction:ltr}
+.xMan .manual button{height:52px;border:0;border-radius:16px;padding:0 18px;background:var(--txt);color:var(--card);
+  font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.xMan .row{margin-top:10px}
+.xMan .row .btn{width:100%;height:50px;border-radius:16px;border:1px solid var(--line);background:var(--card);
+  color:var(--txt);font-family:inherit;font-size:13.5px;font-weight:800}
+.xMan .hint{font-size:11px;color:var(--mut);margin:10px 2px 0;line-height:1.7}
+
+/* شريط الحضور المحفوظ */
+#offBox{position:absolute;z-index:8;left:14px;right:14px;top:calc(76px + env(safe-area-inset-top));
+  font-size:11px!important;line-height:1.7;border-radius:16px!important;padding:10px 12px!important;text-align:center;
+  box-shadow:0 16px 32px -24px rgba(0,0,0,.95)}
+#offBox[hidden]{display:none!important}
+
+/* ==================== كارت تأكيد المسح فوق الكاميرا ==================== */
+.result{position:fixed!important;inset:auto 12px calc(92px + env(safe-area-inset-bottom)) 12px!important;
+  background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0!important;z-index:70!important;display:none;align-items:flex-end;justify-content:center;pointer-events:none}
+.result.on{display:flex!important}
+.result .card{pointer-events:auto;width:100%!important;max-width:360px!important;margin:0 auto!important;
+  display:flex;align-items:flex-start;gap:10px;text-align:start!important;direction:rtl;
+  background:var(--card)!important;border:1px solid var(--line)!important;border-radius:20px!important;
+  padding:12px 13px!important;box-shadow:0 26px 48px -26px rgba(0,0,0,.85)!important;
+  animation:fUp .32s cubic-bezier(.2,.8,.2,1) both}
+.result.ok .card{border-color:color-mix(in srgb,var(--ok) 42%,var(--line))!important}
+.result.warn .card{border-color:color-mix(in srgb,var(--warn) 42%,var(--line))!important}
+.result.bad .card{border-color:color-mix(in srgb,var(--bad) 38%,var(--line))!important}
+.result .big{width:36px!important;height:36px!important;font-size:17px!important;border-radius:13px!important;
+  margin:0!important;flex:0 0 auto;display:grid;place-items:center}
+.result.warn .big{background:color-mix(in srgb,var(--warn) 15%,transparent)!important;color:var(--warn)!important}
+.result .rtx{flex:1;min-width:0}
+.result .rh{display:flex;align-items:center;gap:6px;margin:0 0 1px}
+.result h2{font-size:12px!important;font-weight:800!important;color:var(--mut)!important;margin:0!important;line-height:1.5!important}
+.result .chip{height:20px;padding:0 8px;border-radius:10px;display:inline-flex;align-items:center;
+  font-size:10.5px;font-weight:800;background:var(--acc2);color:var(--price);flex:0 0 auto}
+.result .chip[hidden]{display:none!important}
+.result.warn .chip{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.result.bad .chip{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--badtx)}
+.result .nm{font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.4;margin:0}
+.result .gr{font-size:11px;color:var(--mut);margin-top:1px;line-height:1.5}
+.result .ms{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.5}
+.result .rside{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto}
+.result .rside time{font-size:10.5px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.result .rside button{width:30px!important;height:30px!important;min-height:0!important;max-height:30px!important;padding:0!important;margin:0!important;border-radius:10px;
+  display:grid;place-items:center;border:1px solid var(--line);background:var(--card2);color:var(--mut);
+  font-size:16px;line-height:1;font-family:inherit}
+.result .nx{margin-top:8px!important}
+.result .rex{height:34px!important;margin-top:8px!important;border-radius:11px!important;font-size:11.5px!important;width:100%}
+
+</style>
+<style id="v5">
+/* ==========================================================================
+   v5 · عائلة الحواف على كل حاوية + هيدر شاشة «النهارده»
+   سلم واحد: 26 (أسطح كبيرة) / 20 (كروت ومجموعات) / 16 (أزرار ومدخلات) /
+   12 (تاجات وأيقونات صغيرة). الكبسولات والدواير بتفضل زي ما هي.
+   ========================================================================== */
+:root{--rad-xl:26px;--rad-lg:20px;--rad-md:16px;--rad-sm:12px}
+
+/* ---------- 26: الأسطح الكبيرة ---------- */
+.hmHero{border-radius:var(--rad-xl)!important}
+.hmScan{border-radius:var(--rad-xl)!important}
+.dlg .box{border-radius:var(--rad-xl)!important}
+.sheet .box,.outSh,.xMan,.xSheet{border-radius:var(--rad-xl) var(--rad-xl) 0 0!important}
+.xDock{border-radius:var(--rad-xl)!important}
+.drawer{border-radius:var(--rad-xl) 0 0 var(--rad-xl)!important}
+.bnav{border-radius:var(--rad-xl) var(--rad-xl) 0 0!important}
+.result .card{border-radius:var(--rad-xl)!important;
+  box-shadow:0 16px 30px -18px rgba(0,0,0,.42)!important}
+.gate{border-radius:var(--rad-xl)!important}
+
+/* ---------- 20: الكروت والمجموعات ---------- */
+.fm,.st,.sec,.ctrS,.rpCard,.sfs,.qcard,.addbase,.abForm,.plnWrap,.sc,.today,
+.stats,.datenav,.code,.list,.sfH,.tys,.pbar,.navpv,.se,.exq,.tgtBody,
+.empty,.hint,.msgbox,.hmQuick button{
+  border-radius:var(--rad-lg)!important}
+.item{border-radius:var(--rad-md)!important}
+.hmScan .sic{border-radius:var(--rad-md)!important}
+.stp,.durrow,.cfgbar,.pick,.exopt,.sfs textarea{border-radius:var(--rad-md)!important}
+.xPill,.xBack,.xLab{border-radius:var(--rad-md)!important}
+.xManBtn{border-radius:var(--rad-md)!important}
+
+/* ---------- 16: الأزرار والمدخلات ---------- */
+input,select,textarea,.inp2,.gin,.num input,
+.fm input,.fm select,.pbar input,.pbar select,.pbar .btn,
+.sheet input[type=time],.sheet input[list],.sheet .tm2 input,
+.row>input,.row>select,.manual input,.manual button,
+.xDock .manual input,.xDock .manual button,.xDock .row .btn,
+.xMan .manual input,.xMan .manual button,.xMan .row .btn,
+.btn,.go,.oy,.oc,.adds,.rbtn2,.tgtBtn,.qimgBtn,.delC,.pickfile,.cfgbar button,
+.abForm button,.tys button,.sheet .act2 button,.result button,.result .rex,
+.result .big,.gsel button,.tabs button,.sheet .gov,.exHead .back,.chx button,#offBox,
+#exWrap .fmt button,#exWrap .fmtRow button,#exWrap .qimgBtn,#exWrap .tgtBtn,
+#pane-exams .go,#pane-exams .btn,.abForm .go2,.abForm .cl{
+  border-radius:var(--rad-md)!important}
+
+/* ---------- 12: التاجات والأيقونات الصغيرة ---------- */
+.chip,.chips button,.chips2 span,.chips2 button,.qtag,.wkb,.tyc,.abs,
+.sfH .id,.ctrS .ch .cnt,.ctrS .gb,.item .ic,.mi .ic,.pick .num,
+.pick .mv button,.delC .dy,.delC .dn,.sc .sst,.sc img,.code img,.item .ic,
+.days button,.days span,.steps3 div,.st .acts button,.st .acts a,
+.result .chip,.result .rside button,.ntcCnt,.ntcIc,#ntcText,.ntcPrev,
+.sfs .acts a,.sfs .acts button,.sfT div,.xmX,.adds,.exActs button,
+.sw input[type=color],.gfl .chips button,.gsb input[type=search],
+#exWrap .qthumb,#exWrap .imgCell,#exWrap .edp,.qcard .qpr{
+  border-radius:var(--rad-sm)!important}
+
+/* ---------- الشريط السفلي: خانة مختارة بشكل حبة كاملة ---------- */
+.bnav button{border-radius:var(--rad-md)!important}
+.bnav button.on{border-radius:var(--rad-md)!important}
+.bnav button.on::before{display:none!important}
+
+/* ==========================================================================
+   هيدر شاشة «النهارده»
+   ========================================================================== */
+header,body.in header{
+  padding:10px 14px!important;gap:10px!important;align-items:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* سحابة تدرّج تحت النص، بتختفي قبل الكارت اللي تحتها */
+header::before{
+  content:"";position:absolute;left:0;right:0;top:-12px;height:calc(100% + 30px);
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--bg) 94%,transparent) 0%,
+    color-mix(in srgb,var(--bg) 88%,transparent) 46%,
+    color-mix(in srgb,var(--bg) 0%,transparent) 100%);
+  pointer-events:none;z-index:-1}
+
+/* زرّين بنفس الشكل ونفس السطح ونفس الظل */
+header .tsw,header .ham,body.in header .tsw,body.in .ham{
+  width:38px!important;height:38px!important;border-radius:14px!important;
+  background:color-mix(in srgb,var(--card) 90%,transparent)!important;
+  border:1px solid var(--line)!important;color:var(--txt)!important;
+  box-shadow:0 8px 18px -12px rgba(0,0,0,.6)!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+header .ham i{width:16px!important;background:var(--txt)!important}
+
+/* عدّاد الحضور: قراءة، مش زرار */
+header .badge,body.in header .badge{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  color:color-mix(in srgb,var(--txt) 70%,transparent)!important;font-size:11.5px!important;font-weight:800!important;
+  padding:0 2px!important;border-radius:0!important;cursor:default!important;
+  letter-spacing:.01em;font-variant-numeric:tabular-nums}
+
+/* النقطة البرقوق قبل العنوان: مش ليها شغل، بتتشال */
+header b::before,body.in header .ttl b::before{display:none!important}
+
+/* نص الهيدر */
+header b,body.in header .ttl b{
+  font-size:16px!important;font-weight:800!important;letter-spacing:-.01em!important;
+  color:var(--ink)!important}
+header #hello,body.in #hello,header .ttl #hello{
+  display:block;font-size:10.5px!important;font-weight:700!important;
+  color:var(--mut)!important;letter-spacing:.02em;margin-bottom:2px!important}
+.hacts{gap:10px!important}
+
+/* المربع البرقوق قبل عناوين الأقسام: زينة مالهاش معنى، بيتشال زي الهيدر */
+#app h3::before{display:none!important}
+
+</style>
+<style id="v51">
+/* ==========================================================================
+   v5.1 · المسح الكامل: كل شاشة وكل عنصر على سلم واحد
+   26 (أسطح كبيرة) / 20 (كروت ومجموعات) / 16 (أزرار ومدخلات وشرائح) /
+   12 (تاجات وأيقونات صغيرة). الكبسولات والدواير بتبقى زي ما هي.
+   البادئة html body عشان تتغلب على القواعد القديمة اللي فيها !important أو id.
+   ========================================================================== */
+
+/* ---------- 26: الأسطح الكبيرة ---------- */
+html body .hmHero,html body .hmScan,
+html body .dlg .box,html body .sheet .box,html body .outSh,
+html body .xMan,html body .xSheet,html body .xDock,html body .xGrab,
+html body .drawer,html body #qrOv>div,html body #sfOv>div,html body .exWrap,
+html body .result .card,html body .gate,html body .scan{border-radius:26px!important}
+html body .sheet .box,html body .outSh,html body .xMan,html body .xSheet{border-radius:26px 26px 0 0!important}
+html body .drawer{border-radius:26px 0 0 26px!important}
+html body .bnav{border-radius:26px 26px 0 0!important}
+
+/* ---------- 20: الكروت والمجموعات ---------- */
+html body .fm,html body .st,html body .sec,html body .ctrS,html body .rpCard,
+html body .sfs,html body .sfH,html body .qcard,html body .addbase,html body .abForm,
+html body .plnWrap,html body .sc,html body .today,html body .stats,html body .datenav,
+html body .code,html body .list,html body .tys,html body .pbar,html body .navpv,
+html body .se,html body .exq,html body .tgtBody,html body .empty,html body .hint,
+html body .msgbox,html body #offBox,html body .hmQuick button,html body .rpt,
+html body .sess,html body .cfl,html body .tms div>div,html body .rpt .kp div,
+html body .scan .cam,html body .cam,html body .adds,html body .pick,
+html body .stp,html body .durrow,html body .cfgbar,html body .exopt,
+html body .navEd,html body .abForm>input,
+html body #app .fm,html body #app .rpCard,
+html body #app .st,html body #app .ctrS,html body #app .sfs,
+html body #app .qcard,html body #app .sec{border-radius:20px!important}
+html body .item{border-radius:16px!important}
+
+/* ---------- 16: الأزرار والمدخلات والشرائح ---------- */
+html body .btn,html body .go,html body .oy,html body .oc,html body .rbtn2,
+html body .tgtBtn,html body .qimgBtn,html body .delC,html body .pickfile,
+html body .qtag,html body .cfgbar button,html body .abForm button,html body .tys button,
+html body .sheet .act2 button,html body .result button,html body .result .rex,
+html body .result .big,html body .result .nx,html body .gsel button,
+html body .tabs button,html body .sheet .gov,html body .exHead .back,html body .chx button,
+html body #exWrap .fmt button,html body #exWrap .fmtRow button,
+html body #pane-exams .go,html body #pane-exams .btn,
+html body .abForm .go2,html body .abForm .cl,
+html body .num button,html body .num input,
+html body .fm .go,html body .row button,html body .row>input,html body .row>select,
+html body .datenav button,html body .dlg .row2 button,
+html body .durrow .ctl button,html body .durrow .dq button,html body .se .top button,
+html body .stp button,html body .outSh .oy,html body .outSh .oc,
+html body .gate input,html body .gate button,html body #logout,html body #pinGo,
+html body .drawer .mi,html body .mi,html body .drx,
+html body input,html body select,html body textarea,html body .inp2,html body .gin,
+html body .fm input,html body .fm select,html body .fm textarea,
+html body .sheet input,html body .sheet select,html body .sheet textarea,
+html body .sheet input[type=time],html body .sheet input[list],html body .sheet .tm2 input,
+html body .pbar input,html body .pbar select,html body .pbar .btn,
+html body .manual input,html body .manual button,
+html body #exWrap input,html body #exWrap textarea,html body #exWrap .edp,
+html body .bnav button,html body .bnav button.on{border-radius:16px!important}
+html body .sfs textarea{border-radius:16px!important}
+
+/* ---------- 12: التاجات والأيقونات الصغيرة ---------- */
+html body .chip,html body .chips button,html body .chips2 span,html body .chips2 button,
+html body .wkb,html body .tyc,html body .abs,html body .sfH .id,
+html body .ctrS .ch .cnt,html body .ctrS .gb,html body .ctrS .wkb,
+html body .item .ic,html body .mi .ic,html body .pick .num,html body .pick .mv button,
+html body .pick .delb,html body .delC .dy,html body .delC .dn,
+html body .sc .sst,html body .sc img,html body .code img,
+html body .days button,html body .days span,html body .steps3 div,
+html body .st .acts button,html body .st .acts a,
+html body .result .chip,html body .result .rside button,
+html body .ntcCnt,html body .ntcIc,html body #ntcText,html body .ntcPrev,
+html body .sfs .acts a,html body .sfs .acts button,html body .sfT div,
+html body .xmX,html body .exActs button,html body .sw input[type=color],
+html body .gfl .chips button,html body .gsb input[type=search],
+html body #exWrap .qthumb,html body #exWrap .imgCell,html body .qcard .qpr,
+html body .rpt table,html body .empty::before,html body .navpv span,
+html body .drTop h4{border-radius:12px!important}
+
+/* ---------- اللي بيفضل دايرة أو كبسولة عن قصد ----------
+   .xTorch (فلاش دايرة) · .xStart (زرار الكاميرا الكبير) · .tg (سويتش)
+   .sheet .grab و .outSh .grab (مقابض) · .tsw و .ham (زرار الهيدر 14px)
+   .sfAv (صورة الطالب دايرة) · .pie .li i (علامة لون في مفتاح الرسم) */
+html body .tsw,html body .ham{border-radius:14px!important}
+
+</style>
 </head>
 <body>
+<div class="bgPh" aria-hidden="true"></div>
+<div class="bgSc" aria-hidden="true"></div>
 <header>
   <button type="button" class="ham" id="ham" aria-label="القايمة" hidden><i></i><i></i><i></i></button>
   <div class="ttl"><span id="hello" style="display:none"></span><b>حضور د. أحمد عماد</b><small id="sub">لوحة المشرفين</small></div>
@@ -1336,13 +2189,14 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
 
   <section id="app" hidden>
     <div class="tabs">
-      <button type="button" data-tab="scan" class="on">مسح QR</button>
+      <button type="button" data-tab="home" class="on">النهارده</button>
+      <button type="button" data-tab="scan">مسح QR</button>
       <button type="button" data-tab="att">حضور وغياب</button>
       <button type="button" data-tab="find">بحث</button>
       <button type="button" data-tab="roster">الطلاب</button>
       <button type="button" data-tab="groups">المجموعات</button>
       <button type="button" data-tab="online">كود الأونلاين</button>
-      <button type="button" data-tab="today">النهارده</button>
+      <button type="button" data-tab="today">حضور النهارده</button>
       <button type="button" data-tab="plan">جدول الحصص</button>
       <button type="button" data-tab="pending">الطلبات</button>
       <button type="button" data-tab="add">تسجيل طالب</button>
@@ -1357,28 +2211,60 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
       <button type="button" data-tab="cfg" id="tabCfg" hidden>⚙ الإعدادات</button>
     </div>
 
-    <div class="pane on" id="pane-scan">
-      <div class="pgh"><b>المسح</b><span>امسح كود التذكرة أو اكتب رقم الحجز</span></div>
-      <div id="todayBar"></div>
-      <div class="scan">
+    <div class="pane on" id="pane-home">
+      <div class="hmHero">
+        <div class="hmHd"><b>النهارده</b><span id="hmDate">—</span></div>
+        <div class="xBig hmBig"><span id="cnt2">—</span></div>
+        <div class="xNums" id="todayBar"></div>
+      </div>
+
+      <div class="hmCap" id="hmCap"><b>—</b><small>—</small></div>
+      <div class="stats" id="hmStats"></div>
+
+      <button type="button" class="hmScan" id="hmScan">
+        <span class="sic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V7a3 3 0 0 1 3-3h1.5M16 4h1a3 3 0 0 1 3 3v1.5M20 15.5V17a3 3 0 0 1-3 3h-1M8 20H7a3 3 0 0 1-3-3v-1.5"/><rect x="8.4" y="9.2" width="7.2" height="5.6" rx="1.6"/></svg></span>
+        <span class="stx"><b>امسح QR</b><small>سجّل الحضور بالكاميرا أو برقم الحجز</small></span>
+        <span class="sarw">‹</span>
+      </button>
+
+      <div class="hmQuick">
+        <button type="button" data-go="att"><i>☑</i><b>حضور وغياب</b></button>
+        <button type="button" data-go="find"><i>🔍</i><b>بحث</b></button>
+        <button type="button" data-go="pending"><i>📥</i><b>الطلبات</b></button>
+        <button type="button" data-go="online"><i>🏷</i><b>كود الأونلاين</b></button>
+      </div>
+
+      <div class="hmSec"><b>آخر التسجيلات</b><button type="button" id="hmAll">الكل ›</button></div>
+      <div class="list" id="hmRecent"><div class="empty">لسه محدش سجل النهارده.</div></div>
+      <div class="msgbox" id="hmMsg"></div>
+    </div>
+
+    <div class="pane" id="pane-scan">
+      <div class="xScreen">
         <div class="cam" id="cam">
           <video id="video" playsinline muted autoplay></video>
-          <div class="frame"></div><div class="laser"></div>
+          <div class="frame"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><div class="xglow"></div></div>
+          <div class="laser"></div>
           <div class="ph" id="camPh">الكاميرا مقفولة<br><small>دوس "تشغيل الكاميرا" ووجّهها على QR التذكرة</small></div>
+          <button type="button" class="xStart" id="camBtn">تشغيل الكاميرا</button>
         </div>
-        <div class="row">
-          <button type="button" class="btn" id="camBtn">تشغيل الكاميرا</button>
-          <button type="button" class="btn ghost" id="camStop" hidden>إيقاف</button>
+        <button type="button" class="xPill xBack" id="xBack" aria-label="رجوع للنهارده"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>رجوع</span></button>
+        <div class="xPill xLab">المسح</div>
+        <div id="offBox" hidden></div>
+        <button type="button" class="xTorch" id="xTorch" hidden aria-label="الفلاش"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M13 2.5L5 13.2h5.2L9.6 21.5 18 10.6h-5.3z" fill="currentColor"/></svg></button>
+        <button type="button" class="xManBtn" id="xManBtn"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7V5.5A1.5 1.5 0 015.5 4H7M17 4h1.5A1.5 1.5 0 0120 5.5V7M20 17v1.5a1.5 1.5 0 01-1.5 1.5H17M7 20H5.5A1.5 1.5 0 014 18.5V17M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>الكود اليدوي</button>
+        <div class="xMan" id="xMan" hidden>
+          <div class="xmTop"><b>الكود اليدوي</b><button type="button" class="xmX" id="xManX" aria-label="إغلاق">×</button></div>
+          <div class="manual">
+            <input id="manual" placeholder="AE27-XXXXXX" autocomplete="off" spellcheck="false">
+            <button type="button" id="manualGo">تسجيل</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn ghost" id="camStop" hidden>إيقاف الكاميرا</button>
+          </div>
+          <div class="hint">لو الكاميرا مش شغالة، اكتب رقم الحجز اللي على التذكرة وسجّل الحضور.</div>
         </div>
-        <div class="manual">
-          <input id="manual" placeholder="AE27-XXXXXX" autocomplete="off" spellcheck="false">
-          <button type="button" id="manualGo">تسجيل</button>
-        </div>
-        <div class="hint" style="margin:8px 0 0">لو الكاميرا مش شغالة، اكتب رقم الحجز اللي على التذكرة وسجّل الحضور.</div>
       </div>
-      <div id="offBox" hidden></div>
-      <div class="sect"><b>آخر المسحات</b><span>النهارده</span></div>
-      <div id="recent" class="list"><div class="empty">لسه مفيش مسحات.</div></div>
     </div>
 
     <div class="pane" id="pane-plan">
@@ -1609,7 +2495,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
       <div class="fm" id="pnCard">
         <h3 class="ntcH" style="margin:0 0 4px"><span class="ntcIc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10.5v3a1 1 0 0 0 1 1h2l3.5 2.6a.6.6 0 0 0 1-.5V6.4a.6.6 0 0 0-1-.5L7 8.5H5a1 1 0 0 0-1 1Z"/><path d="M15.5 8.5a4.6 4.6 0 0 1 0 7"/><path d="M18 6a8 8 0 0 1 0 12"/></svg></span>ملاحظة تحت الأسعار</h3>
         <div class="hint" style="margin:0 0 10px">بتظهر للطالب في صفحة الحجز تحت أسعار الشهر والترم والسنة، قبل زرار التأكيد. لو مسحتها مفيش حاجة بتظهر وخانة «رسالة للطلبة» فوق مش بتتأثر.</div>
-        <textarea id="pnText" rows="3" maxlength="300" autocomplete="off" placeholder="مثال: سعر الترم بيشمل ٦ شهور وملزمة كل شهر."></textarea>
+        <textarea id="pnText" rows="3" maxlength="300" autocomplete="off" placeholder="مثال: سعر الترم بيشمل 6 شهور وملزمة كل شهر."></textarea>
         <div class="ntcFoot">
           <span class="ntcMeta" id="pnMeta">—</span>
           <span class="ntcCnt" id="pnCnt">0 / 300</span>
@@ -1769,13 +2655,15 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
 <div class="result" id="result">
   <div class="card">
     <div class="big" id="rIcon">✓</div>
-    <h2 id="rTitle">تم تسجيل الحضور</h2>
-    <div class="nm" id="rName"></div>
-    <div class="gr" id="rGroup"></div>
-    <div class="ms" id="rMsg"></div>
-    <div class="nx" id="rNx" hidden></div>
-    <button type="button" class="rex" id="rEx" hidden>سجّل حضور استثنائي</button>
-    <button type="button" id="rClose">تمام</button>
+    <div class="rtx">
+      <div class="rh"><h2 id="rTitle">تم تسجيل الحضور</h2><span class="chip" id="rChip" hidden></span></div>
+      <div class="nm" id="rName"></div>
+      <div class="gr" id="rGroup"></div>
+      <div class="ms" id="rMsg"></div>
+      <div class="nx" id="rNx" hidden></div>
+      <button type="button" class="rex" id="rEx" hidden>سجّل حضور استثنائي</button>
+    </div>
+    <div class="rside"><time id="rTime"></time><button type="button" id="rClose" aria-label="إغلاق">×</button></div>
   </div>
 </div>
 
@@ -1825,14 +2713,23 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
   function netErr(e){return !e||e.kind==='network'||e.kind==='timeout'}
 
   // ======== البوابة ========
+  // الهيدر: اسم المستخدم بيتخزن lowercase كـ مفتاح حساب، مفيش خانة اسم عرض في شيت المشرفين
+  function dispName_(u){
+    var s=String(u||'').trim();
+    if(!s||s.indexOf('@')>=0||/^[\d+\s-]+$/.test(s))return '';
+    return s.split(/[._\-\s]+/).filter(Boolean).map(function(w){
+      if(/[\u0600-\u06FF]/.test(w))return w;
+      return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+    }).join(' ');
+  }
   function showApp(){
     $('gate').hidden=true;$('resetBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;
     try{$('tabStaff').hidden=(sessionStorage.getItem('chem-staff-role')==='supervisor');$('fqExp').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner');$('ctrCard').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner');$('tabCfg').hidden=(sessionStorage.getItem('chem-staff-role')!=='owner')}catch(e){}
-    try{var hu=sessionStorage.getItem('chem-staff-user')||'',hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
-      if(hu){he.textContent='مرحبا '+hu+' · '+hr;he.style.display='block'}else{he.style.display='none'}}catch(e){}
+    try{var hu=dispName_(sessionStorage.getItem('chem-staff-user')),hr=sessionStorage.getItem('chem-staff-role')==='owner'?'المالك':'مشرف',he=$('hello');
+      he.textContent=hu?('مرحبا '+hu+' · '+hr):('مرحبا · '+hr);he.style.display='block'}catch(e){}
     $('sub').textContent='لوحة المشرفين · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
     $('ham').hidden=false;document.body.classList.add('in');syncMetaTheme_();navBuild();bnavDraw();
-    loadToday();loadSession();offqUi();if(navigator.onLine!==false)offFlush();loadCg();staffCfgLoad();
+    loadToday();loadSession();offqUi();if(navigator.onLine!==false)offFlush();loadCg();staffCfgLoad();loadHome();
   }
   function gateFail(msg){
     setPin('');PIN='';$('logout').hidden=true;$('hello').style.display='none';
@@ -2198,7 +3095,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
     sel.forEach(function(k,i){var t=tabDef(k);
       h+='<div class="pick"><span class="num">'+(i+1)+'</span><span style="flex:1;font-weight:700;font-size:13.5px">'+t[2]+' '+t[1]+'</span><span class="mv"><button type="button" data-cf="nvmv" data-k="'+k+'" data-d="-1"'+(i===0?' disabled style="opacity:.3"':'')+'>↑</button><button type="button" data-cf="nvmv" data-k="'+k+'" data-d="1"'+(i===sel.length-1?' disabled style="opacity:.3"':'')+'>↓</button></span>'+(sel.length>2?'<button type="button" class="delb" data-cf="nvdel" data-k="'+k+'">✕</button>':'')+'</div>';
     });
-    var rest=TABDEF.filter(function(t){return sel.indexOf(t[0])===-1});
+    var rest=TABDEF.filter(function(t){return sel.indexOf(t[0])===-1&&t[0]!=='home'});
     if(rest.length&&sel.length<5){h+='<div class="t" style="margin:8px 0 4px;font-size:12px;color:var(--mut)">أضف من الأقسام:</div>';
       h+='<div class="chips2">'+rest.map(function(t){return '<button type="button" data-cf="nvadd" data-k="'+t[0]+'">＋ '+t[1]+'</button>'}).join('')+'</div>';}
     else if(sel.length>=5)h+='<div class="hint" style="margin-top:6px">وصلت للحد الأقصى (5) — شيل قسم الأول لو عايز تضيف غيره.</div>';
@@ -2261,13 +3158,13 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
 
   // ======== التابات (قائمة ☰ + الشريط السفلي) ========
   var NAVDEF='scan,att,groups,pay,pending';
-  var TABDEF=[['scan','مسح QR','📷'],['att','حضور وغياب','☑'],['find','بحث','🔍'],['roster','الطلاب','🎓'],['groups','المجموعات','🗂'],['online','كود الأونلاين','🏷'],['today','النهارده','🗓'],['plan','جدول الحصص','📅'],['pending','الطلبات','📥'],['add','تسجيل طالب','✏'],['stats','إحصائيات','📊'],['grades','الدرجات','📈'],['exams','الامتحانات','📝'],['pay','الدفع','💰'],['stars','المتميزون','⭐'],['staff','المشرفين','👪'],['rep','تقارير','📋'],['act','النشاط','🕐'],['cfg','الإعدادات','⚙']];
+  var TABDEF=[['home','النهارده','🏠'],['scan','مسح QR','📷'],['att','حضور وغياب','☑'],['find','بحث','🔍'],['roster','الطلاب','🎓'],['groups','المجموعات','🗂'],['online','كود الأونلاين','🏷'],['today','حضور النهارده','🗓'],['plan','جدول الحصص','📅'],['pending','الطلبات','📥'],['add','تسجيل طالب','✏'],['stats','إحصائيات','📊'],['grades','الدرجات','📈'],['exams','الامتحانات','📝'],['pay','الدفع','💰'],['stars','المتميزون','⭐'],['staff','المشرفين','👪'],['rep','تقارير','📋'],['act','النشاط','🕐'],['cfg','الإعدادات','⚙']];
   function tabDef(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i][0]===k)return TABDEF[i];return [k,k,'•']}
-  var CURTAB='scan';
+  var CURTAB='home';
   function navClose(){$('ham').classList.remove('x');$('dr').classList.remove('on');$('scrim').classList.remove('on')}
   function navBuild(){
     var dr=$('dr');
-    dr.innerHTML='<h4>كل الأقسام</h4>'+TABDEF.map(function(t){return '<button type="button" class="mi" data-tab="'+t[0]+'"><span class="ic">'+t[2]+'</span>'+t[1]+'</button>'}).join('');
+    dr.innerHTML='<div class="drTop"><h4>كل الأقسام</h4><button type="button" class="drx" id="drx" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>'+TABDEF.map(function(t){return '<button type="button" class="mi" data-tab="'+t[0]+'"><span class="ic">'+t[2]+'</span>'+t[1]+'</button>'}).join('');
     dr.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
     navSync();
   }
@@ -2277,12 +3174,21 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
       x.hidden=tb?tb.hidden:false;
     });
     document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x.dataset.tab===CURTAB)});
+    try{hmPerms()}catch(e){}
+  }
+  function navFix(list){
+    var a=(list||[]).slice(),i=a.indexOf('home');
+    if(i>=0)return a;
+    var s=a.indexOf('scan');
+    if(s>=0){a[s]='home';return a}
+    if(a.length<5){a.unshift('home');return a}
+    a[0]='home';return a;
   }
   function bnavDraw(){
     var bn=$('bnav');if(!bn)return;
     var appOn=!$('app').hidden;
     var on=!(CFGS&&CFGS.navBarOn===false);
-    var tabs=(CFGS&&CFGS.navBar instanceof Array&&CFGS.navBar.length>=2)?CFGS.navBar:NAVDEF.split(',');
+    var tabs=navFix((CFGS&&CFGS.navBar instanceof Array&&CFGS.navBar.length>=2)?CFGS.navBar:NAVDEF.split(','));
     bn.innerHTML=tabs.map(function(k){var t=tabDef(k);return '<button type="button" data-tab="'+t[0]+'"><span class="ic">'+t[2]+'</span>'+t[1]+'<span class="pill"></span></button>'}).join('')+'<button type="button" class="nvOut" id="nvLogout"><span class="ic">⏻</span>خروج<span class="pill"></span></button>';
     bn.querySelectorAll('button[data-tab]').forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
     $('nvLogout').onclick=function(){$('outOv').hidden=false};
@@ -2309,6 +3215,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
     if(k==='rep')repInit();
     if(k==='find')setTimeout(function(){$('fqIn').focus()},50);
     if(k==='roster')rsLoad();
+    if(k==='home'){loadToday();loadHome();}
     if(k==='today')loadToday();
     if(k==='plan')loadPlan();
     if(k==='att')loadGroup();
@@ -2323,32 +3230,121 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
 
   // ======== نتيجة المسح ========
   var rTimer=null;
-  function result(kind,title,name,group,msg){
+  function result(kind,title,name,group,msg,chip){
     var r=$('result');
-    r.className='result on '+(kind==='ok'?'ok':kind==='wait'?'wait':'bad');
-    $('rIcon').textContent=kind==='ok'?'✓':kind==='wait'?'…':'✕';
+    r.className='result on '+(kind==='ok'?'ok':kind==='wait'?'wait':kind==='warn'?'warn':'bad');
+    $('rIcon').textContent=kind==='ok'?'✓':kind==='wait'?'…':kind==='warn'?'!':'✕';
     $('rTitle').textContent=title;
-    $('rName').textContent=name||'';
-    $('rGroup').textContent=group||'';
-    $('rMsg').textContent=msg||'';
+    $('rName').textContent=name||'';$('rName').hidden=!name;
+    $('rGroup').textContent=group||'';$('rGroup').hidden=!group;
+    $('rMsg').textContent=msg||'';$('rMsg').hidden=!msg;
+    $('rChip').textContent=chip||'';$('rChip').hidden=!chip;
+    var tm=$('rTime');tm.textContent=clock();tm.hidden=!(kind==='ok'||kind==='warn');
     $('rNx').hidden=true;$('rEx').hidden=true;
     clearTimeout(rTimer);
-    rTimer=setTimeout(hideResult,kind==='wait'?8000:kind==='ok'?2600:4200);
+    rTimer=setTimeout(hideResult,kind==='wait'?8000:kind==='ok'?3200:kind==='warn'?3800:5000);
   }
   function hideResult(){$('result').classList.remove('on')}
   $('rClose').addEventListener('click',hideResult);
   $('result').addEventListener('click',function(e){if(e.target===this)hideResult()});
+  try{$('result').querySelector('.card').addEventListener('click',function(e){
+    if(e.target.closest('button'))return;hideResult();
+  })}catch(e){}
 
   // ======== المسح ========
   var RECENT=[];
   function addRecent(ok,name,sub){
     RECENT.unshift({ok:ok,name:name,sub:sub,t:clock()});
     if(RECENT.length>12)RECENT.pop();
-    $('recent').innerHTML=RECENT.map(function(x){
-      return '<div class="item"><span class="ic '+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✕')+'</span>'+
+    var box=$('hmRecent');
+    if(box)box.innerHTML=RECENT.map(function(x,i){
+      return '<div class="item" style="--i:'+i+'"><span class="ic '+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✕')+'</span>'+
         '<span class="tx"><b>'+esc(x.name)+'</b><small>'+esc(x.sub)+'</small></span><time>'+esc(x.t)+'</time></div>';
     }).join('');
   }
+
+  // ======== شاشة «النهارده»: الحصة والأرقام والتسجيلات ========
+  var HM={key:'',data:null};
+  function hmDateLine(){
+    var el=$('hmDate');if(!el)return;
+    try{el.textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){el.textContent=''}
+  }
+  function hmSessions(){
+    var n=cairoNow(),out=[],gs=(SES&&SES.groups)||{};
+    Object.keys(gs).forEach(function(g){
+      (gs[g]||[]).forEach(function(x){if(x&&x.day===n.dow)out.push({g:g,x:x,s:toM(x.start)})});
+    });
+    out.sort(function(a,b){return a.s-b.s});
+    return out;
+  }
+  function hmPick(){
+    var n=cairoNow(),list=hmSessions(),i,x;
+    for(i=0;i<list.length;i++){
+      x=list[i].x;
+      var eb=(x.eb!=null?x.eb:SES.before),ea=(x.ea!=null?x.ea:SES.after);
+      if(n.m>=toM(x.start)-eb&&n.m<=toM(x.end)+ea)return {row:list[i],live:true};
+    }
+    for(i=0;i<list.length;i++)if(n.m<toM(list[i].x.start))return {row:list[i],live:false};
+    return list.length?{row:list[0],live:false}:null;
+  }
+  function hmNums(d){
+    var box=$('hmStats');if(!box)return;
+    var c=(d&&d.counts)||null;
+    function v(n){return (n==null?'—':n)}
+    box.innerHTML=
+      '<div class="stat"><b>'+v(c&&c.total)+'</b><small>طالب</small></div>'+
+      '<div class="stat ok"><b>'+v(c&&c.presentOnDate)+'</b><small>حاضر</small></div>'+
+      '<div class="stat bad"><b>'+v(c&&c.absentOnDate)+'</b><small>غايب</small></div>'+
+      '<div class="stat"><b>'+v(d&&d.sessions)+'</b><small>حصص الشهر</small></div>';
+  }
+  function loadHome(){
+    hmDateLine();
+    var cap=$('hmCap'),box=$('hmStats');if(!cap||!box)return;
+    try{hmPerms()}catch(e){}
+    var p=hmPick();
+    if(!p){
+      box.style.display='none';box.innerHTML='';
+      cap.className='hmCap none';
+      cap.innerHTML=Object.keys((SES&&SES.groups)||{}).length?'مفيش حصة النهارده':'بجيب حصة النهارده…';
+      return;
+    }
+    box.style.display='';
+    cap.className='hmCap';
+    cap.innerHTML='<b>'+esc(p.row.g)+'</b><small>'+(p.live?'حصة شغالة دلوقتي':'حصة النهارده')+'</small>';
+    var key=p.row.g+'|'+isoToday();
+    if(HM.key===key&&HM.data){hmNums(HM.data);return}
+    if(HM.key!==key){HM.key='';HM.data=null;hmNums(null)}
+    post({action:'groupReport',pin:PIN,month:isoToday().slice(0,7),group:p.row.g,date:isoToday()}).then(function(j){
+      if(!j||!j.ok){if(authFail(j))return;hmNums(null);return}
+      HM.key=key;HM.data=j;hmNums(j);
+    }).catch(function(){hmNums(null)});
+  }
+  function paintHomeRecent(rows){
+    var box=$('hmRecent');if(!box)return;
+    var list=(rows||[]).slice().reverse().slice(0,6);
+    if(!list.length){box.innerHTML='<div class="empty">لسه محدش سجل النهارده.</div>';return}
+    box.innerHTML=list.map(function(r,i){
+      var ok=String(r.status||'')!=='غياب';
+      return '<div class="item" style="--i:'+i+'"><span class="ic '+(ok?'ok':'bad')+'">'+(ok?'✓':'✕')+'</span>'+
+        '<span class="tx"><b>'+esc(r.name)+'</b><small>'+esc(r.group||'')+(r.method?' · '+esc(r.method):'')+'</small></span></div>';
+    }).join('');
+  }
+  function hmPerms(){
+    var map={scan:'#hmScan',att:'.hmQuick [data-go=att]',find:'.hmQuick [data-go=find]',pending:'.hmQuick [data-go=pending]',online:'.hmQuick [data-go=online]'};
+    Object.keys(map).forEach(function(k){
+      var b=document.querySelector(map[k]);if(!b)return;
+      var t=document.querySelector('.tabs button[data-tab='+k+']');
+      b.style.display=(t&&t.hidden)?'none':'';
+    });
+  }
+  $('hmScan').addEventListener('click',function(){goTab('scan')});
+  $('hmAll').addEventListener('click',function(){goTab('today')});
+  Array.prototype.forEach.call(document.querySelectorAll('.hmQuick [data-go]'),function(b){
+    b.addEventListener('click',function(){goTab(b.getAttribute('data-go'))});
+  });
+  $('xBack').addEventListener('click',function(){goTab('home')});
+  $('cnt').addEventListener('click',function(){goTab('home')});
+
 
   // ======== تسجيل الحضور من غير نت (طابور على الموبايل) ========
   var OFFQ_KEY='chem-offline-q',OFF_BUSY=false;
@@ -2365,8 +3361,8 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
     b.innerHTML='في '+q.length+' حضور محفوظ على الموبايل (مفيش نت). هيترفع لوحده، أو <button type="button" id="offSync" style="border:0;border-radius:8px;padding:4px 12px;font:inherit;font-weight:800;background:var(--acc);color:var(--onacc);cursor:pointer">رفع دلوقتي</button>';
     $('offSync').addEventListener('click',offFlush);
   }
-  function offqPush(id){
-    var q=offq();q.push({id:id,date:cairoToday(),ts:Date.now()});offqSave(q);
+  function offqPush(id,ts){
+    var q=offq();q.push({id:id,date:cairoToday(),ts:ts||Date.now()});offqSave(q);
   }
   function offFlush(){
     if(OFF_BUSY)return;
@@ -2377,7 +3373,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
       for(var i=0;i<q.length;i++){
         var it=q[i];
         try{
-          var j=await post({action:'scan',pin:PIN,id:it.id,date:it.date,ts:it.ts||Date.now()});
+          var j=await post({action:'scan',pin:PIN,id:it.id,date:it.date,ts:it.ts||Date.now(),offline:true});
           if(j&&j.ok){okN++;done++;continue}
           if(j&&(j.error==='pin'||j.error==='nopin'))break;   // الجلسة انتهت: سيب الباقي زي ما هو
           bad.push(esc(it.id)+' — '+esc((j&&j.message)||'مرفوض'));done++;
@@ -2401,11 +3397,15 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
     id=String(id||'').toUpperCase();
     if(!ID_RE.test(id)){result('bad','رقم غير صحيح','','','الرقم لازم يكون شكله '+PREFIX+'-XXXXXX.');buzz([40,60,40]);return}
     result('wait','بيسجل…','','','');
-    post({action:'scan',pin:PIN,id:id,exception:ex?true:undefined,ts:Date.now()}).then(function(j){
+    var scanTs=Date.now();   // لحظة المسح نفسها، بتروح مع الطلب ومع الطابور
+    post({action:'scan',pin:PIN,id:id,exception:ex?true:undefined,ts:scanTs}).then(function(j){
       if(j&&j.ok){
         var s=j.student||{};
-        result('ok',j.exception?'حضور استثنائي':j.dup?'الحضور مسجل قبل كده':'تم تسجيل الحضور',s.name,s.group||'',
-          j.dup?'الطالب ده متسجل النهارده بالفعل.':'المرة رقم '+(j.visits||1)+' · '+clock());
+        if(j.dup){
+          result('warn','مسجل قبل كده',s.name,s.group||'','الطالب ده متسجل النهارده بالفعل.','مسجل');
+        }else{
+          result('ok',j.exception?'حضور استثنائي':'تم تسجيل الحضور',s.name,s.group||'','المرة رقم '+(j.visits||1),'حاضر');
+        }
         addRecent(true,s.name,(j.dup?'مسجل قبل كده · ':'')+(s.group||''));
         buzz([15]);beep(true);
       }else if(j&&(j.error==='pin'||j.error==='nopin')){
@@ -2414,8 +3414,10 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
         var st=(j&&j.student)||{};
         if(j&&j.error==='session'){sessRefuse(id,st,j);return}
         var msg=(j&&j.message)||'تعذّر تسجيل الحضور.';
-        result('bad',(j&&j.error==='pending')?'الحجز معلق':(j&&j.error==='month')?'شهر مختلف':(j&&j.error==='notfound')?'مفيش حجز':'مشكلة',
-          st.name||'',st.group||'',msg);
+        var er=(j&&j.error)||'';
+        result('bad',er==='pending'?'الحجز معلق':er==='month'?'شهر مختلف':er==='notfound'?'مفيش حجز':'مشكلة',
+          st.name||'',st.group||'',msg,
+          er==='notfound'?'رقم مش معروف':er==='pending'?'حجز معلق':er==='month'?'شهر مختلف':'مرفوض');
         addRecent(false,st.name||'—',msg);
         buzz([40,60,40]);beep(false);
       }
@@ -2427,7 +3429,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
         buzz([40,60,40]);beep(false);return;
       }
       // مفيش نت: نحفظ المسح على الموبايل ونرفعه لما النت يرجع
-      offqPush(id);
+      offqPush(id,scanTs);
       result('wait','اتحفظ على الموبايل','',id,'مفيش نت. الحضور هيترفع لوحده أول ما الاتصال يرجع.');
       addRecent(true,id,'محفوظ من غير نت · '+cairoToday());
       buzz([15]);beep(true);
@@ -2436,12 +3438,12 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
   function handleText(text){
     text=String(text||'').trim();
     if(/[?&]s=/.test(text)){
-      result('bad','ده كود أونلاين','','','ده QR الحصة الأونلاين، مش تذكرة طالب.');
+      result('bad','ده كود أونلاين','','','ده QR الحصة الأونلاين، مش تذكرة طالب.','مش تذكرة');
       return;
     }
     var m=ID_RE.exec(text.toUpperCase());
     if(m){handleId(m[0]);return}
-    result('bad','QR مش مفهوم','','','مش لاقي رقم حجز في الكود ده.');
+    result('bad','QR مش مفهوم','','','مش لاقي رقم حجز في الكود ده.','مش تذكرة');
   }
 
   // الأرقام العربية (٠١٢٣) بتتحوّل إنجليزي في حقول الأرقام
@@ -2474,7 +3476,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
         var v=$('video');v.srcObject=s;v.play();
         $('cam').classList.add('on');$('camPh').style.display='none';
         $('camBtn').hidden=true;$('camStop').hidden=false;
-        loop();
+        loop();torchUi();
       })
       .catch(function(err){
         result('bad','مفيش صلاحية كاميرا','','','اسمح بالكاميرا من إعدادات المتصفح، أو سجّل بالرقم تحت.');
@@ -2485,6 +3487,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
     if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
     $('cam').classList.remove('on');$('camPh').style.display='';
     $('camBtn').hidden=false;$('camStop').hidden=true;
+    torchOn=false;torchUi();
   }
   function loop(){
     loopId=requestAnimationFrame(loop);
@@ -2507,6 +3510,38 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
   }
   $('camBtn').addEventListener('click',startCam);
   $('camStop').addEventListener('click',stopCam);
+
+  // ======== الفلاش (بيظهر بس لو الجهاز بيدعمه) ========
+  var torchOn=false;
+  function torchCan(){
+    if(!stream)return false;
+    try{var t=stream.getVideoTracks()[0],c=(t&&t.getCapabilities)?t.getCapabilities():{};return !!c.torch}catch(e){return false}
+  }
+  function torchUi(){
+    var b=$('xTorch');if(!b)return;
+    b.hidden=!(camOn()&&torchCan());
+    b.classList.toggle('on',!!torchOn);
+  }
+  $('xTorch').addEventListener('click',function(){
+    if(!stream)return;
+    var t=stream.getVideoTracks()[0];
+    if(!t||!t.applyConstraints)return;
+    var next=!torchOn;
+    try{
+      t.applyConstraints({advanced:[{torch:next}]}).then(function(){torchOn=next;torchUi()},function(){
+        result('wait','الفلاش مش متاح على الجهاز ده','','','نوّر المكان شوية بدل الفلاش.','');
+      });
+    }catch(e){}
+  });
+
+  // ======== شيت الكود اليدوي ========
+  function manOpen(on){
+    var p=$('xMan');if(!p)return;
+    p.hidden=!on;
+    if(on)setTimeout(function(){try{$('manual').focus()}catch(e){}},150);
+  }
+  $('xManBtn').addEventListener('click',function(){manOpen($('xMan').hidden)});
+  $('xManX').addEventListener('click',function(){manOpen(false)});
 
   // ======== صوت قصير ========
   var actx=null;
@@ -2607,6 +3642,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
       if(!j||!j.ok){if(authFail(j))return;if(!(c&&c.list)){var p2=$('pane-groups');if(p2&&!p2.querySelector('.grp'))p2.insertAdjacentHTML('afterbegin','<div class="hint">تعذّر تحميل المجموعات. جرّب تحديث الصفحة.</div>')}return}
       grpApply(j);grpCachePut();
       renderGrpAdmin();renderTodayBar();renderCtrList(CTRS);
+      if(CURTAB==='home')loadHome();
     }).catch(function(){
       var sk3=$('pane-groups')&&$('pane-groups').querySelector('.grpSk');if(sk3)sk3.remove();
     });
@@ -3397,6 +4433,7 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
         box.innerHTML='<div class="empty">تعذّر تحميل الحضور.</div>';return;
       }
       $('cnt').textContent=j.count+' حضور';
+      paintHomeRecent(j.rows);
       if(!j.rows.length){box.innerHTML='<div class="empty">مفيش حضور متسجل النهارده.</div>';return}
       box.innerHTML='<h3>'+esc(arDate(j.date))+' · '+j.count+' طالب</h3>'+j.rows.map(function(r){
         return '<div class="item"><span class="ic ok">✓</span><span class="tx"><b>'+esc(r.name)+'</b><small>'+esc(r.group||'')+' · '+esc(r.method||'')+'</small></span></div>';
@@ -5522,5 +6559,38 @@ input[type=date],input[type=time],input[type=number],input[type=search]{font-fam
   }
 })();
 </script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var t=(e.target&&e.target.closest)?e.target.closest('#drx'):null;
+    if(!t)return;e.preventDefault();e.stopPropagation();
+    var h=document.getElementById('ham');if(h)h.classList.remove('x');
+    document.getElementById('dr').classList.remove('on');
+    document.getElementById('scrim').classList.remove('on');
+  },true);
+  (function(){
+    var cs=document.getElementById('cnt'),cd=document.getElementById('cnt2');
+    if(!cs||!cd)return;
+    function sync2(){
+      var t=(cs.textContent||'').trim();
+      var m=t.match(/^([\d٠-٩]+)\s*(.*)$/);
+      var html=m?('<b>'+m[1]+'</b><em>'+m[2]+'</em>'):('<b>'+t+'</b>');
+      if(cd.innerHTML===html)return;
+      cd.innerHTML=html;
+      cd.classList.remove('breathe');void cd.offsetWidth;cd.classList.add('breathe');
+    }
+    new MutationObserver(sync2).observe(cs,{childList:true,characterData:true,subtree:true});
+    sync2();
+  })();
+  var rec=document.getElementById('hmRecent');
+  if(rec){
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){Array.prototype.forEach.call(m.addedNodes,function(n){if(n.nodeType===1)n.classList.add('new')})});
+      var i=0;Array.prototype.forEach.call(rec.querySelectorAll('.item'),function(e){e.style.setProperty('--i',i++)});
+    }).observe(rec,{childList:true});
+  }
+})();
+</script>
+
 </body>
 </html>
